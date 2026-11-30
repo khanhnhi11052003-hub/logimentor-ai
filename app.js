@@ -803,9 +803,9 @@
               <span>${escapeHtml(cleanCaseLabel)}</span>
             </div>
 
-            <button type="button" class="domain-card-cta-btn" aria-label="Luyện tập ngay ${escapeHtml(track.name)}">
+            <span class="domain-card-cta-btn">
               <span>Luyện tập ngay</span>
-            </button>
+            </span>
           </article>
         `;
       })

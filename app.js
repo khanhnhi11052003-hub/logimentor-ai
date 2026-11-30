@@ -186,7 +186,8 @@
       "btnNavLogin", "btnMobileNavToggle", "navCenterMenu",
       "authChoiceModal", "btnCloseAuthChoiceModal", "btnCancelAuthChoiceModal",
       "btnChooseStudentLogin", "btnChooseTeacherLogin",
-      "navLinkHome", "navLinkDomains", "navLinkHowItWorks", "navLinkAbout"
+      "navLinkHome", "navLinkDomains", "navLinkHowItWorks", "navLinkAbout",
+      "roomProgressText", "roomProgressFill", "mentorStateLabel"
     ];
     ids.forEach(id => {
       el[id] = document.getElementById(id);
@@ -1288,12 +1289,15 @@
     if (mode === "user_answering") {
       el.mentorStageCard.classList.add("state-user-answering");
       if (el.mentorAvatarIcon) el.mentorAvatarIcon.innerHTML = ICONS.mic;
+      if (el.mentorStateLabel) el.mentorStateLabel.textContent = "Đang lắng nghe";
     } else if (mode === "ai_analyzing") {
       el.mentorStageCard.classList.add("state-ai-analyzing");
       if (el.mentorAvatarIcon) el.mentorAvatarIcon.innerHTML = ICONS.sparkles;
+      if (el.mentorStateLabel) el.mentorStateLabel.textContent = "Đang suy nghĩ";
     } else {
       el.mentorStageCard.classList.add("state-ai-asking");
       if (el.mentorAvatarIcon) el.mentorAvatarIcon.innerHTML = ICONS.bot;
+      if (el.mentorStateLabel) el.mentorStateLabel.textContent = "Đang trả lời";
     }
 
     if (waveRunning) {
@@ -2561,6 +2565,21 @@ Hãy đóng vai Quản lý Vận hành phỏng vấn: nhận xét ngắn gọn 1
     if (!el.questionStepperPills) return;
     const isEn = state.selectedLang === "en";
     const isZh = state.selectedLang === "zh";
+    const totalCount = state.questionsPlan.length || 1;
+    const doneCount = state.questionsPlan.filter((_, idx) => Boolean(state.qaAnswersByQ[idx])).length;
+    const pct = Math.min(100, Math.round((doneCount / totalCount) * 100));
+
+    if (el.roomProgressText) {
+      el.roomProgressText.textContent = isEn
+        ? `${doneCount}/${totalCount} questions completed`
+        : isZh
+        ? `已完成 ${doneCount}/${totalCount} 题`
+        : `${doneCount}/${totalCount} câu đã hoàn thành`;
+    }
+    if (el.roomProgressFill) {
+      el.roomProgressFill.style.width = `${pct}%`;
+    }
+
     el.questionStepperPills.innerHTML = state.questionsPlan
       .map((q, idx) => {
         const isDone = Boolean(state.qaAnswersByQ[idx]);

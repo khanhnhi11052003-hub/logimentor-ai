@@ -4974,6 +4974,15 @@ QUY TẮC:
       });
     }
 
+    const navLinkMobileLogin = document.getElementById("navLinkMobileLogin");
+    if (navLinkMobileLogin) {
+      navLinkMobileLogin.addEventListener("click", e => {
+        e.preventDefault();
+        el.navCenterMenu?.classList.remove("mobile-open");
+        el.authChoiceModal?.classList.add("open");
+      });
+    }
+
     [el.btnCloseAuthChoiceModal, el.btnCancelAuthChoiceModal].forEach(b => {
       if (b) b.addEventListener("click", () => el.authChoiceModal?.classList.remove("open"));
     });

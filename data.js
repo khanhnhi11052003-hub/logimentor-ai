@@ -675,6 +675,55 @@ window.LOGISTICS_DATA = {
           case_study_board: {
             context: "Lô hàng 02x40'HC tại Cảng Cát Lái | Trị giá CIF: $85,000 | Đang lưu bãi ngày thứ 7 (Free DEM: 5 ngày)",
             unit_hint: "Tính: Thuế ưu đãi ($85,000 × 10%) vs Phí DEM 2 cont nếu nằm chờ sửa C/O thêm 5 ngày (tổng 12 ngày)",
+            documents: [
+              {
+                doc_code: "INV-PL",
+                tab_label: "📄 Invoice & P/L",
+                doc_title: "COMMERCIAL INVOICE & PACKING LIST",
+                doc_no: "No: SH-INV-202609 · Date: 12/11/2026",
+                issuer: "SHANGHAI PRECISION VALVE CO., LTD.",
+                stamp: "VERIFIED SHIPPER",
+                fields: [
+                  { label: "Người mua (Buyer)", value: "VIETFLOW INDUSTRIAL LOGISTICS JSC" },
+                  { label: "Điều kiện giao hàng", value: "CIF Cat Lai Port, Ho Chi Minh City (Incoterms 2020)" },
+                  { label: "Mô tả hàng hóa", value: "Industrial Control Valves (02x40'HC — 48 Pallets)" },
+                  { label: "Mã HS Code khai báo", value: "8481.80.99" },
+                  { label: "Tổng trọng lượng cả bì (G.W)", value: "36,400.00 KGS (Net: 34,800.00 KGS)" },
+                  { label: "Tổng trị giá hóa đơn", value: "USD 85,000.00" }
+                ]
+              },
+              {
+                doc_code: "BL",
+                tab_label: "🚢 Bill of Lading",
+                doc_title: "OCEAN BILL OF LADING (SURRENDERED)",
+                doc_no: "B/L No: COSU6892041550",
+                issuer: "COSCO SHIPPING LINES CO., LTD.",
+                stamp: "TELEX RELEASE",
+                fields: [
+                  { label: "Tàu / Chuyến (Vessel/Voy)", value: "COSCO HARMONY V.042S" },
+                  { label: "Cảng xếp / dỡ (POL → POD)", value: "Shanghai, China → Cat Lai Port, Vietnam" },
+                  { label: "Số Container / Seal", value: "CSNU7841209 / CSNU7841552 (02x40'HC)" },
+                  { label: "HS Code trên B/L (6 số)", value: "8481.80" },
+                  { label: "Gross Weight trên B/L & Manifest", value: "38,200.00 KGS", alert: "⚠️ Lệch +1,800 KGS so với Invoice/P.List!" },
+                  { label: "Tình trạng lưu bãi Cát Lái", value: "Ngày thứ 7 (Free DEM: 05 ngày — đã lố 2 ngày)" }
+                ]
+              },
+              {
+                doc_code: "CO-FORME",
+                tab_label: "📜 C/O Form E",
+                doc_title: "CERTIFICATE OF ORIGIN — FORM E (ACFTA)",
+                doc_no: "Ref No: E263100489210",
+                issuer: "SHANGHAI CUSTOMS, P.R. CHINA",
+                stamp: "ORIGINAL STAMPED",
+                fields: [
+                  { label: "Ô số 1 (Exporter)", value: "SHANGHAI PRECISION VALVE CO., LTD." },
+                  { label: "Ô số 7 (Description & HS Code)", value: "Industrial Valves · HS Code: 8481.90.00", alert: "⚠️ Sai phân nhóm HS (8481.90 vs 8481.80)!" },
+                  { label: "Ô số 8 (Origin Criterion)", value: "WO (Wholly Obtained / PE)" },
+                  { label: "Ô số 9 (Gross Weight & FOB)", value: "36,400.00 KGS · FOB USD 82,400.00" },
+                  { label: "Thời gian xin cấp lại C/O mới", value: "Mất thêm 05 ngày làm việc từ đầu Thượng Hải" }
+                ]
+              }
+            ],
             table_headers: ["Tiêu chí Đối chiếu", "Invoice & Packing List", "Bill of Lading (B/L)", "C/O Form E (Bản gốc)", "Biểu phí / Hệ quả Hải quan"],
             table_rows: [
               ["Mã HS Code", "8481.80.99", "8481.80 (6 số)", "8481.90.00 (Lệch phân nhóm!)", "Thuế MFN: 10% | Có Form E chuẩn: 0%"],

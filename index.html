@@ -7,7 +7,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;600;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="styles.css?v=20261130i" />
+  <link rel="stylesheet" href="styles.css?v=20261130j" />
 </head>
 <body>
 
@@ -1308,6 +1308,11 @@
               <textarea id="caseTableRowsInput" class="clean-input" rows="2" placeholder="Lô hàng lạnh | 120 TEU (-18°C) | Cần cắm điện liên tục&#10;Phí lưu bãi DEM | 85 USD/cont/ngày | Miễn phí 3 ngày đầu"></textarea>
             </div>
 
+            <div class="ts-field">
+              <label for="caseDocUrlInput">Link chứng từ đính kèm (Tùy chọn — Link ảnh/PDF B/L, Invoice, Google Drive)</label>
+              <input type="url" id="caseDocUrlInput" class="clean-input" placeholder="https://drive.google.com/... hoặc link ảnh chứng từ thực tế" />
+            </div>
+
             <div class="ts-form-row-2">
               <div class="ts-field">
                 <label for="caseKeywordsInput">Từ khóa chấm điểm (cách nhau dấu phẩy) *</label>
@@ -1352,6 +1357,7 @@
 
       <div class="modal-body-scroll">
         <div class="qs-case-callout" id="qsCasePreviewText"></div>
+        <div class="qs-teacher-materials" id="qsTeacherMaterialsWrap" style="display:none;"></div>
 
         <div class="qs-section-card">
           <div class="qs-section-title">Hồ sơ sinh viên (Đồng bộ Cổng Giảng viên)</div>
@@ -1680,7 +1686,7 @@
     </div>
   </div>
 
-  <script src="data.js?v=20261130i"></script>
-  <script src="app.js?v=20261130i"></script>
+  <script src="data.js?v=20261130j"></script>
+  <script src="app.js?v=20261130j"></script>
 </body>
 </html>

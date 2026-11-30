@@ -840,6 +840,37 @@
     if (el.qsCasePreviewText) {
       el.qsCasePreviewText.textContent = (track.casePreviewLabel || "").replace(/^📊\s*/, "");
     }
+    const tmWrap = document.getElementById("qsTeacherMaterialsWrap");
+    if (tmWrap) {
+      const trackLessons = getSavedTeacherLessons().filter(l => l.trackId === track.id);
+      if (trackLessons.length > 0) {
+        tmWrap.style.display = "flex";
+        tmWrap.innerHTML = `
+          <div class="qs-tm-head">📚 Giáo án & Tài liệu Giảng viên đính kèm (${trackLessons.length})</div>
+          ${trackLessons
+            .slice(0, 3)
+            .map(
+              l => `
+              <div class="qs-tm-item">
+                <div>
+                  <strong>${escapeHtml(l.title)}</strong>
+                  ${l.summary ? `<div style="font-size:0.72rem; color:#047857;">${escapeHtml(l.summary)}</div>` : ""}
+                </div>
+                ${
+                  l.fileDataUrl
+                    ? `<a class="btn-ts-mini" href="${l.fileDataUrl}" download="${escapeHtml(l.fileName || "tai-lieu")}">Tải về</a>`
+                    : ""
+                }
+              </div>
+            `
+            )
+            .join("")}
+        `;
+      } else {
+        tmWrap.style.display = "none";
+        tmWrap.innerHTML = "";
+      }
+    }
     const prof = state.studentProfile || {};
     if (el.qsStudentName) el.qsStudentName.value = prof.name || "";
     if (el.qsStudentMssv) el.qsStudentMssv.value = prof.mssv || "";
@@ -1496,6 +1527,53 @@
     return new Blob([wavBuffer], { type: "audio/wav" });
   }
 
+  // Persistent IndexedDB TTS Audio Cache (Phát tức thì < 30ms cho các câu hỏi cố định, 0 tốn API)
+  const TTS_IDB_NAME = "logimentor_tts_audio_db_v1";
+  const TTS_IDB_STORE = "wav_blobs";
+
+  function openTtsIdb() {
+    return new Promise(resolve => {
+      if (!window.indexedDB) return resolve(null);
+      try {
+        const req = window.indexedDB.open(TTS_IDB_NAME, 1);
+        req.onupgradeneeded = () => {
+          const db = req.result;
+          if (!db.objectStoreNames.contains(TTS_IDB_STORE)) {
+            db.createObjectStore(TTS_IDB_STORE);
+          }
+        };
+        req.onsuccess = () => resolve(req.result);
+        req.onerror = () => resolve(null);
+      } catch (_) {
+        resolve(null);
+      }
+    });
+  }
+
+  async function getCachedTtsBlobFromIdb(key) {
+    const db = await openTtsIdb();
+    if (!db) return null;
+    return new Promise(resolve => {
+      try {
+        const tx = db.transaction(TTS_IDB_STORE, "readonly");
+        const req = tx.objectStore(TTS_IDB_STORE).get(key);
+        req.onsuccess = () => resolve(req.result || null);
+        req.onerror = () => resolve(null);
+      } catch (_) {
+        resolve(null);
+      }
+    });
+  }
+
+  async function putCachedTtsBlobToIdb(key, blob) {
+    const db = await openTtsIdb();
+    if (!db || !blob) return;
+    try {
+      const tx = db.transaction(TTS_IDB_STORE, "readwrite");
+      tx.objectStore(TTS_IDB_STORE).put(blob, key);
+    } catch (_) {}
+  }
+
   async function fetchGeminiStudioAudioUrl(cleanText, lang, level, voicePref) {
     if (!cleanText || !hasGeminiCapability()) return null;
     const voiceName = resolveStudioVoiceName(level, voicePref);
@@ -1506,29 +1584,49 @@
     }
 
     const pendingPromise = (async () => {
+      // 0. Kiểm tra IndexedDB trước (0ms network, 0đ chi phí API)
+      if (cleanText.length <= 900) {
+        const idbBlob = await getCachedTtsBlobFromIdb(cacheKey);
+        if (idbBlob && idbBlob.size > 100) {
+          return URL.createObjectURL(idbBlob);
+        }
+      }
+
       const isHttp = window.location.protocol === "http:" || window.location.protocol === "https:";
-      // 1. Gọi qua Serverless /api/ai/tts trên Vercel (bảo mật GEMINI_API_KEY tuyệt đối)
+      // 1. Gọi qua Serverless /api/ai/tts trên Vercel (có retry chống nghẽn 429 khi cả lớp cùng vào)
       if (isHttp) {
-        try {
-          const headers = { "Content-Type": "application/json" };
-          if (state.geminiApiKey) headers["x-gemini-api-key"] = state.geminiApiKey;
-          const resp = await fetch("/api/ai/tts", {
-            method: "POST",
-            headers,
-            body: JSON.stringify({
-              text: cleanText,
-              lang,
-              level,
-              voice: voiceName
-            })
-          });
-          if (resp.ok) {
-            const blob = await resp.blob();
-            if (blob && blob.size > 100) {
-              return URL.createObjectURL(blob);
+        for (let attempt = 0; attempt < 2; attempt++) {
+          try {
+            const headers = { "Content-Type": "application/json" };
+            if (state.geminiApiKey) headers["x-gemini-api-key"] = state.geminiApiKey;
+            const resp = await fetch("/api/ai/tts", {
+              method: "POST",
+              headers,
+              body: JSON.stringify({
+                text: cleanText,
+                lang,
+                level,
+                voice: voiceName
+              })
+            });
+            if (resp.ok) {
+              const blob = await resp.blob();
+              if (blob && blob.size > 100) {
+                if (cleanText.length <= 900) {
+                  putCachedTtsBlobToIdb(cacheKey, blob);
+                }
+                return URL.createObjectURL(blob);
+              }
             }
+            if ((resp.status === 429 || resp.status === 503) && attempt === 0) {
+              await new Promise(r => setTimeout(r, 750));
+              continue;
+            }
+            break;
+          } catch (_) {
+            break;
           }
-        } catch (_) {}
+        }
       }
 
       // 2. Fallback gọi trực tiếp Gemini 2.5 TTS nếu chạy file:// cục bộ có nhập khóa cá nhân
@@ -2820,18 +2918,92 @@ Hãy đóng vai Quản lý Vận hành phỏng vấn: nhận xét ngắn gọn 1
       .join("");
 
     if (el.caseBoardTableMount) {
+      const docs = Array.isArray(board.documents) ? board.documents : [];
+      const docsHtml =
+        docs.length > 0
+          ? `
+          <div class="doc-viewer-box">
+            <div class="doc-viewer-head">
+              <span>🔍 BỘ CHỨNG TỪ THỰC TẾ — BẤM TỪNG TAB ĐỂ SOI LỆCH</span>
+              <span>${docs.length} chứng từ</span>
+            </div>
+            <div class="doc-tabs-bar">
+              ${docs
+                .map(
+                  (d, dIdx) =>
+                    `<button type="button" class="doc-tab-btn ${
+                      dIdx === 0 ? "active" : ""
+                    }" data-doc-tab="${dIdx}">${escapeHtml(d.tab_label || d.doc_code || `Chứng từ ${dIdx + 1}`)}</button>`
+                )
+                .join("")}
+            </div>
+            ${docs
+              .map(
+                (d, dIdx) => `
+              <div class="doc-sheet-pane ${dIdx === 0 ? "active" : ""}" data-doc-pane="${dIdx}">
+                <div class="doc-sheet-top">
+                  <div>
+                    <div class="doc-sheet-title">${escapeHtml(d.doc_title || "")}</div>
+                    <div class="doc-sheet-sub">${escapeHtml(d.doc_no || "")} · ${escapeHtml(d.issuer || "")}</div>
+                  </div>
+                  ${d.stamp ? `<span class="doc-stamp-badge">${escapeHtml(d.stamp)}</span>` : ""}
+                </div>
+                <div class="doc-fields-list">
+                  ${(d.fields || [])
+                    .map(
+                      f => `
+                    <div class="doc-field-row ${f.alert ? "has-alert" : ""}">
+                      <span class="doc-field-label">${escapeHtml(f.label)}</span>
+                      <span class="doc-field-val">${escapeHtml(f.value)}</span>
+                      ${f.alert ? `<span class="doc-field-alert">${escapeHtml(f.alert)}</span>` : ""}
+                    </div>
+                  `
+                    )
+                    .join("")}
+                </div>
+              </div>
+            `
+              )
+              .join("")}
+          </div>
+        `
+          : "";
+
+      const externalDocHtml = board.docUrl
+        ? `<a class="doc-external-link" href="${escapeHtml(board.docUrl)}" target="_blank" rel="noopener noreferrer">📎 Mở tệp Chứng từ gốc đính kèm của Giảng viên ↗</a>`
+        : "";
+
       el.caseBoardTableMount.innerHTML = `
         <div class="case-board-box">
           <div class="case-context-banner">${escapeHtml(board.context || "")}</div>
           ${board.unit_hint ? `<div class="case-unit-hint">${escapeHtml(board.unit_hint)}</div>` : ""}
-          <div class="case-table-scroll">
-            <table class="case-data-table tabular-nums">
-              <thead><tr>${headersHtml}</tr></thead>
-              <tbody>${rowsHtml}</tbody>
-            </table>
-          </div>
+          ${docsHtml}
+          ${externalDocHtml}
+          ${
+            (board.table_rows || []).length > 0
+              ? `
+            <div class="case-table-scroll">
+              <table class="case-data-table tabular-nums">
+                <thead><tr>${headersHtml}</tr></thead>
+                <tbody>${rowsHtml}</tbody>
+              </table>
+            </div>
+          `
+              : ""
+          }
         </div>
       `;
+
+      el.caseBoardTableMount.querySelectorAll("[data-doc-tab]").forEach(btn => {
+        btn.addEventListener("click", () => {
+          const targetIdx = btn.getAttribute("data-doc-tab");
+          el.caseBoardTableMount.querySelectorAll("[data-doc-tab]").forEach(b => b.classList.remove("active"));
+          el.caseBoardTableMount.querySelectorAll("[data-doc-pane]").forEach(p => p.classList.remove("active"));
+          btn.classList.add("active");
+          const pane = el.caseBoardTableMount.querySelector(`[data-doc-pane="${targetIdx}"]`);
+          if (pane) pane.classList.add("active");
+        });
+      });
 
       el.caseBoardTableMount.querySelectorAll("tbody tr").forEach(tr => {
         tr.addEventListener("click", () => {
@@ -5064,12 +5236,13 @@ QUY TẮC:
     } catch (_) {}
   }
 
-  function parseCaseTableRows(rawText) {
+  function parseCaseTableRows(rawText, docUrl = "") {
     const lines = String(rawText || "")
       .split(/\r?\n/)
       .map(l => l.trim())
       .filter(Boolean);
-    if (!lines.length) return null;
+    const cleanUrl = String(docUrl || "").trim();
+    if (!lines.length && !cleanUrl) return null;
     const rows = lines.map(line => {
       const parts = line.split("|").map(p => p.trim());
       while (parts.length < 3) parts.push("—");
@@ -5077,11 +5250,74 @@ QUY TẮC:
     });
     return {
       context: "Case Study thực chiến do Giảng viên cập nhật cho lớp học phần",
-      unit_hint: "Sử dụng máy tính mini để đối chiếu số liệu trong bảng trước khi trả lời theo cấu trúc STAR",
+      unit_hint: "Đối chiếu chứng từ / bảng số liệu và sử dụng máy tính mini trước khi trả lời theo cấu trúc STAR",
+      docUrl: cleanUrl,
       table_headers: ["Thông số / Hạng mục", "Số liệu / Giá trị", "Ghi chú nghiệp vụ"],
       table_rows: rows,
       notes: ["Đây là tình huống thực tế Giảng viên bổ sung riêng cho chuyên ngành này."]
     };
+  }
+
+  async function pushTeacherContentToCloud(action, payloadObj) {
+    const isHttp = window.location.protocol === "http:" || window.location.protocol === "https:";
+    if (!isHttp || !state.teacherAuthToken) return false;
+    try {
+      const bodyPayload = { action };
+      if (action === "delete") {
+        bodyPayload.targetId = payloadObj.targetId;
+      } else {
+        const clone = { ...payloadObj };
+        if (clone.fileDataUrl && clone.fileDataUrl.length > 220000) {
+          clone.fileDataUrl = "";
+        }
+        bodyPayload.item = clone;
+      }
+      const resp = await fetch("/api/teacher-content", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          "x-teacher-token": state.teacherAuthToken
+        },
+        body: JSON.stringify(bodyPayload)
+      });
+      return resp.ok;
+    } catch (_) {
+      return false;
+    }
+  }
+
+  async function syncTeacherContentFromCloud() {
+    const isHttp = window.location.protocol === "http:" || window.location.protocol === "https:";
+    if (!isHttp) return;
+    try {
+      const resp = await fetch("/api/teacher-content");
+      if (!resp.ok) return;
+      const data = await resp.json();
+      if (!data || !data.ok) return;
+
+      if (Array.isArray(data.lessons)) {
+        const localLessons = getSavedTeacherLessons();
+        const byId = new Map();
+        data.lessons.forEach(item => {
+          if (item && item.id) byId.set(item.id, item);
+        });
+        localLessons.forEach(localItem => {
+          if (localItem && localItem.id && byId.has(localItem.id) && localItem.fileDataUrl) {
+            byId.get(localItem.id).fileDataUrl = localItem.fileDataUrl;
+          }
+        });
+        saveTeacherLessons(Array.from(byId.values()));
+      }
+
+      if (Array.isArray(data.cases)) {
+        saveCustomCases(data.cases);
+      }
+
+      hydrateCustomTeacherCases();
+      renderDomainsGrid();
+      renderTeacherLessonsList();
+      renderTeacherCustomCasesList();
+    } catch (_) {}
   }
 
   function hydrateCustomTeacherCases() {
@@ -5092,7 +5328,7 @@ QUY TẮC:
       track.questions = track.questions.filter(q => !q.isCustomTeacherCase);
       const trackCases = customCases.filter(c => c.trackId === track.id);
       trackCases.forEach(c => {
-        const board = parseCaseTableRows(c.tableRaw);
+        const board = parseCaseTableRows(c.tableRaw, c.docUrl);
         const qObj = {
           question_id: c.id,
           domain: track.code,
@@ -5158,11 +5394,12 @@ QUY TẮC:
       .join("");
 
     listEl.querySelectorAll("[data-del-lesson]").forEach(btn => {
-      btn.addEventListener("click", () => {
+      btn.addEventListener("click", async () => {
         const id = btn.getAttribute("data-del-lesson");
         const updated = getSavedTeacherLessons().filter(x => x.id !== id);
         saveTeacherLessons(updated);
         renderTeacherLessonsList();
+        await pushTeacherContentToCloud("delete", { targetId: id });
       });
     });
   }
@@ -5175,7 +5412,7 @@ QUY TẮC:
     if (badgeEl) badgeEl.textContent = `${cases.length} case mới`;
 
     if (!cases.length) {
-      listEl.innerHTML = `<div class="teacher-saved-empty">Chưa có Case Study bổ sung nào. Case mới tạo sẽ tự động xuất hiện ngay trong phòng phỏng vấn AI của chuyên ngành tương ứng.</div>`;
+      listEl.innerHTML = `<div class="teacher-saved-empty">Chưa có Case Study bổ sung nào. Case mới tạo sẽ đồng bộ lên Supabase Cloud và xuất hiện ngay trên mọi thiết bị sinh viên.</div>`;
       return;
     }
 
@@ -5191,6 +5428,7 @@ QUY TẮC:
                 <div class="teacher-saved-meta">
                   <span class="ts-pill-tag">${escapeHtml(track?.shortTitle || item.trackId)}</span>
                   <span>Cấp độ: ${escapeHtml(item.level || "Junior")}</span>
+                  ${item.docUrl ? `<span>· 📎 Có chứng từ đính kèm</span>` : ""}
                   <span>· ${escapeHtml(item.createdAt)}</span>
                 </div>
               </div>
@@ -5206,12 +5444,13 @@ QUY TẮC:
       .join("");
 
     listEl.querySelectorAll("[data-del-case]").forEach(btn => {
-      btn.addEventListener("click", () => {
+      btn.addEventListener("click", async () => {
         const id = btn.getAttribute("data-del-case");
         const updated = getSavedCustomCases().filter(x => x.id !== id);
         saveCustomCases(updated);
         hydrateCustomTeacherCases();
         renderTeacherCustomCasesList();
+        await pushTeacherContentToCloud("delete", { targetId: id });
       });
     });
   }
@@ -5229,7 +5468,7 @@ QUY TẮC:
         if (!title) return;
 
         const file = fileInput?.files?.[0] || null;
-        const finishSave = (fileDataUrl = "") => {
+        const finishSave = async (fileDataUrl = "") => {
           const sizeKb = file ? Math.max(1, Math.round(file.size / 1024)) : 0;
           const fileSizeLabel = sizeKb >= 1024 ? `${(sizeKb / 1024).toFixed(1)} MB` : `${sizeKb} KB`;
           const newLesson = {
@@ -5246,9 +5485,12 @@ QUY TẮC:
           saveTeacherLessons(list);
           lessonForm.reset();
           renderTeacherLessonsList();
+          const synced = await pushTeacherContentToCloud("save_lesson", newLesson);
           if (fb) {
-            fb.textContent = "✓ Đã đăng tải giáo án thành công!";
-            setTimeout(() => { fb.textContent = ""; }, 3500);
+            fb.textContent = synced
+              ? "✓ Đã đăng tải & đồng bộ Supabase Cloud cho cả lớp!"
+              : "✓ Đã đăng tải giáo án thành công!";
+            setTimeout(() => { fb.textContent = ""; }, 4000);
           }
         };
 
@@ -5265,13 +5507,14 @@ QUY TẮC:
 
     const caseForm = document.getElementById("teacherCaseForm");
     if (caseForm) {
-      caseForm.addEventListener("submit", e => {
+      caseForm.addEventListener("submit", async e => {
         e.preventDefault();
         const trackId = document.getElementById("caseTrackSelect")?.value || "tms";
         const level = document.getElementById("caseLevelSelect")?.value || "Junior";
         const title = (document.getElementById("caseTitleInput")?.value || "").trim();
         const prompt = (document.getElementById("casePromptInput")?.value || "").trim();
         const tableRaw = (document.getElementById("caseTableRowsInput")?.value || "").trim();
+        const docUrl = (document.getElementById("caseDocUrlInput")?.value || "").trim();
         const kwRaw = (document.getElementById("caseKeywordsInput")?.value || "").trim();
         const idealAnswer = (document.getElementById("caseIdealAnswerInput")?.value || "").trim();
         const fb = document.getElementById("caseFormFeedback");
@@ -5289,6 +5532,7 @@ QUY TẮC:
           title,
           prompt,
           tableRaw,
+          docUrl,
           keywords,
           idealAnswer,
           createdAt: new Date().toLocaleString("vi-VN")
@@ -5299,9 +5543,12 @@ QUY TẮC:
         hydrateCustomTeacherCases();
         caseForm.reset();
         renderTeacherCustomCasesList();
+        const synced = await pushTeacherContentToCloud("save_case", newCase);
         if (fb) {
-          fb.textContent = "✓ Đã thêm Case Study vào chuyên ngành!";
-          setTimeout(() => { fb.textContent = ""; }, 3500);
+          fb.textContent = synced
+            ? "✓ Đã thêm Case Study & đồng bộ Cloud cho toàn bộ sinh viên!"
+            : "✓ Đã thêm Case Study vào chuyên ngành!";
+          setTimeout(() => { fb.textContent = ""; }, 4000);
         }
       });
     }
@@ -5320,5 +5567,6 @@ QUY TẮC:
     renderTeacherCustomCasesList();
     handleHashChange();
     detectServerGeminiStatus();
+    syncTeacherContentFromCloud();
   });
 })();

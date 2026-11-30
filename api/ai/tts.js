@@ -87,6 +87,22 @@ function pcm16ToWavBuffer(pcmBuffer, sampleRate = 24000, numChannels = 1) {
   return Buffer.concat([header, pcmBuffer]);
 }
 
+const WARM_TTS_CACHE = new Map();
+const MAX_WARM_CACHE_ITEMS = 36;
+
+function putWarmTtsCache(key, entry) {
+  if (WARM_TTS_CACHE.has(key)) WARM_TTS_CACHE.delete(key);
+  WARM_TTS_CACHE.set(key, entry);
+  if (WARM_TTS_CACHE.size > MAX_WARM_CACHE_ITEMS) {
+    const oldestKey = WARM_TTS_CACHE.keys().next().value;
+    if (oldestKey) WARM_TTS_CACHE.delete(oldestKey);
+  }
+}
+
+function sleepMs(ms) {
+  return new Promise(resolve => setTimeout(resolve, ms));
+}
+
 export default async function handler(req, res) {
   res.setHeader("Access-Control-Allow-Origin", "*");
   res.setHeader("Access-Control-Allow-Methods", "POST, OPTIONS");
@@ -129,9 +145,18 @@ export default async function handler(req, res) {
     const stylePrefix = buildStyleDirectorPrefix(lang, level);
     const fullPrompt = `${stylePrefix}: ${rawText}`;
 
+    // Kiểm tra bộ nhớ đệm ấm (Warm Serverless Cache) giúp 40+ sinh viên cùng lớp phát âm thanh tức thì (< 50ms, 0 quota)
+    const cacheKey = `${lang}|${level}|${voiceName}|${rawText}`;
+    const cachedHit = WARM_TTS_CACHE.get(cacheKey);
+    if (cachedHit) {
+      res.setHeader("Content-Type", cachedHit.contentType);
+      res.setHeader("X-Gemini-Voice", voiceName);
+      res.setHeader("X-TTS-Cache", "HIT");
+      res.setHeader("Cache-Control", "public, max-age=86400");
+      return res.status(200).send(cachedHit.buffer);
+    }
+
     const candidateModels = [
-      "gemini-3.8-flash-lite-tts",
-      "gemini-3.8-flash-tts",
       "gemini-2.5-flash-preview-tts",
       "gemini-2.5-flash-tts"
     ];
@@ -139,80 +164,100 @@ export default async function handler(req, res) {
     let lastErrorText = "";
 
     for (const modelName of candidateModels) {
-      try {
-        const endpoint = `https://generativelanguage.googleapis.com/v1beta/models/${modelName}:generateContent`;
-        const resp = await fetch(endpoint, {
-          method: "POST",
-          signal: AbortSignal.timeout(12000),
-          headers: {
-            "Content-Type": "application/json",
-            "x-goog-api-key": apiKey
-          },
-          body: JSON.stringify({
-            contents: [
-              {
-                parts: [{ text: fullPrompt }]
-              }
-            ],
-            generationConfig: {
-              responseModalities: ["AUDIO"],
-              speechConfig: {
-                voiceConfig: {
-                  prebuiltVoiceConfig: {
-                    voiceName
+      for (let attempt = 0; attempt < 2; attempt++) {
+        try {
+          const endpoint = `https://generativelanguage.googleapis.com/v1beta/models/${modelName}:generateContent`;
+          const resp = await fetch(endpoint, {
+            method: "POST",
+            signal: AbortSignal.timeout(12000),
+            headers: {
+              "Content-Type": "application/json",
+              "x-goog-api-key": apiKey
+            },
+            body: JSON.stringify({
+              contents: [
+                {
+                  parts: [{ text: fullPrompt }]
+                }
+              ],
+              generationConfig: {
+                responseModalities: ["AUDIO"],
+                speechConfig: {
+                  voiceConfig: {
+                    prebuiltVoiceConfig: {
+                      voiceName
+                    }
                   }
                 }
               }
+            })
+          });
+
+          if (!resp.ok) {
+            lastStatus = resp.status;
+            lastErrorText = await resp.text();
+            if (resp.status === 401 || resp.status === 403) break;
+            if ((resp.status === 429 || resp.status === 503) && attempt === 0) {
+              await sleepMs(650 + Math.floor(Math.random() * 450));
+              continue;
             }
-          })
-        });
+            break;
+          }
 
-        if (!resp.ok) {
-          lastStatus = resp.status;
-          lastErrorText = await resp.text();
-          if (resp.status === 401 || resp.status === 403) break;
-          continue;
-        }
+          const data = await resp.json();
+          const audioPart = (data?.candidates?.[0]?.content?.parts || []).find(
+            p => p.inlineData && p.inlineData.data
+          );
 
-        const data = await resp.json();
-        const audioPart = (data?.candidates?.[0]?.content?.parts || []).find(
-          p => p.inlineData && p.inlineData.data
-        );
+          if (!audioPart) {
+            lastStatus = 502;
+            lastErrorText = "Gemini TTS response did not contain audio inlineData";
+            break;
+          }
 
-        if (!audioPart) {
-          lastStatus = 502;
-          lastErrorText = "Gemini TTS response did not contain audio inlineData";
-          continue;
-        }
+          const rawAudioBytes = Buffer.from(audioPart.inlineData.data, "base64");
+          const mimeType = String(audioPart.inlineData.mimeType || "audio/L16;rate=24000").toLowerCase();
 
-        const rawAudioBytes = Buffer.from(audioPart.inlineData.data, "base64");
-        const mimeType = String(audioPart.inlineData.mimeType || "audio/L16;rate=24000").toLowerCase();
+          if (
+            mimeType.includes("wav") ||
+            mimeType.includes("mpeg") ||
+            mimeType.includes("mp3") ||
+            mimeType.includes("ogg")
+          ) {
+            putWarmTtsCache(cacheKey, {
+              contentType: audioPart.inlineData.mimeType,
+              buffer: rawAudioBytes
+            });
+            res.setHeader("Content-Type", audioPart.inlineData.mimeType);
+            res.setHeader("X-TTS-Model", modelName);
+            res.setHeader("X-TTS-Cache", "MISS");
+            res.setHeader("Cache-Control", "public, max-age=86400");
+            return res.status(200).send(rawAudioBytes);
+          }
 
-        if (
-          mimeType.includes("wav") ||
-          mimeType.includes("mpeg") ||
-          mimeType.includes("mp3") ||
-          mimeType.includes("ogg")
-        ) {
-          res.setHeader("Content-Type", audioPart.inlineData.mimeType);
+          const rateMatch = mimeType.match(/rate=(\d+)/);
+          const sampleRate = rateMatch ? parseInt(rateMatch[1], 10) : 24000;
+          const wavBuffer = pcm16ToWavBuffer(rawAudioBytes, sampleRate, 1);
+
+          putWarmTtsCache(cacheKey, {
+            contentType: "audio/wav",
+            buffer: wavBuffer
+          });
+          res.setHeader("Content-Type", "audio/wav");
+          res.setHeader("X-Gemini-Voice", voiceName);
           res.setHeader("X-TTS-Model", modelName);
-          res.setHeader("Cache-Control", "public, max-age=3600");
-          return res.status(200).send(rawAudioBytes);
+          res.setHeader("X-TTS-Cache", "MISS");
+          res.setHeader("Cache-Control", "public, max-age=86400");
+          return res.status(200).send(wavBuffer);
+        } catch (loopErr) {
+          lastErrorText = loopErr?.message || String(loopErr);
+          if (attempt === 0) {
+            await sleepMs(450);
+            continue;
+          }
         }
-
-        const rateMatch = mimeType.match(/rate=(\d+)/);
-        const sampleRate = rateMatch ? parseInt(rateMatch[1], 10) : 24000;
-        const wavBuffer = pcm16ToWavBuffer(rawAudioBytes, sampleRate, 1);
-
-        res.setHeader("Content-Type", "audio/wav");
-        res.setHeader("X-Gemini-Voice", voiceName);
-        res.setHeader("X-TTS-Model", modelName);
-        res.setHeader("Cache-Control", "public, max-age=3600");
-        return res.status(200).send(wavBuffer);
-      } catch (loopErr) {
-        lastErrorText = loopErr?.message || String(loopErr);
-        continue;
       }
+      if (lastStatus === 401 || lastStatus === 403) break;
     }
 
     return res.status(lastStatus).json({

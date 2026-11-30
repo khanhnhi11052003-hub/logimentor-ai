@@ -13,8 +13,11 @@
 import { verifyTeacherToken } from "./teacher-auth.js";
 
 function getSupabaseConfig() {
-  const url = (process.env.SUPABASE_URL || "").replace(/\/+$/, "");
-  const key = process.env.SUPABASE_SERVICE_ROLE_KEY || process.env.SUPABASE_ANON_KEY || "";
+  const url = (process.env.SUPABASE_URL || "https://gcamnevqiwbdoqkfwexi.supabase.co").replace(/\/+$/, "");
+  const key =
+    process.env.SUPABASE_SERVICE_ROLE_KEY ||
+    process.env.SUPABASE_ANON_KEY ||
+    "sb_publishable_LhfjnyQxP1WSSYOlx2-LPg_Lt32C04n";
   return { url, key };
 }
 
@@ -60,6 +63,8 @@ export default async function handler(req, res) {
       });
       if (classCode && classCode.toUpperCase() !== "ALL") {
         params.append("class_code", `eq.${classCode}`);
+      } else {
+        params.append("class_code", "neq.__SYS_CONTENT__");
       }
 
       const resp = await fetch(`${baseEndpoint}?${params.toString()}`, {

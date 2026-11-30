@@ -181,7 +181,12 @@
       "teacherClassCodeInput", "qsStudentName", "qsStudentMssv", "qsStudentEmail", "qsClassCode",
       "supabaseUrlInput", "supabaseAnonKeyInput",
       "teacherAuthModal", "btnCloseTeacherAuthModal", "btnCancelTeacherAuthModal",
-      "teacherPasscodeInput", "teacherAuthErrorMsg", "btnSubmitTeacherAuth", "btnLogoutTeacher"
+      "teacherPasscodeInput", "teacherAuthErrorMsg", "btnSubmitTeacherAuth", "btnLogoutTeacher",
+      "btnNavStartPractice", "btnHeroStartPractice", "btnHeroExplore", "btnCtaStartPractice",
+      "btnNavLogin", "btnMobileNavToggle", "navCenterMenu",
+      "authChoiceModal", "btnCloseAuthChoiceModal", "btnCancelAuthChoiceModal",
+      "btnChooseStudentLogin", "btnChooseTeacherLogin",
+      "navLinkHome", "navLinkDomains", "navLinkHowItWorks", "navLinkAbout"
     ];
     ids.forEach(id => {
       el[id] = document.getElementById(id);
@@ -4835,7 +4840,63 @@ QUY TẮC:
       if (b) b.addEventListener("click", () => el.teacherStudentModal?.classList.remove("open"));
     });
 
-    [el.quickStartModal, el.historyModal, el.apiConfigModal, el.teacherStudentModal, el.teacherAuthModal].forEach(overlay => {
+    // Modern Homepage Quick CTAs & Navigation
+    const triggerQuickLaunch = () => {
+      const doneTracks = new Set(getSavedSessions().map(s => s.trackId));
+      const nextTrack = DATA.tracks.find(t => !doneTracks.has(t.id)) || DATA.tracks[0];
+      openQuickStartModal(nextTrack.id);
+    };
+
+    [el.btnNavStartPractice, el.btnHeroStartPractice, el.btnCtaStartPractice].forEach(btn => {
+      if (btn) btn.addEventListener("click", triggerQuickLaunch);
+    });
+
+    if (el.btnNavLogin) {
+      el.btnNavLogin.addEventListener("click", () => {
+        el.authChoiceModal?.classList.add("open");
+      });
+    }
+
+    [el.btnCloseAuthChoiceModal, el.btnCancelAuthChoiceModal].forEach(b => {
+      if (b) b.addEventListener("click", () => el.authChoiceModal?.classList.remove("open"));
+    });
+
+    if (el.btnChooseStudentLogin) {
+      el.btnChooseStudentLogin.addEventListener("click", () => {
+        el.authChoiceModal?.classList.remove("open");
+        triggerQuickLaunch();
+      });
+    }
+
+    if (el.btnChooseTeacherLogin) {
+      el.btnChooseTeacherLogin.addEventListener("click", () => {
+        el.authChoiceModal?.classList.remove("open");
+        requestOpenTeacherPortal();
+      });
+    }
+
+    if (el.btnMobileNavToggle && el.navCenterMenu) {
+      el.btnMobileNavToggle.addEventListener("click", () => {
+        el.navCenterMenu.classList.toggle("mobile-open");
+      });
+    }
+
+    // Smooth scroll for nav anchor links
+    document.querySelectorAll(".nav-menu-link").forEach(link => {
+      link.addEventListener("click", e => {
+        const href = link.getAttribute("href");
+        if (href && href.startsWith("#") && href.length > 2 && !href.startsWith("#/")) {
+          const targetEl = document.querySelector(href);
+          if (targetEl) {
+            e.preventDefault();
+            targetEl.scrollIntoView({ behavior: "smooth", block: "start" });
+            el.navCenterMenu?.classList.remove("mobile-open");
+          }
+        }
+      });
+    });
+
+    [el.quickStartModal, el.historyModal, el.apiConfigModal, el.teacherStudentModal, el.teacherAuthModal, el.authChoiceModal].forEach(overlay => {
       if (!overlay) return;
       overlay.addEventListener("click", e => {
         if (e.target === overlay) overlay.classList.remove("open");

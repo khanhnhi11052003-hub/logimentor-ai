@@ -700,73 +700,66 @@
 
   // ==================== HOME PAGE: 6 BENTO DOMAIN CARDS ====================
   const DOMAIN_VISUALS = {
-    tms: `<svg viewBox="0 0 280 100" width="100%" height="100%" fill="none" xmlns="http://www.w3.org/2000/svg">
-      <rect width="280" height="100" fill="#EFF6FF"/>
-      <path d="M18 76 Q 90 42 165 65 T 262 34" stroke="#93C5FD" stroke-width="2.5" stroke-dasharray="5 4"/>
-      <circle cx="28" cy="70" r="5" fill="#2877C7"/><circle cx="255" cy="36" r="5" fill="#10B981"/>
-      <g transform="translate(88, 36)">
-        <rect x="0" y="6" width="66" height="32" rx="4" fill="#2877C7"/>
-        <rect x="68" y="14" width="22" height="24" rx="4" fill="#142B4A"/>
-        <rect x="74" y="18" width="12" height="9" rx="2" fill="#BAE6FD"/>
-        <circle cx="18" cy="40" r="7" fill="#142B4A"/><circle cx="18" cy="40" r="3" fill="#FFFFFF"/>
-        <circle cx="52" cy="40" r="7" fill="#142B4A"/><circle cx="52" cy="40" r="3" fill="#FFFFFF"/>
-        <circle cx="80" cy="40" r="7" fill="#142B4A"/><circle cx="80" cy="40" r="3" fill="#FFFFFF"/>
-      </g>
+    tms: `<svg viewBox="0 0 140 88" width="128" height="82" fill="none" xmlns="http://www.w3.org/2000/svg">
+      <path d="M12 64 H128" stroke="#D8E7FA" stroke-width="3" stroke-linecap="round"/>
+      <rect x="18" y="22" width="68" height="36" rx="4" fill="#EEF5FC" stroke="#142B4A" stroke-width="2.5"/>
+      <line x1="34" y1="28" x2="34" y2="52" stroke="#2877C7" stroke-width="2" stroke-linecap="round"/>
+      <line x1="52" y1="28" x2="52" y2="52" stroke="#2877C7" stroke-width="2" stroke-linecap="round"/>
+      <line x1="70" y1="28" x2="70" y2="52" stroke="#2877C7" stroke-width="2" stroke-linecap="round"/>
+      <path d="M86 30 H108 L120 42 V58 H86 V30 Z" fill="#FFFFFF" stroke="#142B4A" stroke-width="2.5" stroke-linejoin="round"/>
+      <path d="M94 36 H106 L113 43 H94 V36 Z" fill="#49B9D5" opacity="0.5" stroke="#142B4A" stroke-width="1.8"/>
+      <circle cx="36" cy="60" r="8" fill="#FFFFFF" stroke="#142B4A" stroke-width="2.5"/><circle cx="36" cy="60" r="3" fill="#2877C7"/>
+      <circle cx="66" cy="60" r="8" fill="#FFFFFF" stroke="#142B4A" stroke-width="2.5"/><circle cx="66" cy="60" r="3" fill="#2877C7"/>
+      <circle cx="104" cy="60" r="8" fill="#FFFFFF" stroke="#142B4A" stroke-width="2.5"/><circle cx="104" cy="60" r="3" fill="#2877C7"/>
     </svg>`,
-    wms: `<svg viewBox="0 0 280 100" width="100%" height="100%" fill="none" xmlns="http://www.w3.org/2000/svg">
-      <rect width="280" height="100" fill="#ECFDF5"/>
-      <path d="M40 34 L140 14 L240 34 V86 H40 Z" fill="#FFFFFF" stroke="#A7F3D0" stroke-width="2"/>
-      <rect x="62" y="42" width="38" height="36" rx="3" fill="#D1FAE5" stroke="#10B981" stroke-width="1.5"/>
-      <rect x="112" y="42" width="38" height="36" rx="3" fill="#D1FAE5" stroke="#10B981" stroke-width="1.5"/>
-      <rect x="162" y="42" width="38" height="36" rx="3" fill="#D1FAE5" stroke="#10B981" stroke-width="1.5"/>
-      <rect x="70" y="48" width="22" height="10" rx="2" fill="#059669"/>
-      <rect x="120" y="62" width="22" height="10" rx="2" fill="#10B981"/>
-      <rect x="170" y="48" width="22" height="10" rx="2" fill="#047857"/>
-      <rect x="208" y="64" width="24" height="18" rx="4" fill="#142B4A"/>
-      <circle cx="214" cy="84" r="3.5" fill="#10B981"/><circle cx="226" cy="84" r="3.5" fill="#10B981"/>
+    wms: `<svg viewBox="0 0 140 88" width="128" height="82" fill="none" xmlns="http://www.w3.org/2000/svg">
+      <path d="M22 34 L70 14 L118 34 V70 H22 V34 Z" fill="#EEF5FC" stroke="#142B4A" stroke-width="2.5" stroke-linejoin="round"/>
+      <path d="M40 42 H100 V70 H40 V42 Z" fill="#FFFFFF" stroke="#2877C7" stroke-width="2"/>
+      <line x1="40" y1="52" x2="100" y2="52" stroke="#2877C7" stroke-width="1.8"/>
+      <line x1="40" y1="61" x2="100" y2="61" stroke="#2877C7" stroke-width="1.8"/>
+      <rect x="48" y="45" width="14" height="12" rx="1.5" fill="#2877C7" opacity="0.85"/>
+      <rect x="66" y="45" width="14" height="12" rx="1.5" fill="#49B9D5" opacity="0.85"/>
+      <rect x="82" y="54" width="14" height="14" rx="1.5" fill="#142B4A"/>
     </svg>`,
-    last_mile: `<svg viewBox="0 0 280 100" width="100%" height="100%" fill="none" xmlns="http://www.w3.org/2000/svg">
-      <rect width="280" height="100" fill="#FFF7ED"/>
-      <path d="M24 72 C 75 72, 85 28, 140 32 C 195 36, 205 70, 254 44" stroke="#FDBA74" stroke-width="3" stroke-dasharray="5 4"/>
-      <circle cx="34" cy="70" r="6" fill="#EA580C"/>
-      <path d="M140 16 C 132 16 126 22 126 30 C 126 40 140 52 140 52 C 140 52 154 40 154 30 C 154 22 148 16 140 16 Z" fill="#F97316"/>
-      <circle cx="140" cy="30" r="5" fill="#FFFFFF"/>
-      <rect x="218" y="28" width="36" height="28" rx="5" fill="#FFFFFF" stroke="#FB923C" stroke-width="2"/>
-      <path d="M226 42 L233 48 L246 35" stroke="#10B981" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+    last_mile: `<svg viewBox="0 0 140 88" width="128" height="82" fill="none" xmlns="http://www.w3.org/2000/svg">
+      <path d="M24 62 C 50 62, 54 24, 80 28 C 102 32, 102 58, 122 44" stroke="#2877C7" stroke-width="2.5" stroke-dasharray="4 4"/>
+      <rect x="20" y="46" width="28" height="24" rx="4" fill="#EEF5FC" stroke="#142B4A" stroke-width="2.3"/>
+      <path d="M20 53 H48 M34 46 V55" stroke="#2877C7" stroke-width="2"/>
+      <path d="M84 14 C 75 14 68 21 68 30 C 68 41 84 54 84 54 C 84 54 100 41 100 30 C 100 21 93 14 84 14 Z" fill="#2877C7" stroke="#142B4A" stroke-width="2.3"/>
+      <circle cx="84" cy="30" r="6" fill="#FFFFFF"/>
+      <circle cx="116" cy="44" r="10" fill="#10B981" opacity="0.16"/>
+      <path d="M111 44 L115 48 L122 40" stroke="#142B4A" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
     </svg>`,
-    customs: `<svg viewBox="0 0 280 100" width="100%" height="100%" fill="none" xmlns="http://www.w3.org/2000/svg">
-      <rect width="280" height="100" fill="#F0F9FF"/>
-      <path d="M0 78 Q 70 72 140 78 T 280 78 V100 H0 Z" fill="#BAE6FD"/>
-      <path d="M52 74 L70 88 H206 L224 74 Z" fill="#142B4A"/>
-      <rect x="78" y="56" width="32" height="16" rx="2" fill="#2877C7"/>
-      <rect x="114" y="56" width="32" height="16" rx="2" fill="#49B9D5"/>
-      <rect x="150" y="56" width="32" height="16" rx="2" fill="#0284C7"/>
-      <rect x="96" y="38" width="32" height="16" rx="2" fill="#49B9D5"/>
-      <rect x="132" y="38" width="32" height="16" rx="2" fill="#142B4A"/>
-      <rect x="188" y="44" width="20" height="30" rx="2" fill="#FFFFFF" stroke="#142B4A" stroke-width="1.5"/>
+    customs: `<svg viewBox="0 0 140 88" width="128" height="82" fill="none" xmlns="http://www.w3.org/2000/svg">
+      <rect x="26" y="16" width="46" height="58" rx="5" fill="#FFFFFF" stroke="#142B4A" stroke-width="2.4"/>
+      <rect x="40" y="11" width="18" height="9" rx="2.5" fill="#2877C7"/>
+      <path d="M35 32 L38 35 L44 29 M48 32 H63" stroke="#2877C7" stroke-width="2" stroke-linecap="round"/>
+      <path d="M35 45 L38 48 L44 42 M48 45 H63" stroke="#2877C7" stroke-width="2" stroke-linecap="round"/>
+      <path d="M35 58 L38 61 L44 55 M48 58 H60" stroke="#2877C7" stroke-width="2" stroke-linecap="round"/>
+      <path d="M74 56 L84 68 H118 L126 56 H74 Z" fill="#142B4A"/>
+      <rect x="84" y="42" width="18" height="12" rx="1.5" fill="#2877C7"/>
+      <rect x="104" y="42" width="14" height="12" rx="1.5" fill="#49B9D5"/>
+      <path d="M70 72 Q 86 68 100 72 T 130 72" stroke="#2877C7" stroke-width="2.2" stroke-linecap="round"/>
     </svg>`,
-    supply_chain: `<svg viewBox="0 0 280 100" width="100%" height="100%" fill="none" xmlns="http://www.w3.org/2000/svg">
-      <rect width="280" height="100" fill="#F5F3FF"/>
-      <line x1="60" y1="50" x2="140" y2="26" stroke="#C4B5FD" stroke-width="2.5"/>
-      <line x1="60" y1="50" x2="140" y2="74" stroke="#C4B5FD" stroke-width="2.5"/>
-      <line x1="140" y1="26" x2="220" y2="50" stroke="#A78BFA" stroke-width="2.5"/>
-      <line x1="140" y1="74" x2="220" y2="50" stroke="#A78BFA" stroke-width="2.5"/>
-      <circle cx="60" cy="50" r="14" fill="#FFFFFF" stroke="#7C3AED" stroke-width="2.5"/>
-      <circle cx="140" cy="26" r="12" fill="#7C3AED"/>
-      <circle cx="140" cy="74" r="12" fill="#49B9D5"/>
-      <circle cx="220" cy="50" r="15" fill="#142B4A"/>
-      <circle cx="60" cy="50" r="5" fill="#7C3AED"/>
-      <circle cx="220" cy="50" r="5" fill="#49B9D5"/>
+    supply_chain: `<svg viewBox="0 0 140 88" width="128" height="82" fill="none" xmlns="http://www.w3.org/2000/svg">
+      <line x1="34" y1="44" x2="70" y2="22" stroke="#2877C7" stroke-width="2.2"/>
+      <line x1="34" y1="44" x2="70" y2="66" stroke="#2877C7" stroke-width="2.2"/>
+      <line x1="70" y1="22" x2="108" y2="44" stroke="#142B4A" stroke-width="2.2"/>
+      <line x1="70" y1="66" x2="108" y2="44" stroke="#142B4A" stroke-width="2.2"/>
+      <circle cx="34" cy="44" r="11" fill="#EEF5FC" stroke="#142B4A" stroke-width="2.4"/>
+      <circle cx="70" cy="22" r="10" fill="#2877C7" stroke="#142B4A" stroke-width="2.2"/>
+      <circle cx="70" cy="66" r="10" fill="#49B9D5" stroke="#142B4A" stroke-width="2.2"/>
+      <circle cx="108" cy="44" r="12" fill="#142B4A"/>
+      <circle cx="108" cy="44" r="4.5" fill="#49B9D5"/>
     </svg>`,
-    logistics_ba: `<svg viewBox="0 0 280 100" width="100%" height="100%" fill="none" xmlns="http://www.w3.org/2000/svg">
-      <rect width="280" height="100" fill="#EEF2FF"/>
-      <rect x="48" y="18" width="184" height="68" rx="10" fill="#FFFFFF" stroke="#C7D2FE" stroke-width="1.5"/>
-      <rect x="70" y="54" width="18" height="22" rx="3" fill="#93C5FD"/>
-      <rect x="98" y="42" width="18" height="34" rx="3" fill="#49B9D5"/>
-      <rect x="126" y="34" width="18" height="42" rx="3" fill="#2877C7"/>
-      <rect x="154" y="26" width="18" height="50" rx="3" fill="#142B4A"/>
-      <path d="M74 44 L106 34 L134 26 L166 20 L204 28" stroke="#10B981" stroke-width="2.5" stroke-linecap="round"/>
-      <circle cx="204" cy="28" r="4" fill="#10B981"/>
+    logistics_ba: `<svg viewBox="0 0 140 88" width="128" height="82" fill="none" xmlns="http://www.w3.org/2000/svg">
+      <rect x="24" y="16" width="92" height="58" rx="7" fill="#FFFFFF" stroke="#142B4A" stroke-width="2.4"/>
+      <rect x="38" y="48" width="12" height="16" rx="2" fill="#93C5FD"/>
+      <rect x="56" y="38" width="12" height="26" rx="2" fill="#49B9D5"/>
+      <rect x="74" y="30" width="12" height="34" rx="2" fill="#2877C7"/>
+      <rect x="92" y="24" width="12" height="40" rx="2" fill="#142B4A"/>
+      <path d="M40 36 L60 28 L80 22 L102 18" stroke="#10B981" stroke-width="2.4" stroke-linecap="round"/>
+      <circle cx="102" cy="18" r="3.5" fill="#10B981"/>
     </svg>`
   };
 
@@ -775,7 +768,6 @@
     const sessions = getSavedSessions();
     el.domainsGrid.innerHTML = DATA.tracks
       .map(track => {
-        const iconSvg = ICONS[track.lucideIcon] || ICONS.warehouse;
         const visualSvg = DOMAIN_VISUALS[track.id] || DOMAIN_VISUALS.wms;
         const cleanCaseLabel = (track.casePreviewLabel || "").replace(/^📊\s*/, "");
         const trackSessions = sessions.filter(s => s.trackId === track.id);
@@ -792,39 +784,27 @@
           <article
             class="domain-card"
             data-track-id="${escapeHtml(track.id)}"
-            style="--card-accent: ${escapeHtml(track.accentColor)};"
             tabindex="0"
             role="button"
             aria-label="Luyện tập ngành ${escapeHtml(track.name)}"
           >
+            ${masteryHtml}
+
             <div class="domain-card-visual" aria-hidden="true">
               ${visualSvg}
             </div>
 
-            <div class="domain-card-top">
-              <div
-                class="domain-icon-frame"
-                style="background:${escapeHtml(track.pastelBg)}; border-color:${escapeHtml(track.pastelBorder)}; color:${escapeHtml(track.accentColor)};"
-              >
-                ${iconSvg}
-              </div>
-              ${masteryHtml}
-            </div>
-
-            <div>
-              <h3 class="domain-card-title">${escapeHtml(track.name)}</h3>
-              <p class="domain-card-desc" style="margin-top:0.28rem;">${escapeHtml(track.description)}</p>
-            </div>
+            <h3 class="domain-card-title">${escapeHtml(track.name)}</h3>
+            <p class="domain-card-desc">${escapeHtml(track.description)}</p>
 
             <div class="domain-case-preview">
-              <span style="color:${escapeHtml(track.accentColor)}; display:inline-flex;">${ICONS.table}</span>
+              <span style="display:inline-flex;">${ICONS.table}</span>
               <span>${escapeHtml(cleanCaseLabel)}</span>
             </div>
 
-            <div class="domain-card-cta" style="color:${escapeHtml(track.accentColor)};">
-              <span>Luyện ngay</span>
-              <span class="cta-arrow-circle">${ICONS.arrowUpRight}</span>
-            </div>
+            <button type="button" class="domain-card-cta-btn" aria-label="Luyện tập ngay ${escapeHtml(track.name)}">
+              <span>Luyện tập ngay</span>
+            </button>
           </article>
         `;
       })

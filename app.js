@@ -5030,13 +5030,294 @@ QUY TẮC:
     });
   }
 
+  // ==================== TEACHER CONTENT STUDIO: GIÁO ÁN & CASE STUDY MỚI ====================
+  const TEACHER_LESSONS_KEY = "logimentor_teacher_lessons_v1";
+  const TEACHER_CUSTOM_CASES_KEY = "logimentor_custom_cases_v1";
+
+  function getSavedTeacherLessons() {
+    try {
+      const raw = localStorage.getItem(TEACHER_LESSONS_KEY);
+      if (raw) return JSON.parse(raw);
+    } catch (_) {}
+    return [];
+  }
+
+  function saveTeacherLessons(list) {
+    try {
+      localStorage.setItem(TEACHER_LESSONS_KEY, JSON.stringify(list));
+    } catch (_) {
+      alert("Dung lượng lưu trữ trình duyệt đã đầy. Vui lòng xóa bớt tệp cũ hoặc chọn tệp nhỏ hơn 1.5MB.");
+    }
+  }
+
+  function getSavedCustomCases() {
+    try {
+      const raw = localStorage.getItem(TEACHER_CUSTOM_CASES_KEY);
+      if (raw) return JSON.parse(raw);
+    } catch (_) {}
+    return [];
+  }
+
+  function saveCustomCases(list) {
+    try {
+      localStorage.setItem(TEACHER_CUSTOM_CASES_KEY, JSON.stringify(list));
+    } catch (_) {}
+  }
+
+  function parseCaseTableRows(rawText) {
+    const lines = String(rawText || "")
+      .split(/\r?\n/)
+      .map(l => l.trim())
+      .filter(Boolean);
+    if (!lines.length) return null;
+    const rows = lines.map(line => {
+      const parts = line.split("|").map(p => p.trim());
+      while (parts.length < 3) parts.push("—");
+      return parts.slice(0, 3);
+    });
+    return {
+      context: "Case Study thực chiến do Giảng viên cập nhật cho lớp học phần",
+      unit_hint: "Sử dụng máy tính mini để đối chiếu số liệu trong bảng trước khi trả lời theo cấu trúc STAR",
+      table_headers: ["Thông số / Hạng mục", "Số liệu / Giá trị", "Ghi chú nghiệp vụ"],
+      table_rows: rows,
+      notes: ["Đây là tình huống thực tế Giảng viên bổ sung riêng cho chuyên ngành này."]
+    };
+  }
+
+  function hydrateCustomTeacherCases() {
+    if (!DATA || !Array.isArray(DATA.tracks)) return;
+    const customCases = getSavedCustomCases();
+    DATA.tracks.forEach(track => {
+      if (!Array.isArray(track.questions)) return;
+      track.questions = track.questions.filter(q => !q.isCustomTeacherCase);
+      const trackCases = customCases.filter(c => c.trackId === track.id);
+      trackCases.forEach(c => {
+        const board = parseCaseTableRows(c.tableRaw);
+        const qObj = {
+          question_id: c.id,
+          domain: track.code,
+          level: c.level || "Junior",
+          type: board ? "case_study" : "scenario",
+          time_limit_sec: 180,
+          title: c.title,
+          title_en: c.title,
+          title_zh: c.title,
+          question_text: c.prompt,
+          spoken_vi: c.prompt,
+          question_text_en: c.prompt,
+          question_text_zh: c.prompt,
+          expected_keywords: c.keywords || [],
+          ideal_answer: c.idealAnswer || "Trình bày đầy đủ 4 bước Situation, Task, Action, Result kèm số liệu định lượng và thuật ngữ chuyên môn.",
+          isCustomTeacherCase: true
+        };
+        if (board) {
+          qObj.case_study_board = board;
+          qObj.case_study_board_en = board;
+          qObj.case_study_board_zh = board;
+        }
+        track.questions.push(qObj);
+      });
+    });
+  }
+
+  function renderTeacherLessonsList() {
+    const listEl = document.getElementById("teacherLessonsList");
+    const badgeEl = document.getElementById("teacherLessonCountBadge");
+    if (!listEl) return;
+    const lessons = getSavedTeacherLessons();
+    if (badgeEl) badgeEl.textContent = `${lessons.length} giáo án`;
+
+    if (!lessons.length) {
+      listEl.innerHTML = `<div class="teacher-saved-empty">Chưa có giáo án nào được đăng tải. Hãy sử dụng biểu mẫu phía trên để tải giáo án cho lớp học phần.</div>`;
+      return;
+    }
+
+    listEl.innerHTML = lessons
+      .map(item => {
+        const track = getTrackById(item.trackId);
+        return `
+          <div class="teacher-saved-item">
+            <div class="teacher-saved-item-top">
+              <div>
+                <div class="teacher-saved-title">${escapeHtml(item.title)}</div>
+                <div class="teacher-saved-meta">
+                  <span class="ts-pill-tag">${escapeHtml(track?.shortTitle || item.trackId)}</span>
+                  ${item.fileName ? `<span>📎 ${escapeHtml(item.fileName)} (${escapeHtml(item.fileSizeLabel || "")})</span>` : ""}
+                  <span>· ${escapeHtml(item.uploadedAt)}</span>
+                </div>
+              </div>
+              <div class="teacher-saved-item-actions">
+                ${item.fileDataUrl ? `<a class="btn-ts-mini" href="${item.fileDataUrl}" download="${escapeHtml(item.fileName || "giao-an")}">Tải xuống</a>` : ""}
+                <button type="button" class="btn-ts-mini danger" data-del-lesson="${escapeHtml(item.id)}">Xóa</button>
+              </div>
+            </div>
+            ${item.summary ? `<div class="teacher-saved-desc">${escapeHtml(item.summary)}</div>` : ""}
+          </div>
+        `;
+      })
+      .join("");
+
+    listEl.querySelectorAll("[data-del-lesson]").forEach(btn => {
+      btn.addEventListener("click", () => {
+        const id = btn.getAttribute("data-del-lesson");
+        const updated = getSavedTeacherLessons().filter(x => x.id !== id);
+        saveTeacherLessons(updated);
+        renderTeacherLessonsList();
+      });
+    });
+  }
+
+  function renderTeacherCustomCasesList() {
+    const listEl = document.getElementById("teacherCustomCasesList");
+    const badgeEl = document.getElementById("teacherCustomCaseCountBadge");
+    if (!listEl) return;
+    const cases = getSavedCustomCases();
+    if (badgeEl) badgeEl.textContent = `${cases.length} case mới`;
+
+    if (!cases.length) {
+      listEl.innerHTML = `<div class="teacher-saved-empty">Chưa có Case Study bổ sung nào. Case mới tạo sẽ tự động xuất hiện ngay trong phòng phỏng vấn AI của chuyên ngành tương ứng.</div>`;
+      return;
+    }
+
+    listEl.innerHTML = cases
+      .map(item => {
+        const track = getTrackById(item.trackId);
+        const kwHtml = (item.keywords || []).slice(0, 5).map(k => `<span class="ts-pill-tag">${escapeHtml(k)}</span>`).join("");
+        return `
+          <div class="teacher-saved-item">
+            <div class="teacher-saved-item-top">
+              <div>
+                <div class="teacher-saved-title">${escapeHtml(item.title)}</div>
+                <div class="teacher-saved-meta">
+                  <span class="ts-pill-tag">${escapeHtml(track?.shortTitle || item.trackId)}</span>
+                  <span>Cấp độ: ${escapeHtml(item.level || "Junior")}</span>
+                  <span>· ${escapeHtml(item.createdAt)}</span>
+                </div>
+              </div>
+              <div class="teacher-saved-item-actions">
+                <button type="button" class="btn-ts-mini danger" data-del-case="${escapeHtml(item.id)}">Xóa</button>
+              </div>
+            </div>
+            <div class="teacher-saved-desc">${escapeHtml(item.prompt)}</div>
+            ${kwHtml ? `<div class="teacher-saved-meta" style="margin-top:0.2rem;">${kwHtml}</div>` : ""}
+          </div>
+        `;
+      })
+      .join("");
+
+    listEl.querySelectorAll("[data-del-case]").forEach(btn => {
+      btn.addEventListener("click", () => {
+        const id = btn.getAttribute("data-del-case");
+        const updated = getSavedCustomCases().filter(x => x.id !== id);
+        saveCustomCases(updated);
+        hydrateCustomTeacherCases();
+        renderTeacherCustomCasesList();
+      });
+    });
+  }
+
+  function initTeacherContentStudio() {
+    const lessonForm = document.getElementById("teacherLessonForm");
+    if (lessonForm) {
+      lessonForm.addEventListener("submit", e => {
+        e.preventDefault();
+        const trackId = document.getElementById("lessonTrackSelect")?.value || "tms";
+        const title = (document.getElementById("lessonTitleInput")?.value || "").trim();
+        const summary = (document.getElementById("lessonSummaryInput")?.value || "").trim();
+        const fileInput = document.getElementById("lessonFileInput");
+        const fb = document.getElementById("lessonFormFeedback");
+        if (!title) return;
+
+        const file = fileInput?.files?.[0] || null;
+        const finishSave = (fileDataUrl = "") => {
+          const sizeKb = file ? Math.max(1, Math.round(file.size / 1024)) : 0;
+          const fileSizeLabel = sizeKb >= 1024 ? `${(sizeKb / 1024).toFixed(1)} MB` : `${sizeKb} KB`;
+          const newLesson = {
+            id: `lesson_${Date.now()}`,
+            trackId,
+            title,
+            summary,
+            fileName: file ? file.name : "",
+            fileSizeLabel: file ? fileSizeLabel : "",
+            fileDataUrl,
+            uploadedAt: new Date().toLocaleString("vi-VN")
+          };
+          const list = [newLesson, ...getSavedTeacherLessons()];
+          saveTeacherLessons(list);
+          lessonForm.reset();
+          renderTeacherLessonsList();
+          if (fb) {
+            fb.textContent = "✓ Đã đăng tải giáo án thành công!";
+            setTimeout(() => { fb.textContent = ""; }, 3500);
+          }
+        };
+
+        if (file && file.size <= 1.5 * 1024 * 1024) {
+          const reader = new FileReader();
+          reader.onload = () => finishSave(String(reader.result || ""));
+          reader.onerror = () => finishSave("");
+          reader.readAsDataURL(file);
+        } else {
+          finishSave("");
+        }
+      });
+    }
+
+    const caseForm = document.getElementById("teacherCaseForm");
+    if (caseForm) {
+      caseForm.addEventListener("submit", e => {
+        e.preventDefault();
+        const trackId = document.getElementById("caseTrackSelect")?.value || "tms";
+        const level = document.getElementById("caseLevelSelect")?.value || "Junior";
+        const title = (document.getElementById("caseTitleInput")?.value || "").trim();
+        const prompt = (document.getElementById("casePromptInput")?.value || "").trim();
+        const tableRaw = (document.getElementById("caseTableRowsInput")?.value || "").trim();
+        const kwRaw = (document.getElementById("caseKeywordsInput")?.value || "").trim();
+        const idealAnswer = (document.getElementById("caseIdealAnswerInput")?.value || "").trim();
+        const fb = document.getElementById("caseFormFeedback");
+        if (!title || !prompt) return;
+
+        const keywords = kwRaw
+          .split(",")
+          .map(s => s.trim())
+          .filter(Boolean);
+
+        const newCase = {
+          id: `custom_case_${Date.now()}`,
+          trackId,
+          level,
+          title,
+          prompt,
+          tableRaw,
+          keywords,
+          idealAnswer,
+          createdAt: new Date().toLocaleString("vi-VN")
+        };
+
+        const list = [newCase, ...getSavedCustomCases()];
+        saveCustomCases(list);
+        hydrateCustomTeacherCases();
+        caseForm.reset();
+        renderTeacherCustomCasesList();
+        if (fb) {
+          fb.textContent = "✓ Đã thêm Case Study vào chuyên ngành!";
+          setTimeout(() => { fb.textContent = ""; }, 3500);
+        }
+      });
+    }
+  }
+
   document.addEventListener("DOMContentLoaded", () => {
     initDOM();
+    hydrateCustomTeacherCases();
     ensureVoicesLoaded();
     initSpeechRecognition();
     renderDomainsGrid();
     refreshNavbarGamificationPills();
     bindEvents();
+    initTeacherContentStudio();
+    renderTeacherLessonsList();
+    renderTeacherCustomCasesList();
     handleHashChange();
     detectServerGeminiStatus();
   });

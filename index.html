@@ -7,7 +7,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;600;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="styles.css?v=20261130g" />
+  <link rel="stylesheet" href="styles.css?v=20261130h" />
 </head>
 <body>
 
@@ -1206,6 +1206,131 @@
           <div class="teacher-insight-box" id="teacherActionInsightBox"></div>
         </aside>
       </div>
+
+      <!-- Khu vực Quản lý Giáo án & Cập nhật thêm Case Study theo ngành học -->
+      <div class="teacher-content-studio-grid">
+        <!-- Cột Trái: Đăng tải Giáo án & Tài liệu Học phần -->
+        <section class="teacher-panel">
+          <div class="teacher-panel-head">
+            <div>
+              <h3>Đăng Tải Giáo Án &amp; Tài Liệu Học Phần</h3>
+              <p>Tải lên giáo án, slide bài giảng và ghi chú trọng tâm theo từng chuyên ngành Logistics.</p>
+            </div>
+            <span class="teacher-count-badge tabular-nums" id="teacherLessonCountBadge">0 giáo án</span>
+          </div>
+
+          <form id="teacherLessonForm" class="teacher-studio-form">
+            <div class="ts-form-row-2">
+              <div class="ts-field">
+                <label for="lessonTrackSelect">Chuyên ngành áp dụng</label>
+                <select id="lessonTrackSelect" class="clean-input">
+                  <option value="tms">Vận tải &amp; Điều phối (TMS)</option>
+                  <option value="wms">Kho bãi &amp; Tồn kho (WMS)</option>
+                  <option value="last_mile">Giao hàng chặng cuối (Last-mile)</option>
+                  <option value="customs">Xuất nhập khẩu &amp; Hải quan (Customs)</option>
+                  <option value="supply_chain">Chuỗi cung ứng (Supply Chain)</option>
+                  <option value="logistics_ba">Logistics Business Analyst (BA)</option>
+                </select>
+              </div>
+              <div class="ts-field">
+                <label for="lessonFileInput">Tệp đính kèm (PDF, Word, Slide, Excel)</label>
+                <input type="file" id="lessonFileInput" class="clean-input ts-file-input" accept=".pdf,.doc,.docx,.ppt,.pptx,.xls,.xlsx,.txt" />
+              </div>
+            </div>
+
+            <div class="ts-field">
+              <label for="lessonTitleInput">Tiêu đề giáo án / bài giảng *</label>
+              <input type="text" id="lessonTitleInput" class="clean-input" placeholder="VD: Chương 4 — Tối ưu hóa tuyến đường &amp; Kiểm soát chi phí đội xe TMS" required />
+            </div>
+
+            <div class="ts-field">
+              <label for="lessonSummaryInput">Nội dung trọng tâm / Ghi chú cho sinh viên</label>
+              <textarea id="lessonSummaryInput" class="clean-input" rows="2" placeholder="VD: Tập trung công thức tính Fill Rate, Load Factor và xử lý khung giờ cấm tải nội đô..."></textarea>
+            </div>
+
+            <div class="ts-form-actions">
+              <span class="ts-form-feedback" id="lessonFormFeedback"></span>
+              <button type="submit" class="btn-teacher-primary" id="btnUploadLesson">
+                <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" x2="12" y1="3" y2="15"/></svg>
+                <span>Đăng tải giáo án</span>
+              </button>
+            </div>
+          </form>
+
+          <div class="teacher-saved-list" id="teacherLessonsList"></div>
+        </section>
+
+        <!-- Cột Phải: Cập nhật thêm Case Study phù hợp với ngành học -->
+        <section class="teacher-panel">
+          <div class="teacher-panel-head">
+            <div>
+              <h3>Cập Nhật Thêm Case Study Theo Ngành Học</h3>
+              <p>Case Study mới sẽ được nạp trực tiếp vào bộ câu hỏi phỏng vấn AI của đúng chuyên ngành đã chọn.</p>
+            </div>
+            <span class="teacher-count-badge tabular-nums" id="teacherCustomCaseCountBadge">0 case mới</span>
+          </div>
+
+          <form id="teacherCaseForm" class="teacher-studio-form">
+            <div class="ts-form-row-2">
+              <div class="ts-field">
+                <label for="caseTrackSelect">Chuyên ngành *</label>
+                <select id="caseTrackSelect" class="clean-input">
+                  <option value="tms">Vận tải &amp; Điều phối (TMS)</option>
+                  <option value="wms">Kho bãi &amp; Tồn kho (WMS)</option>
+                  <option value="last_mile">Giao hàng chặng cuối (Last-mile)</option>
+                  <option value="customs">Xuất nhập khẩu &amp; Hải quan (Customs)</option>
+                  <option value="supply_chain">Chuỗi cung ứng (Supply Chain)</option>
+                  <option value="logistics_ba">Logistics Business Analyst (BA)</option>
+                </select>
+              </div>
+              <div class="ts-field">
+                <label for="caseLevelSelect">Cấp độ phù hợp</label>
+                <select id="caseLevelSelect" class="clean-input">
+                  <option value="Intern/Fresher">Intern / Fresher</option>
+                  <option value="Junior" selected>Junior (1–2 năm)</option>
+                  <option value="Manager">Trưởng nhóm / Manager</option>
+                </select>
+              </div>
+            </div>
+
+            <div class="ts-field">
+              <label for="caseTitleInput">Tên tình huống / Case Study *</label>
+              <input type="text" id="caseTitleInput" class="clean-input" placeholder="VD: Xử lý ùn tắc 120 TEU container lạnh tại cảng Cát Lái" required />
+            </div>
+
+            <div class="ts-field">
+              <label for="casePromptInput">Đề bài phỏng vấn (AI Mentor sẽ hỏi sinh viên) *</label>
+              <textarea id="casePromptInput" class="clean-input" rows="3" placeholder="Mô tả tình huống thực tế, số liệu phát sinh và yêu cầu sinh viên giải quyết theo cấu trúc STAR..." required></textarea>
+            </div>
+
+            <div class="ts-field">
+              <label for="caseTableRowsInput">Bảng số liệu Case Study (Tùy chọn — mỗi dòng: Thông số | Giá trị | Ghi chú)</label>
+              <textarea id="caseTableRowsInput" class="clean-input" rows="2" placeholder="Lô hàng lạnh | 120 TEU (-18°C) | Cần cắm điện liên tục&#10;Phí lưu bãi DEM | 85 USD/cont/ngày | Miễn phí 3 ngày đầu"></textarea>
+            </div>
+
+            <div class="ts-form-row-2">
+              <div class="ts-field">
+                <label for="caseKeywordsInput">Từ khóa chấm điểm (cách nhau dấu phẩy) *</label>
+                <input type="text" id="caseKeywordsInput" class="clean-input" placeholder="VD: Demurrage, Reefer, Cut-off, FEFO" required />
+              </div>
+              <div class="ts-field">
+                <label for="caseIdealAnswerInput">Gợi ý đáp án chuẩn của Giảng viên</label>
+                <input type="text" id="caseIdealAnswerInput" class="clean-input" placeholder="(S)-(T)-(A)-(R) Hướng xử lý tối ưu..." />
+              </div>
+            </div>
+
+            <div class="ts-form-actions">
+              <span class="ts-form-feedback" id="caseFormFeedback"></span>
+              <button type="submit" class="btn-teacher-primary" id="btnAddCustomCase">
+                <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+                <span>Thêm Case vào ngành học</span>
+              </button>
+            </div>
+          </form>
+
+          <div class="teacher-saved-list" id="teacherCustomCasesList"></div>
+        </section>
+      </div>
     </div>
   </section>
 
@@ -1555,7 +1680,7 @@
     </div>
   </div>
 
-  <script src="data.js?v=20261130g"></script>
-  <script src="app.js?v=20261130g"></script>
+  <script src="data.js?v=20261130h"></script>
+  <script src="app.js?v=20261130h"></script>
 </body>
 </html>

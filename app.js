@@ -1527,6 +1527,31 @@
     return new Blob([wavBuffer], { type: "audio/wav" });
   }
 
+  // Persistent unlocked Audio element (chống Chrome/Safari chặn Autoplay sau khi AI suy nghĩ hoặc Hands-free)
+  const persistentTtsAudio = new Audio();
+  let audioElementUnlocked = false;
+
+  function unlockPersistentAudio() {
+    if (audioElementUnlocked) return;
+    try {
+      persistentTtsAudio.muted = true;
+      persistentTtsAudio.src = "data:audio/wav;base64,UklGRigAAABXQVZFZm10IBIAAAABAAEARKwAAIhYAQACABAAAABkYXRhAgAAAAEA";
+      const p = persistentTtsAudio.play();
+      if (p && typeof p.then === "function") {
+        p.then(() => {
+          persistentTtsAudio.pause();
+          persistentTtsAudio.muted = false;
+          audioElementUnlocked = true;
+        }).catch(() => {
+          persistentTtsAudio.muted = false;
+        });
+      }
+    } catch (_) {}
+  }
+
+  document.addEventListener("pointerdown", unlockPersistentAudio, { passive: true });
+  document.addEventListener("keydown", unlockPersistentAudio, { passive: true });
+
   // Persistent IndexedDB TTS Audio Cache (Phát tức thì < 30ms cho các câu hỏi cố định, 0 tốn API)
   const TTS_IDB_NAME = "logimentor_tts_audio_db_v1";
   const TTS_IDB_STORE = "wav_blobs";
@@ -1791,11 +1816,10 @@
       const fullCacheKey = `${lang}|${voiceName}|${preparedScript}`;
       const isAlreadyCached = geminiTtsBlobCache.has(fullCacheKey);
 
-      // Nếu chưa có sẵn trong cache và câu dài: tách đôi tại câu đầu tiên & tải song song
-      // -> Câu mở đầu ngắn phát ngay lập tức trong khi đoạn sau tải ngầm song song!
+      // Chỉ tách câu khi đoạn văn rất dài (> 650 ký tự) để tránh gọi 2 request song song gây 429 và ngắt mạch cảm xúc
       let part1 = preparedScript;
       let part2 = "";
-      const splitThreshold = lang === "zh" ? 80 : 160;
+      const splitThreshold = lang === "zh" ? 280 : 650;
       if (!isAlreadyCached && preparedScript.length > splitThreshold) {
         if (lang === "zh") {
           const splitMatchZh = preparedScript.slice(16, 95).match(/[。！？]+/);
@@ -1838,12 +1862,16 @@
       if (studioAudioUrl1) {
         const playStudioAudioUrl = url =>
           new Promise((resolve, reject) => {
-            const audio = new Audio(url);
-            audio.playbackRate = Math.max(0.88, Math.min(1.15, userRate));
-            activeAudioEl = audio;
-            audio.onended = () => resolve(true);
-            audio.onerror = () => reject(new Error("Audio playback error"));
-            audio.play().catch(reject);
+            persistentTtsAudio.onended = null;
+            persistentTtsAudio.onerror = null;
+            persistentTtsAudio.pause();
+            persistentTtsAudio.muted = false;
+            persistentTtsAudio.src = url;
+            persistentTtsAudio.playbackRate = Math.max(0.88, Math.min(1.15, userRate));
+            activeAudioEl = persistentTtsAudio;
+            persistentTtsAudio.onended = () => resolve(true);
+            persistentTtsAudio.onerror = () => reject(new Error("Audio playback error"));
+            persistentTtsAudio.play().catch(reject);
           });
 
         startBargeInMonitor();
@@ -2917,8 +2945,21 @@ Hãy đóng vai Quản lý Vận hành phỏng vấn: nhận xét ngắn gọn 1
       })
       .join("");
 
-    if (el.caseBoardTableMount) {
-      const docs = Array.isArray(board.documents) ? board.documents : [];
+    const docs = Array.isArray(board.documents) ? board.documents : [];
+    const hasDocs = docs.length > 0 || Boolean(board.docUrl);
+    const docsMount = document.getElementById("caseDocsMount");
+    const tabBtnDocs = document.getElementById("csTabBtnDocs");
+
+    if (tabBtnDocs) {
+      tabBtnDocs.style.display = hasDocs ? "inline-flex" : "none";
+      if (docs.length > 0) {
+        tabBtnDocs.textContent = `📄 Chứng từ (${docs.length})`;
+      } else {
+        tabBtnDocs.textContent = "📄 Chứng từ";
+      }
+    }
+
+    if (docsMount) {
       const docsHtml =
         docs.length > 0
           ? `
@@ -2973,12 +3014,24 @@ Hãy đóng vai Quản lý Vận hành phỏng vấn: nhận xét ngắn gọn 1
         ? `<a class="doc-external-link" href="${escapeHtml(board.docUrl)}" target="_blank" rel="noopener noreferrer">📎 Mở tệp Chứng từ gốc đính kèm của Giảng viên ↗</a>`
         : "";
 
+      docsMount.innerHTML = `${docsHtml}${externalDocHtml}`;
+      docsMount.querySelectorAll("[data-doc-tab]").forEach(btn => {
+        btn.addEventListener("click", () => {
+          const targetIdx = btn.getAttribute("data-doc-tab");
+          docsMount.querySelectorAll("[data-doc-tab]").forEach(b => b.classList.remove("active"));
+          docsMount.querySelectorAll("[data-doc-pane]").forEach(p => p.classList.remove("active"));
+          btn.classList.add("active");
+          const pane = docsMount.querySelector(`[data-doc-pane="${targetIdx}"]`);
+          if (pane) pane.classList.add("active");
+        });
+      });
+    }
+
+    if (el.caseBoardTableMount) {
       el.caseBoardTableMount.innerHTML = `
         <div class="case-board-box">
           <div class="case-context-banner">${escapeHtml(board.context || "")}</div>
           ${board.unit_hint ? `<div class="case-unit-hint">${escapeHtml(board.unit_hint)}</div>` : ""}
-          ${docsHtml}
-          ${externalDocHtml}
           ${
             (board.table_rows || []).length > 0
               ? `
@@ -2994,17 +3047,6 @@ Hãy đóng vai Quản lý Vận hành phỏng vấn: nhận xét ngắn gọn 1
         </div>
       `;
 
-      el.caseBoardTableMount.querySelectorAll("[data-doc-tab]").forEach(btn => {
-        btn.addEventListener("click", () => {
-          const targetIdx = btn.getAttribute("data-doc-tab");
-          el.caseBoardTableMount.querySelectorAll("[data-doc-tab]").forEach(b => b.classList.remove("active"));
-          el.caseBoardTableMount.querySelectorAll("[data-doc-pane]").forEach(p => p.classList.remove("active"));
-          btn.classList.add("active");
-          const pane = el.caseBoardTableMount.querySelector(`[data-doc-pane="${targetIdx}"]`);
-          if (pane) pane.classList.add("active");
-        });
-      });
-
       el.caseBoardTableMount.querySelectorAll("tbody tr").forEach(tr => {
         tr.addEventListener("click", () => {
           const rIdx = parseInt(tr.getAttribute("data-ridx"), 10);
@@ -3017,6 +3059,7 @@ Hãy đóng vai Quản lý Vận hành phỏng vấn: nhận xét ngắn gọn 1
               line;
           }
           switchUtilityTab("scratchpad");
+          switchCsWorkspaceTab("tools");
         });
       });
     }
@@ -3024,6 +3067,23 @@ Hãy đóng vai Quản lý Vận hành phỏng vấn: nhận xét ngắn gọn 1
     if (el.caseNotesList) {
       el.caseNotesList.innerHTML = (board.notes || []).map(n => `<li>${escapeHtml(n)}</li>`).join("");
     }
+
+    // Mặc định mở tab Bảng số liệu khi vào Case Study mới
+    switchCsWorkspaceTab("board");
+  }
+
+  function switchCsWorkspaceTab(tabKey) {
+    const map = {
+      board: { btn: "csTabBtnBoard", pane: "csPaneBoard" },
+      docs: { btn: "csTabBtnDocs", pane: "csPaneDocs" },
+      tools: { btn: "csTabBtnTools", pane: "csPaneTools" }
+    };
+    Object.keys(map).forEach(k => {
+      const b = document.getElementById(map[k].btn);
+      const p = document.getElementById(map[k].pane);
+      if (b) b.classList.toggle("active", k === tabKey);
+      if (p) p.classList.toggle("active", k === tabKey);
+    });
   }
 
   function toggleKeywordHintsDrawer() {
@@ -5013,6 +5073,12 @@ QUY TẮC:
     if (el.tabBtnCalculator) {
       el.tabBtnCalculator.addEventListener("click", () => switchUtilityTab("calculator"));
     }
+    document.querySelectorAll("[data-cs-tab]").forEach(btn => {
+      btn.addEventListener("click", () => {
+        const key = btn.getAttribute("data-cs-tab");
+        if (key) switchCsWorkspaceTab(key);
+      });
+    });
     if (el.tabBtnScratchpad) {
       el.tabBtnScratchpad.addEventListener("click", () => switchUtilityTab("scratchpad"));
     }

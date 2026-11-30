@@ -7,7 +7,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;600;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="styles.css?v=20261130n" />
+  <link rel="stylesheet" href="styles.css?v=20261130p" />
 </head>
 <body>
 
@@ -878,15 +878,31 @@
 
           <div class="case-study-aside-body">
             <div class="case-board-head">
-              <span class="case-tag-pill" id="caseDomainBadge">CASE STUDY BOARD</span>
-              <h3 class="case-board-title" id="caseBoardTitle">Bảng số liệu tình huống thực chiến</h3>
+              <div>
+                <span class="case-tag-pill" id="caseDomainBadge">CASE STUDY BOARD</span>
+                <h3 class="case-board-title" id="caseBoardTitle">Bảng số liệu tình huống thực chiến</h3>
+              </div>
+              <div class="cs-workspace-tabs" id="csWorkspaceTabs" role="tablist">
+                <button type="button" class="cs-ws-tab active" data-cs-tab="board" id="csTabBtnBoard">📊 Bảng số liệu</button>
+                <button type="button" class="cs-ws-tab" data-cs-tab="docs" id="csTabBtnDocs" style="display:none;">📄 Chứng từ</button>
+                <button type="button" class="cs-ws-tab" data-cs-tab="tools" id="csTabBtnTools">🧮 Máy tính &amp; Nháp</button>
+              </div>
             </div>
 
-            <div id="caseBoardTableMount"></div>
-            <ul class="case-notes-list" id="caseNotesList"></ul>
+            <!-- Pane 1: Bảng số liệu & Ghi chú -->
+            <div class="cs-ws-pane active" id="csPaneBoard">
+              <div id="caseBoardTableMount"></div>
+              <ul class="case-notes-list" id="caseNotesList"></ul>
+            </div>
 
-            <!-- 2 Tab Tiện Ích: Máy tính mini & Ghi chú nháp -->
-            <div class="utility-tabs-card">
+            <!-- Pane 2: Soi Chứng từ gốc (Nếu câu hỏi có bộ chứng từ) -->
+            <div class="cs-ws-pane" id="csPaneDocs">
+              <div id="caseDocsMount"></div>
+            </div>
+
+            <!-- Pane 3: Máy tính mini & Ghi chú nháp -->
+            <div class="cs-ws-pane" id="csPaneTools">
+              <div class="utility-tabs-card" style="margin-top:0;">
               <div class="utility-tab-nav">
                 <button type="button" class="utility-tab-btn active" data-util-tab="calculator" id="tabBtnCalculator">
                   <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.2"><rect width="16" height="20" x="4" y="2" rx="2"/><line x1="8" x2="16" y1="6" y2="6"/><path d="M8 10h.01"/><path d="M12 10h.01"/><path d="M16 10h.01"/><path d="M8 14h.01"/><path d="M12 14h.01"/><path d="M16 14h.01"/></svg>
@@ -948,6 +964,7 @@
                   placeholder="Ghi chú nhanh công thức, số liệu trung gian... (Nhấp vào dòng bất kỳ trên bảng số liệu để lưu nhanh xuống đây)"
                 ></textarea>
               </div>
+            </div>
             </div>
           </div>
         </aside>
@@ -1686,7 +1703,7 @@
     </div>
   </div>
 
-  <script src="data.js?v=20261130n"></script>
-  <script src="app.js?v=20261130n"></script>
+  <script src="data.js?v=20261130p"></script>
+  <script src="app.js?v=20261130p"></script>
 </body>
 </html>

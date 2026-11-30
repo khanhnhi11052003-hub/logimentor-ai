@@ -5703,7 +5703,19 @@ p, li,
 }
 
 .ts-form-row-2 .ts-field {
-  justify-content: space-between;
+  justify-content: flex-end;
+}
+
+.ts-form-row-2 .ts-field label {
+  min-height: 2.35em;
+  display: flex;
+  align-items: flex-end;
+}
+
+.case-data-table th,
+.case-data-table td {
+  padding: 0.52rem 0.58rem;
+  font-size: 0.8125rem;
 }
 
 .ts-file-input::file-selector-button {

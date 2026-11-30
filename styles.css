@@ -3225,7 +3225,125 @@ a {
 .r-bar-fill {
   height: 100%;
   border-radius: 99px;
-  background: linear-gradient(90deg, #4F46E5, #10B981);
+  background: linear-gradient(90deg, var(--blue-500), var(--cyan-500));
+  transition: width 0.5s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+/* Report Action Buttons & AI Coaching Summary Card */
+.report-action-buttons {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.65rem;
+  margin-top: 0.9rem;
+}
+
+.btn-retry-practice {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  padding: 0.58rem 1.25rem;
+  border-radius: var(--radius-pill);
+  background: linear-gradient(135deg, var(--blue-500) 0%, #1D68B8 100%);
+  border: none;
+  color: #FFFFFF;
+  font-size: 0.84rem;
+  font-weight: 700;
+  cursor: pointer;
+  box-shadow: 0 4px 14px rgba(40, 119, 199, 0.28);
+  transition: all 0.2s ease;
+}
+
+.btn-retry-practice:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 6px 18px rgba(40, 119, 199, 0.4);
+}
+
+.btn-view-detail-report {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  padding: 0.58rem 1.2rem;
+  border-radius: var(--radius-pill);
+  background: var(--soft-blue);
+  border: 1px solid rgba(40, 119, 199, 0.24);
+  color: var(--navy-800);
+  font-size: 0.84rem;
+  font-weight: 700;
+  cursor: pointer;
+  transition: all 0.18s ease;
+}
+
+.btn-view-detail-report:hover {
+  background: #E1EEFB;
+  border-color: var(--blue-500);
+  color: var(--blue-500);
+}
+
+.report-ai-coaching-card {
+  margin-bottom: 1.75rem;
+  background: linear-gradient(180deg, #FFFFFF 0%, #F8FBFF 100%);
+  border: 1px solid rgba(40, 119, 199, 0.18);
+}
+
+.ai-coaching-icon {
+  width: 34px;
+  height: 34px;
+  border-radius: 10px;
+  background: linear-gradient(135deg, var(--navy-800), var(--blue-500));
+  color: #FFFFFF;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.report-ai-advice-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 1rem;
+}
+
+@media (max-width: 900px) {
+  .report-ai-advice-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+.ai-advice-item-card {
+  background: #FFFFFF;
+  border: 1px solid var(--border-subtle);
+  border-radius: 14px;
+  padding: 1rem 1.1rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.45rem;
+  box-shadow: var(--shadow-sm);
+}
+
+.ai-advice-q-badge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: 0.74rem;
+  font-weight: 800;
+  color: var(--blue-500);
+}
+
+.ai-advice-text {
+  font-size: 0.83rem;
+  color: var(--navy-800);
+  line-height: 1.55;
+}
+
+.ai-advice-tip {
+  font-size: 0.79rem;
+  color: #047857;
+  background: #ECFDF5;
+  border: 1px solid #A7F3D0;
+  border-radius: 9px;
+  padding: 0.5rem 0.7rem;
+  line-height: 1.48;
+  margin-top: auto;
 }
 
 /* Chi tiết từng câu hỏi */

@@ -187,7 +187,8 @@
       "authChoiceModal", "btnCloseAuthChoiceModal", "btnCancelAuthChoiceModal",
       "btnChooseStudentLogin", "btnChooseTeacherLogin",
       "navLinkHome", "navLinkDomains", "navLinkHowItWorks", "navLinkAbout",
-      "roomProgressText", "roomProgressFill", "mentorStateLabel"
+      "roomProgressText", "roomProgressFill", "mentorStateLabel",
+      "btnRetrySessionReport", "btnScrollToDetailReport", "reportAiAdviceMount", "reportQuestionsSection"
     ];
     ids.forEach(id => {
       el[id] = document.getElementById(id);
@@ -3846,7 +3847,7 @@ QUY TẮC:
     }" style="max-width:100%; overflow:visible;">
         ${rings}
         ${lines}
-        <polygon points="${dataPoly}" fill="rgba(79, 70, 229, 0.16)" stroke="#4F46E5" stroke-width="2.4" />
+        <polygon points="${dataPoly}" fill="rgba(40, 119, 199, 0.16)" stroke="#2877C7" stroke-width="2.4" />
         ${dots}
         ${labels}
       </svg>
@@ -3860,7 +3861,7 @@ QUY TẮC:
         <div class="r-bar-item">
           <div class="r-bar-top">
             <span>${ax.label}</span>
-            <span style="color:#4F46E5;">${ax.val}/100</span>
+            <span style="color:#2877C7;">${ax.val}/100</span>
           </div>
           <div class="r-bar-track">
             <div class="r-bar-fill" style="width:${Math.max(0, Math.min(100, ax.val))}%;"></div>
@@ -3927,9 +3928,39 @@ QUY TẮC:
     state.currentReportSession = sessionObj;
     renderReportOverviewSummary(sessionObj);
 
-    if (!el.reportQuestionsMount) return;
     const questions = sessionObj.questions || [];
     const qEvals = sessionObj.reportJson?.question_evaluations || [];
+
+    if (el.reportAiAdviceMount) {
+      el.reportAiAdviceMount.innerHTML = questions
+        .map((qObj, idx) => {
+          const ev =
+            qEvals.find(item => item.question_id === qObj.question_id) ||
+            qEvals[idx] || {};
+          const qScore = Number(ev.score) || 0;
+          const fb = ev.feedback || "Chưa có nhận xét chi tiết cho câu hỏi này.";
+          const ideal = ev.ideal_answer || qObj.ideal_answer || "";
+          const idealSnippet = ideal.length > 190 ? `${ideal.slice(0, 190)}...` : ideal;
+
+          return `
+            <div class="ai-advice-item-card">
+              <div class="ai-advice-q-badge">
+                <span>Câu ${idx + 1} · ${escapeHtml(qObj.title || "Tình huống thực tế")}</span>
+                <span class="tabular-nums">${qScore}/100</span>
+              </div>
+              <div class="ai-advice-text">${escapeHtml(fb)}</div>
+              ${
+                idealSnippet
+                  ? `<div class="ai-advice-tip"><strong>Hướng trả lời tối ưu:</strong> ${escapeHtml(idealSnippet)}</div>`
+                  : ""
+              }
+            </div>
+          `;
+        })
+        .join("");
+    }
+
+    if (!el.reportQuestionsMount) return;
 
     el.reportQuestionsMount.innerHTML = questions
       .map((qObj, idx) => {
@@ -4870,6 +4901,17 @@ QUY TẮC:
     }
     if (el.btnPrintReport) {
       el.btnPrintReport.addEventListener("click", () => window.print());
+    }
+    if (el.btnRetrySessionReport) {
+      el.btnRetrySessionReport.addEventListener("click", () => {
+        const trackId = state.currentReportSession?.trackId || state.selectedTrackId || DATA.tracks[0].id;
+        openQuickStartModal(trackId);
+      });
+    }
+    if (el.btnScrollToDetailReport) {
+      el.btnScrollToDetailReport.addEventListener("click", () => {
+        el.reportQuestionsSection?.scrollIntoView({ behavior: "smooth", block: "start" });
+      });
     }
 
     // Teacher Portal Events (Bảo vệ bởi Teacher Auth Gate)

@@ -7,7 +7,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;600;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="styles.css?v=20261130c" />
+  <link rel="stylesheet" href="styles.css?v=20261130d" />
 </head>
 <body>
 
@@ -997,8 +997,8 @@
               <svg class="circular-progress-svg" width="152" height="152" viewBox="0 0 152 152">
                 <defs>
                   <linearGradient id="scoreRingGrad" x1="0%" y1="0%" x2="100%" y2="100%">
-                    <stop offset="0%" stop-color="#4F46E5" />
-                    <stop offset="100%" stop-color="#10B981" />
+                    <stop offset="0%" stop-color="#2877C7" />
+                    <stop offset="100%" stop-color="#49B9D5" />
                   </linearGradient>
                 </defs>
                 <circle class="cp-bg" cx="76" cy="76" r="62" stroke-width="11" fill="none"></circle>
@@ -1028,6 +1028,17 @@
               </div>
               <h2 class="report-main-heading" id="reportRecommendationTitle">Đang tổng hợp kết quả...</h2>
               <p class="report-timestamp-sub" id="reportTimestampSub"></p>
+
+              <div class="report-action-buttons no-print">
+                <button type="button" class="btn-retry-practice" id="btnRetrySessionReport">
+                  <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/></svg>
+                  <span>Luyện tập lại</span>
+                </button>
+                <button type="button" class="btn-view-detail-report" id="btnScrollToDetailReport">
+                  <span>Xem chi tiết đánh giá</span>
+                  <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg>
+                </button>
+              </div>
             </div>
           </div>
 
@@ -1036,7 +1047,7 @@
 
         <div class="report-card radar-card">
           <div class="card-head-compact">
-            <h3>Biểu Đồ Năng Lực 4 Trục</h3>
+            <h3>Biểu Đồ Năng Lực 4 Trục STAR</h3>
             <p>Kiến thức nghiệp vụ · Xử lý tình huống · Tư duy KPI/Số liệu · Giao tiếp STAR</p>
           </div>
           <div class="radar-svg-box" id="reportRadarMount"></div>
@@ -1044,8 +1055,22 @@
         </div>
       </section>
 
+      <!-- Card Gợi ý cách trả lời tốt hơn từ AI Mentor (Tổng hợp từ đánh giá thật của phiên) -->
+      <section class="report-card report-ai-coaching-card" id="reportAiCoachingCard">
+        <div class="card-head-compact" style="margin-bottom:0.85rem;">
+          <div style="display:flex; align-items:center; gap:0.5rem;">
+            <span class="ai-coaching-icon">
+              <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2"><path d="m12 3-1.9 5.8a2 2 0 0 1-1.3 1.3L3 12l5.8 1.9a2 2 0 0 1 1.3 1.3L12 21l1.9-5.8a2 2 0 0 1 1.3-1.3L21 12l-5.8-1.9a2 2 0 0 1-1.3-1.3Z"/></svg>
+            </span>
+            <h3 style="margin:0;">Gợi Ý Cách Trả Lời Tốt Hơn Từ AI Mentor</h3>
+          </div>
+          <p>Nhận xét trọng tâm và hướng nâng cấp câu trả lời dựa trên bài làm thực tế của bạn</p>
+        </div>
+        <div class="report-ai-advice-grid" id="reportAiAdviceMount"></div>
+      </section>
+
       <!-- Danh sách câu hỏi + Từ khóa Xanh ngọc / Đỏ san hô nhạt + Thử trả lời lại tức thì -->
-      <section class="report-questions-section">
+      <section class="report-questions-section" id="reportQuestionsSection">
         <div class="section-head-inline">
           <h3 class="section-heading">Phân Tích & Sửa Bài Từng Câu Hỏi</h3>
           <p class="section-sub">
@@ -1538,7 +1563,7 @@
     </div>
   </div>
 
-  <script src="data.js?v=20261130c"></script>
-  <script src="app.js?v=20261130c"></script>
+  <script src="data.js?v=20261130d"></script>
+  <script src="app.js?v=20261130d"></script>
 </body>
 </html>

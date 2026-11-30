@@ -167,7 +167,8 @@ export default async function handler(req, res) {
 
     const candidateConfigs = [
       { model: "gemini-3.8-flash", thinkingConfig: { thinkingLevel: "LOW" } },
-      { model: "gemini-3.8-flash" }
+      { model: "gemini-2.5-flash" },
+      { model: "gemini-2.5-flash-lite" }
     ];
     let geminiResp = null;
     let lastErrText = "";

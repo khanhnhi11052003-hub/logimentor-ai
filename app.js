@@ -4000,7 +4000,7 @@ QUY TẮC:
 
     const labels = axes
       .map((ax, i) => {
-        const [lx, ly] = pt(i, 126);
+        const [lx, ly] = pt(i, 140);
         return `<text x="${lx}" y="${ly}" fill="#142B4A" font-size="12" font-weight="700" text-anchor="middle" dominant-baseline="middle">${ax.label} (${ax.val})</text>`;
       })
       .join("");
@@ -4009,13 +4009,13 @@ QUY TẮC:
     const dots = axes
       .map((ax, i) => {
         const [px, py] = pt(i, ax.val);
-        return `<circle cx="${px}" cy="${py}" r="4.8" fill="#4F46E5" stroke="#FFFFFF" stroke-width="1.8" />`;
+        return `<circle cx="${px}" cy="${py}" r="4.8" fill="#2877C7" stroke="#FFFFFF" stroke-width="1.8" />`;
       })
       .join("");
 
     return `
-      <svg width="${size + 144}" height="${size + 16}" viewBox="-72 -8 ${size + 144} ${
-      size + 16
+      <svg width="${size + 176}" height="${size + 52}" viewBox="-88 -26 ${size + 176} ${
+      size + 52
     }" style="max-width:100%; overflow:visible;">
         ${rings}
         ${lines}

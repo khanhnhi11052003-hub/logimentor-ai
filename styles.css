@@ -5610,3 +5610,116 @@ p, li,
     font-size: 0.95rem;
   }
 }
+
+/* ============================================================================
+   12. PRECISION LAYOUT & ALIGNMENT REFINEMENTS (DESKTOP 1280px+ & FORMS)
+   ============================================================================ */
+
+/* 1. Domain Cards & Benefit Cards: Remove legacy 2-line clamp & align bottoms */
+.benefit-card-title {
+  min-height: 2.8em;
+  display: flex;
+  align-items: flex-start;
+}
+
+.domain-card-title {
+  min-height: 2.8em;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.domain-card-desc {
+  display: block;
+  -webkit-line-clamp: unset;
+  overflow: visible;
+}
+
+.domain-case-preview {
+  margin-top: auto;
+}
+
+.domain-card-cta-btn {
+  margin-top: 0.35rem;
+}
+
+/* 2. Interview Room + Case Study: Wide 2-Column Split (Left: AI + Case Docs | Right: Sticky Answer) */
+@media (min-width: 1025px) {
+  .interview-layout.has-case-study {
+    grid-template-columns: minmax(0, 1.16fr) minmax(0, 0.84fr);
+    align-items: start;
+  }
+
+  .interview-layout.has-case-study .mentor-ai-col {
+    grid-column: 1;
+    grid-row: 1;
+  }
+
+  .interview-layout.has-case-study .case-study-aside {
+    grid-column: 1;
+    grid-row: 2;
+    position: static;
+  }
+
+  .interview-layout.has-case-study .user-answer-col {
+    grid-column: 2;
+    grid-row: 1 / span 2;
+  }
+}
+
+.doc-viewer-head span:last-child {
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+
+.user-col-tip {
+  white-space: nowrap;
+}
+
+@media (min-width: 961px) {
+  .editable-transcript-box {
+    min-height: 128px;
+  }
+}
+
+/* 3. Teacher Portal Top Bar, Single-Line Table Headers & Aligned Form Inputs */
+#view-teacher .report-top-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  flex-wrap: wrap;
+}
+
+#view-teacher .report-top-actions {
+  display: flex;
+  align-items: center;
+  gap: 0.55rem;
+  flex-wrap: wrap;
+}
+
+.teacher-table th {
+  white-space: nowrap;
+}
+
+.ts-form-row-2 .ts-field {
+  justify-content: space-between;
+}
+
+.ts-file-input::file-selector-button {
+  margin-right: 0.6rem;
+  padding: 0.32rem 0.75rem;
+  border-radius: 7px;
+  border: 1px solid rgba(40, 119, 199, 0.28);
+  background: var(--soft-blue);
+  color: var(--blue-500);
+  font-family: inherit;
+  font-size: 0.78rem;
+  font-weight: 700;
+  cursor: pointer;
+  transition: background 0.15s ease;
+}
+
+.ts-file-input::file-selector-button:hover {
+  background: #E1EEFB;
+}

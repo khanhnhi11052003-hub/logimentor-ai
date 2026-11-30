@@ -5912,3 +5912,74 @@ a.contact-info-card:hover,
     justify-content: center;
   }
 }
+
+/* ============================================================================
+   15. 4-PART CASE STUDY WORKSPACE (DESKTOP 2x2: AI | ANSWER / TABLE | CALC)
+   ============================================================================ */
+@media (min-width: 1025px) {
+  .interview-layout.has-case-study {
+    grid-template-columns: minmax(0, 1.05fr) minmax(0, 0.95fr) !important;
+    gap: 1.25rem;
+    align-items: start;
+  }
+
+  .interview-layout.has-case-study .mentor-ai-col {
+    grid-column: 1 !important;
+    grid-row: 1 !important;
+  }
+
+  .interview-layout.has-case-study .user-answer-col {
+    grid-column: 2 !important;
+    grid-row: 1 !important;
+  }
+
+  .interview-layout.has-case-study .user-answer-col .composer-card {
+    position: static;
+  }
+
+  /* Row 2 Full-width: Phần 3 (Bảng số liệu) bên trái + Phần 4 (Máy tính) bên phải */
+  .interview-layout.has-case-study .case-study-aside {
+    grid-column: 1 / -1 !important;
+    grid-row: 2 !important;
+    position: static !important;
+    display: block;
+  }
+
+  .interview-layout.has-case-study .case-study-aside-body {
+    display: grid;
+    grid-template-columns: minmax(0, 1.32fr) minmax(320px, 0.68fr);
+    gap: 1.25rem;
+    align-items: start;
+    background: #FFFFFF;
+    border: 1px solid rgba(40, 119, 199, 0.16);
+    border-radius: 22px;
+    padding: 1.25rem 1.35rem;
+    box-shadow: var(--shadow-card);
+  }
+
+  .interview-layout.has-case-study .case-board-head {
+    grid-column: 1 / -1;
+    flex-direction: row;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 0;
+    padding-bottom: 0.75rem;
+    border-bottom: 1px solid var(--border-hairline);
+  }
+
+  .interview-layout.has-case-study #csTabBtnTools {
+    display: none;
+  }
+
+  .interview-layout.has-case-study #csPaneBoard,
+  .interview-layout.has-case-study #csPaneDocs {
+    grid-column: 1;
+    grid-row: 2;
+  }
+
+  .interview-layout.has-case-study #csPaneTools {
+    display: block !important;
+    grid-column: 2;
+    grid-row: 2;
+  }
+}

@@ -18,7 +18,7 @@
   </div>
 
   <!-- ============================================================================
-       TOP NAVBAR — MODERN EDTECH SYSTEM
+       TOP NAVBAR — CLEAN FOCUSFLOW EDTECH NAVIGATION
        ============================================================================ -->
   <header class="top-navbar">
     <div class="top-navbar-inner">
@@ -33,73 +33,40 @@
         <div class="brand-text-col">
           <div class="brand-name">
             LogiMentor
-            <span class="brand-ai-pill">AI Studio</span>
+            <span class="brand-ai-pill">AI</span>
           </div>
-          <span class="brand-tagline">Logistics &amp; Supply Chain Practice</span>
         </div>
       </a>
 
-      <!-- Central Navigation Menu -->
-      <nav class="nav-center-menu" id="navCenterMenu">
-        <a href="#/" class="nav-menu-link active" id="navLinkHome">Trang chủ</a>
-        <a href="#domainsSection" class="nav-menu-link" id="navLinkDomains">Ngành nghề</a>
-        <a href="#howItWorksSection" class="nav-menu-link" id="navLinkHowItWorks">Cách sử dụng</a>
-        <a href="#aboutSection" class="nav-menu-link" id="navLinkAbout">Giới thiệu</a>
-      </nav>
+      <div class="navbar-right-pills" style="gap: 1.5rem;">
+        <!-- Central Navigation Menu (Right-aligned like FocusFlow) -->
+        <nav class="nav-center-menu" id="navCenterMenu">
+          <a href="#/" class="nav-menu-link active" id="navLinkHome">Trang chủ</a>
+          <a href="#domainsSection" class="nav-menu-link" id="navLinkDomains">Ngành nghề</a>
+          <a href="#howItWorksSection" class="nav-menu-link" id="navLinkHowItWorks">Cách sử dụng</a>
+          <a href="#aboutSection" class="nav-menu-link" id="navLinkAbout">Giới thiệu</a>
+        </nav>
 
-      <div class="navbar-right-pills">
-        <!-- 1. Chuỗi ngày luyện (Streak) -->
-        <div class="stat-pill streak-pill" id="streakBadgePill" title="Chuỗi ngày luyện tập liên tiếp">
-          <svg class="icon-flame" viewBox="0 0 24 24" width="15" height="15" fill="currentColor" stroke="none">
-            <path d="M12 2c.5 3.5 3.5 5.5 4.5 8.5.8 2.4-.2 5.2-2.2 6.7.3-1.6-.4-3.2-1.8-4-.2 1.8-1.5 3-2.5 4.3-2.1-1.3-3.5-3.6-3.5-6.2C6.5 7.4 9.8 4.6 12 2z"/>
-          </svg>
-          <span class="tabular-nums" id="streakCountText">1 ngày Streak</span>
+        <div style="display:flex; align-items:center; gap:0.65rem;">
+          <!-- Nút Đăng nhập -->
+          <button type="button" class="btn-nav-login" id="btnNavLogin" title="Đăng nhập tài khoản Sinh viên / Giảng viên">
+            Đăng nhập
+          </button>
+
+          <!-- Nút Bắt đầu luyện tập -->
+          <button type="button" class="btn-nav-cta" id="btnNavStartPractice">
+            <span>Bắt đầu luyện tập</span>
+          </button>
+
+          <!-- Mobile Hamburger Menu Button -->
+          <button type="button" class="mobile-nav-toggle" id="btnMobileNavToggle" aria-label="Mở menu điều hướng">
+            <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+              <line x1="3" y1="12" x2="21" y2="12"></line>
+              <line x1="3" y1="6" x2="21" y2="6"></line>
+              <line x1="3" y1="18" x2="21" y2="18"></line>
+            </svg>
+          </button>
         </div>
-
-        <!-- 2. Số buổi đã tập -->
-        <div class="stat-pill sessions-pill" id="sessionsBadgePill" title="Tổng số buổi đã hoàn thành">
-          <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round">
-            <path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/>
-            <polyline points="22 4 12 14.01 9 11.01"/>
-          </svg>
-          <span class="tabular-nums" id="sessionCountText">0 buổi đã tập</span>
-        </div>
-
-        <!-- 3. Nút Lịch sử luyện tập -->
-        <button type="button" class="nav-btn-pill" id="btnOpenHistoryDrawer" title="Xem lại các phiên phỏng vấn đã hoàn thành">
-          <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
-            <path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/>
-            <path d="M3 3v5h5"/>
-            <path d="M12 7v5l4 2"/>
-          </svg>
-          <span>Lịch sử</span>
-        </button>
-
-        <!-- Kết nối Gemini API -->
-        <button type="button" class="nav-btn-icon" id="btnOpenApiModal" title="Cấu hình Google Gemini API">
-          <span class="api-dot" id="apiConnectionDot"></span>
-          <span id="apiStatusShortText">Gemini AI</span>
-        </button>
-
-        <!-- Nút Đăng nhập -->
-        <button type="button" class="btn-nav-login" id="btnNavLogin" title="Đăng nhập tài khoản Sinh viên / Giảng viên">
-          Đăng nhập
-        </button>
-
-        <!-- Nút Bắt đầu luyện tập -->
-        <button type="button" class="btn-nav-cta" id="btnNavStartPractice">
-          <span>Bắt đầu luyện tập</span>
-          <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg>
-        </button>
-
-        <!-- Mobile Hamburger Menu Button -->
-        <button type="button" class="mobile-nav-toggle" id="btnMobileNavToggle" aria-label="Mở menu điều hướng">
-          <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
-            <line x1="3" y1="12" x2="21" y2="12"></line>
-            <line x1="3" y1="6" x2="21" y2="6"></line>
-            <line x1="3" y1="18" x2="21" y2="18"></line>
-          </svg>
-        </button>
       </div>
     </div>
   </header>
@@ -110,18 +77,55 @@
   <main id="view-home" class="app-view active">
     <div class="home-page-wrapper">
 
+      <!-- Compact Student Progress & AI Status Bar (Preserving 100% existing controls) -->
+      <div class="student-utility-bar">
+        <div class="student-utility-left">
+          <div class="stat-pill streak-pill" id="streakBadgePill" title="Chuỗi ngày luyện tập liên tiếp">
+            <svg class="icon-flame" viewBox="0 0 24 24" width="15" height="15" fill="currentColor" stroke="none">
+              <path d="M12 2c.5 3.5 3.5 5.5 4.5 8.5.8 2.4-.2 5.2-2.2 6.7.3-1.6-.4-3.2-1.8-4-.2 1.8-1.5 3-2.5 4.3-2.1-1.3-3.5-3.6-3.5-6.2C6.5 7.4 9.8 4.6 12 2z"/>
+            </svg>
+            <span class="tabular-nums" id="streakCountText">1 ngày Streak</span>
+          </div>
+
+          <div class="stat-pill sessions-pill" id="sessionsBadgePill" title="Tổng số buổi đã hoàn thành">
+            <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/>
+              <polyline points="22 4 12 14.01 9 11.01"/>
+            </svg>
+            <span class="tabular-nums" id="sessionCountText">0 buổi đã tập</span>
+          </div>
+        </div>
+
+        <div class="student-utility-right">
+          <button type="button" class="nav-btn-pill" id="btnOpenHistoryDrawer" title="Xem lại các phiên phỏng vấn đã hoàn thành">
+            <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/>
+              <path d="M3 3v5h5"/>
+              <path d="M12 7v5l4 2"/>
+            </svg>
+            <span>Lịch sử luyện tập</span>
+          </button>
+
+          <button type="button" class="nav-btn-icon" id="btnOpenApiModal" title="Cấu hình Google Gemini API">
+            <span class="api-dot" id="apiConnectionDot"></span>
+            <span id="apiStatusShortText">Gemini AI</span>
+          </button>
+        </div>
+      </div>
+
       <!-- ========================================================================
-           1. HERO BANNER: 2-COLUMN WITH AI MENTOR & LOGISTICS VISUAL
+           1. HERO BANNER: 2-COLUMN WITH 3D AI MENTOR & LOGISTICS VISUAL
            ======================================================================== -->
       <section class="hero-section-modern" id="heroSection">
         <div class="hero-left-col">
           <div class="hero-badge-pill">
             <span class="hero-badge-dot"></span>
-            <span>NỀN TẢNG LUYỆN PHỎNG VẤN AI HÀNG ĐẦU NGÀNH LOGISTICS</span>
+            <span>✨ AI-POWERED • LOGISTICS INTERVIEW MENTOR</span>
           </div>
 
           <h1 class="hero-main-title">
-            CHINH PHỤC PHỎNG VẤN <span class="gradient-text">LOGISTICS CÙNG AI</span>
+            CHINH PHỤC PHỎNG VẤN <br/>
+            <span class="gradient-text">LOGISTICS CÙNG AI</span>
           </h1>
 
           <p class="hero-lead-text">
@@ -155,128 +159,143 @@
           </div>
         </div>
 
-        <!-- RIGHT COLUMN: HIGH-TECH VECTOR ILLUSTRATION BOARD -->
+        <!-- RIGHT COLUMN: OPEN-AIR 3D AI MENTOR ROBOT + LAPTOP + LOGISTICS SCENE -->
         <div class="hero-right-col">
           <div class="hero-illustration-board">
             <div class="hero-board-backdrop-glow"></div>
 
-            <!-- Floating Metric Chip 1: Smart Seaport Container -->
-            <div class="floating-metric-chip chip-pos-1">
-              <div class="chip-icon-circle" style="background: linear-gradient(135deg, #142B4A, #2877C7);">
-                <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M2 21c.6.5 1.2 1 2.5 1 2.5 0 2.5-2 5-2 1.3 0 1.9.5 2.5 1 .6.5 1.2 1 2.5 1 2.5 0 2.5-2 5-2 1.3 0 1.9.5 2.5 1"/><path d="M19.38 20A11.6 11.6 0 0 0 21 14l-9-4-9 4c0 2.9.94 5.34 2.81 7.76"/><path d="M19 13V7a2 2 0 0 0-2-2H7a2 2 0 0 0-2 2v6"/></svg>
+            <!-- Floating Metric Chip 1: Checklist & Case Study -->
+            <div class="floating-metric-chip chip-pos-1" style="top: 16px; left: 0px;">
+              <div class="chip-icon-circle" style="background: linear-gradient(135deg, #10B981, #059669);">
+                <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.6"><polyline points="20 6 9 17 4 12"/></svg>
               </div>
               <div>
-                <div style="font-size:0.68rem; color:#5B7598; font-weight:600;">Cảng biển Quốc tế</div>
-                <div style="font-size:0.82rem; font-weight:800; color:#142B4A;">150+ TEU Hàng Lạnh</div>
+                <div style="font-size:0.68rem; color:#5B7598; font-weight:600;">Case Study Hoàn Thành</div>
+                <div style="font-size:0.82rem; font-weight:800; color:#142B4A;">150 TEU Hàng Lạnh</div>
               </div>
             </div>
 
-            <!-- Floating Metric Chip 2: AI Evaluation Radar -->
-            <div class="floating-metric-chip chip-pos-2">
-              <div class="chip-icon-circle" style="background: linear-gradient(135deg, #10B981, #059669);">
-                <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.3"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>
+            <!-- Floating Metric Chip 2: STAR Evaluation -->
+            <div class="floating-metric-chip chip-pos-2" style="bottom: 125px; right: -8px;">
+              <div class="chip-icon-circle" style="background: linear-gradient(135deg, #2877C7, #49B9D5);">
+                <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.3"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
               </div>
               <div>
                 <div style="font-size:0.68rem; color:#5B7598; font-weight:600;">Đánh giá STAR</div>
-                <div style="font-size:0.82rem; font-weight:800; color:#047857;">92/100 • Xuất Sắc</div>
+                <div style="font-size:0.82rem; font-weight:800; color:#142B4A;">92/100 • Xuất Sắc</div>
               </div>
             </div>
 
-            <!-- Rich Modern SVG Illustration of AI Mentor & Smart Logistics Ecosystem -->
+            <!-- 3D-Styled Vector Composition: AI Robot Mentor + Laptop + Logistics Containers -->
             <div class="hero-scene-art">
-              <svg viewBox="0 0 460 250" width="100%" height="100%" fill="none" xmlns="http://www.w3.org/2000/svg">
+              <svg viewBox="0 0 480 310" width="100%" height="100%" fill="none" xmlns="http://www.w3.org/2000/svg">
                 <defs>
-                  <linearGradient id="skyGrad" x1="0" y1="0" x2="0" y2="1">
-                    <stop offset="0%" stop-color="#F2F6FC"/>
-                    <stop offset="100%" stop-color="#E1EEFB"/>
-                  </linearGradient>
-                  <linearGradient id="waterGrad" x1="0" y1="0" x2="0" y2="1">
+                  <linearGradient id="robotBody" x1="0" y1="0" x2="1" y2="1">
                     <stop offset="0%" stop-color="#3E8EE0"/>
+                    <stop offset="55%" stop-color="#2877C7"/>
                     <stop offset="100%" stop-color="#142B4A"/>
                   </linearGradient>
-                  <linearGradient id="shipGrad" x1="0" y1="0" x2="1" y2="0">
+                  <linearGradient id="robotFace" x1="0" y1="0" x2="0" y2="1">
+                    <stop offset="0%" stop-color="#0C1A2E"/>
+                    <stop offset="100%" stop-color="#1B3860"/>
+                  </linearGradient>
+                  <linearGradient id="laptopScreen" x1="0" y1="0" x2="1" y2="1">
+                    <stop offset="0%" stop-color="#EEF5FC"/>
+                    <stop offset="100%" stop-color="#D8E7FA"/>
+                  </linearGradient>
+                  <linearGradient id="laptopBase" x1="0" y1="0" x2="1" y2="0">
                     <stop offset="0%" stop-color="#142B4A"/>
-                    <stop offset="100%" stop-color="#23487A"/>
+                    <stop offset="100%" stop-color="#2877C7"/>
                   </linearGradient>
-                  <linearGradient id="craneGrad" x1="0" y1="0" x2="0" y2="1">
-                    <stop offset="0%" stop-color="#2877C7"/>
-                    <stop offset="100%" stop-color="#142B4A"/>
-                  </linearGradient>
-                  <linearGradient id="aiAura" x1="0" y1="0" x2="1" y2="1">
-                    <stop offset="0%" stop-color="#49B9D5" stop-opacity="0.8"/>
-                    <stop offset="100%" stop-color="#2877C7" stop-opacity="0.2"/>
+                  <linearGradient id="haloGrad" x1="0" y1="0" x2="1" y2="1">
+                    <stop offset="0%" stop-color="#49B9D5" stop-opacity="0.35"/>
+                    <stop offset="100%" stop-color="#2877C7" stop-opacity="0.05"/>
                   </linearGradient>
                 </defs>
 
-                <!-- Background Harbor Dock Platform -->
-                <rect x="10" y="10" width="440" height="230" rx="16" fill="url(#skyGrad)"/>
-                
-                <!-- Sea Water Layer -->
-                <path d="M10 185 Q 120 180 230 185 T 450 185 L 450 240 L 10 240 Z" fill="url(#waterGrad)" opacity="0.95"/>
-                <path d="M10 195 Q 100 190 200 195 T 450 195" stroke="#49B9D5" stroke-width="1.8" stroke-dasharray="4 6" opacity="0.6"/>
+                <!-- Soft floor shadow -->
+                <ellipse cx="255" cy="285" rx="175" ry="16" fill="#142B4A" opacity="0.1"/>
 
-                <!-- Container Ship Hull -->
-                <path d="M30 185 L 60 215 L 230 215 L 260 185 Z" fill="url(#shipGrad)"/>
-                <rect x="210" y="160" width="30" height="25" rx="3" fill="#FFFFFF" opacity="0.95"/>
-                <rect x="220" y="148" width="10" height="12" fill="#E11D48"/>
-                <line x1="225" y1="148" x2="225" y2="140" stroke="#142B4A" stroke-width="2"/>
+                <!-- Halo Ring behind AI Robot -->
+                <circle cx="335" cy="74" r="56" fill="url(#haloGrad)"/>
+                <circle cx="335" cy="74" r="46" stroke="#49B9D5" stroke-width="1.5" stroke-dasharray="6 5" opacity="0.5"/>
 
-                <!-- Stacked Containers on Ship (Color Palette: Navy, Blue, Cyan, Coral) -->
-                <rect x="65" y="170" width="32" height="15" rx="2" fill="#2877C7" stroke="#FFFFFF" stroke-width="0.8"/>
-                <rect x="100" y="170" width="32" height="15" rx="2" fill="#49B9D5" stroke="#FFFFFF" stroke-width="0.8"/>
-                <rect x="135" y="170" width="32" height="15" rx="2" fill="#142B4A" stroke="#FFFFFF" stroke-width="0.8"/>
-                <rect x="170" y="170" width="32" height="15" rx="2" fill="#E11D48" stroke="#FFFFFF" stroke-width="0.8"/>
-                
-                <rect x="80" y="153" width="32" height="15" rx="2" fill="#49B9D5" stroke="#FFFFFF" stroke-width="0.8"/>
-                <rect x="115" y="153" width="32" height="15" rx="2" fill="#2877C7" stroke="#FFFFFF" stroke-width="0.8"/>
-                <rect x="150" y="153" width="32" height="15" rx="2" fill="#F59E0B" stroke="#FFFFFF" stroke-width="0.8"/>
+                <!-- 3D AI MENTOR ROBOT (Inspired by FocusFlow) -->
+                <!-- Headphones -->
+                <rect x="282" y="68" width="14" height="32" rx="7" fill="#142B4A"/>
+                <rect x="374" y="68" width="14" height="32" rx="7" fill="#142B4A"/>
+                <path d="M290 74 C 290 36, 380 36, 380 74" stroke="#142B4A" stroke-width="6" stroke-linecap="round"/>
 
-                <rect x="98" y="136" width="32" height="15" rx="2" fill="#142B4A" stroke="#FFFFFF" stroke-width="0.8"/>
-                <rect x="133" y="136" width="32" height="15" rx="2" fill="#2877C7" stroke="#FFFFFF" stroke-width="0.8"/>
+                <!-- Robot Head -->
+                <rect x="292" y="48" width="86" height="68" rx="28" fill="url(#robotBody)" filter="drop-shadow(0 8px 18px rgba(40,119,199,0.3))"/>
+                <!-- Face Visor -->
+                <rect x="303" y="62" width="64" height="38" rx="16" fill="url(#robotFace)"/>
+                <!-- Glowing Cyan Eyes & Smile -->
+                <circle cx="322" cy="79" r="5.5" fill="#49B9D5"/>
+                <circle cx="348" cy="79" r="5.5" fill="#49B9D5"/>
+                <circle cx="323.5" cy="77.5" r="1.8" fill="#FFFFFF"/>
+                <circle cx="349.5" cy="77.5" r="1.8" fill="#FFFFFF"/>
+                <path d="M328 89 Q 335 95 342 89" stroke="#49B9D5" stroke-width="2.5" stroke-linecap="round"/>
+                <!-- Robot Shoulders -->
+                <path d="M298 122 C 298 112, 372 112, 372 122 L 382 145 L 288 145 Z" fill="url(#robotBody)"/>
 
-                <!-- Quay Crane (Cẩu Giàn STS) -->
-                <path d="M290 220 L 305 75 L 315 75 L 330 220" stroke="url(#craneGrad)" stroke-width="4.5" stroke-linecap="round"/>
-                <line x1="260" y1="85" x2="420" y2="85" stroke="#142B4A" stroke-width="4" stroke-linecap="round"/>
-                <line x1="300" y1="130" x2="320" y2="130" stroke="#2877C7" stroke-width="2.5"/>
-                <line x1="295" y1="165" x2="325" y2="165" stroke="#2877C7" stroke-width="2.5"/>
-                <!-- Crane Cable & Spreader lifting a Cyan container -->
-                <line x1="370" y1="85" x2="370" y2="115" stroke="#142B4A" stroke-width="1.8"/>
-                <rect x="355" y="115" width="30" height="6" fill="#142B4A" rx="1"/>
-                <rect x="354" y="121" width="32" height="15" rx="2" fill="#49B9D5" stroke="#FFFFFF" stroke-width="1"/>
+                <!-- Floating Logistics Checklist Card (Left) -->
+                <g filter="drop-shadow(0 12px 24px rgba(20,43,74,0.12))">
+                  <rect x="28" y="102" width="96" height="122" rx="14" fill="#FFFFFF" stroke="#E2E8F0" stroke-width="1.5"/>
+                  <rect x="44" y="132" width="64" height="8" rx="4" fill="#CBD5E1"/>
+                  <rect x="44" y="150" width="52" height="8" rx="4" fill="#E2E8F0"/>
+                  <rect x="44" y="168" width="60" height="8" rx="4" fill="#E2E8F0"/>
+                  <rect x="44" y="186" width="40" height="8" rx="4" fill="#49B9D5" opacity="0.6"/>
+                  <!-- Checkmark Badge -->
+                  <rect x="60" y="84" width="34" height="34" rx="10" fill="#10B981"/>
+                  <path d="M70 101 L 75 106 L 84 96" stroke="#FFFFFF" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+                </g>
 
-                <!-- Automated Warehouse & AGV (Right Platform) -->
-                <rect x="340" y="165" width="95" height="55" rx="6" fill="#FFFFFF" stroke="#CBD5E1" stroke-width="1.5"/>
-                <rect x="350" y="175" width="22" height="36" fill="#EEF2F6" rx="2"/>
-                <rect x="376" y="175" width="22" height="36" fill="#EEF2F6" rx="2"/>
-                <rect x="402" y="175" width="22" height="36" fill="#EEF2F6" rx="2"/>
-                <circle cx="361" cy="183" r="3" fill="#2877C7"/>
-                <circle cx="387" cy="183" r="3" fill="#49B9D5"/>
-                <circle cx="413" cy="183" r="3" fill="#10B981"/>
+                <!-- Stylus Pen / Logistics Note -->
+                <g transform="rotate(-18 26 205)">
+                  <rect x="18" y="145" width="12" height="72" rx="6" fill="#2877C7"/>
+                  <polygon points="18,217 30,217 24,230" fill="#142B4A"/>
+                </g>
 
-                <!-- Smart Dispatch Delivery Truck -->
-                <rect x="25" y="110" width="40" height="22" rx="3" fill="#2877C7"/>
-                <rect x="65" y="118" width="14" height="14" rx="2" fill="#142B4A"/>
-                <circle cx="38" cy="133" r="5" fill="#142B4A"/>
-                <circle cx="70" cy="133" r="5" fill="#142B4A"/>
-                <circle cx="38" cy="133" r="2.5" fill="#FFFFFF"/>
-                <circle cx="70" cy="133" r="2.5" fill="#FFFFFF"/>
+                <!-- 3D ANGLED LAPTOP (Centerpiece) -->
+                <g filter="drop-shadow(0 18px 36px rgba(20,43,74,0.18))">
+                  <!-- Laptop Lid / Screen -->
+                  <rect x="148" y="105" width="224" height="142" rx="14" fill="#142B4A"/>
+                  <rect x="156" y="113" width="208" height="126" rx="8" fill="url(#laptopScreen)"/>
 
-                <!-- AI Neural Node Aura in Sky -->
-                <circle cx="230" cy="65" r="48" fill="url(#aiAura)"/>
-                <circle cx="230" cy="65" r="24" fill="#FFFFFF" filter="drop-shadow(0 4px 10px rgba(40,119,199,0.25))"/>
-                
-                <!-- AI Mentor Hologram Head & Brain Icon -->
-                <path d="M222 55 A 8 8 0 0 1 238 55 A 8 8 0 0 1 222 55 Z" fill="#2877C7"/>
-                <path d="M218 73 C 218 66 242 66 242 73" fill="none" stroke="#142B4A" stroke-width="3.5" stroke-linecap="round"/>
-                
-                <!-- Digital Neural Connecting Lines -->
-                <line x1="230" y1="89" x2="230" y2="120" stroke="#49B9D5" stroke-width="2" stroke-dasharray="3 3"/>
-                <line x1="206" y1="65" x2="160" y2="75" stroke="#49B9D5" stroke-width="1.8" stroke-dasharray="3 3"/>
-                <line x1="254" y1="65" x2="300" y2="75" stroke="#49B9D5" stroke-width="1.8" stroke-dasharray="3 3"/>
-                
-                <circle cx="160" cy="75" r="4" fill="#2877C7"/>
-                <circle cx="300" cy="75" r="4" fill="#2877C7"/>
-                <circle cx="230" cy="120" r="4" fill="#49B9D5"/>
+                  <!-- Inside Laptop Screen: STAR Timer & Logistics Score Ring -->
+                  <circle cx="260" cy="166" r="40" fill="#FFFFFF" stroke="#CBD5E1" stroke-width="6"/>
+                  <path d="M260 126 A 40 40 0 1 1 224 184" stroke="#2877C7" stroke-width="7" stroke-linecap="round" fill="none"/>
+                  <path d="M224 184 A 40 40 0 0 1 232 138" stroke="#49B9D5" stroke-width="7" stroke-linecap="round" fill="none"/>
+                  <text x="260" y="164" text-anchor="middle" fill="#142B4A" font-size="16" font-weight="800" font-family="Inter, sans-serif">STAR</text>
+                  <text x="260" y="180" text-anchor="middle" fill="#2877C7" font-size="11" font-weight="700" font-family="Inter, sans-serif">92 / 100</text>
+
+                  <!-- Mini Port / Container Icon on Laptop Screen -->
+                  <rect x="225" y="213" width="70" height="18" rx="9" fill="#2877C7"/>
+                  <text x="260" y="225" text-anchor="middle" fill="#FFFFFF" font-size="9" font-weight="700" font-family="Inter, sans-serif">Phỏng vấn AI</text>
+
+                  <!-- Laptop Keyboard Base -->
+                  <polygon points="122,247 398,247 418,272 102,272" fill="url(#laptopBase)"/>
+                  <rect x="232" y="256" width="56" height="6" rx="3" fill="#49B9D5" opacity="0.6"/>
+                </g>
+
+                <!-- 3D Shipping Containers (Logistics Accent on Right) -->
+                <g filter="drop-shadow(0 8px 16px rgba(20,43,74,0.16))">
+                  <rect x="382" y="205" width="66" height="32" rx="4" fill="#2877C7" stroke="#FFFFFF" stroke-width="1.5"/>
+                  <line x1="396" y1="210" x2="396" y2="232" stroke="#142B4A" stroke-width="2" opacity="0.4"/>
+                  <line x1="410" y1="210" x2="410" y2="232" stroke="#142B4A" stroke-width="2" opacity="0.4"/>
+                  <line x1="424" y1="210" x2="424" y2="232" stroke="#142B4A" stroke-width="2" opacity="0.4"/>
+                  <line x1="436" y1="210" x2="436" y2="232" stroke="#142B4A" stroke-width="2" opacity="0.4"/>
+
+                  <rect x="394" y="175" width="52" height="28" rx="4" fill="#49B9D5" stroke="#FFFFFF" stroke-width="1.5"/>
+                  <line x1="408" y1="180" x2="408" y2="198" stroke="#142B4A" stroke-width="2" opacity="0.35"/>
+                  <line x1="422" y1="180" x2="422" y2="198" stroke="#142B4A" stroke-width="2" opacity="0.35"/>
+                  <line x1="434" y1="180" x2="434" y2="198" stroke="#142B4A" stroke-width="2" opacity="0.35"/>
+                </g>
+
+                <!-- Floating AI Sound / Music Note Accent -->
+                <circle cx="242" cy="54" r="16" fill="#EEF5FC" stroke="#49B9D5" stroke-width="1.5"/>
+                <path d="M236 54 H238 M242 48 V60 M246 51 V57 M250 54 H248" stroke="#2877C7" stroke-width="2.2" stroke-linecap="round"/>
               </svg>
             </div>
 
@@ -285,7 +304,7 @@
               <div class="hero-dialogue-header">
                 <div class="hero-mentor-tag">
                   <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.3"><rect width="18" height="18" x="3" y="3" rx="2"/><circle cx="9" cy="9" r="2"/><circle cx="15" cy="9" r="2"/><path d="M8 15h8"/></svg>
-                  <span>HR Mentor • Cảng Cát Lái &amp; CFS</span>
+                  <span>AI Mentor • Phỏng vấn Cảng biển &amp; Logistics</span>
                 </div>
                 <div class="hero-soundwave-anim" aria-label="Đang phát giọng đọc AI">
                   <span class="soundwave-bar"></span>

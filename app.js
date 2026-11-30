@@ -699,12 +699,84 @@
   }
 
   // ==================== HOME PAGE: 6 BENTO DOMAIN CARDS ====================
+  const DOMAIN_VISUALS = {
+    tms: `<svg viewBox="0 0 280 100" width="100%" height="100%" fill="none" xmlns="http://www.w3.org/2000/svg">
+      <rect width="280" height="100" fill="#EFF6FF"/>
+      <path d="M18 76 Q 90 42 165 65 T 262 34" stroke="#93C5FD" stroke-width="2.5" stroke-dasharray="5 4"/>
+      <circle cx="28" cy="70" r="5" fill="#2877C7"/><circle cx="255" cy="36" r="5" fill="#10B981"/>
+      <g transform="translate(88, 36)">
+        <rect x="0" y="6" width="66" height="32" rx="4" fill="#2877C7"/>
+        <rect x="68" y="14" width="22" height="24" rx="4" fill="#142B4A"/>
+        <rect x="74" y="18" width="12" height="9" rx="2" fill="#BAE6FD"/>
+        <circle cx="18" cy="40" r="7" fill="#142B4A"/><circle cx="18" cy="40" r="3" fill="#FFFFFF"/>
+        <circle cx="52" cy="40" r="7" fill="#142B4A"/><circle cx="52" cy="40" r="3" fill="#FFFFFF"/>
+        <circle cx="80" cy="40" r="7" fill="#142B4A"/><circle cx="80" cy="40" r="3" fill="#FFFFFF"/>
+      </g>
+    </svg>`,
+    wms: `<svg viewBox="0 0 280 100" width="100%" height="100%" fill="none" xmlns="http://www.w3.org/2000/svg">
+      <rect width="280" height="100" fill="#ECFDF5"/>
+      <path d="M40 34 L140 14 L240 34 V86 H40 Z" fill="#FFFFFF" stroke="#A7F3D0" stroke-width="2"/>
+      <rect x="62" y="42" width="38" height="36" rx="3" fill="#D1FAE5" stroke="#10B981" stroke-width="1.5"/>
+      <rect x="112" y="42" width="38" height="36" rx="3" fill="#D1FAE5" stroke="#10B981" stroke-width="1.5"/>
+      <rect x="162" y="42" width="38" height="36" rx="3" fill="#D1FAE5" stroke="#10B981" stroke-width="1.5"/>
+      <rect x="70" y="48" width="22" height="10" rx="2" fill="#059669"/>
+      <rect x="120" y="62" width="22" height="10" rx="2" fill="#10B981"/>
+      <rect x="170" y="48" width="22" height="10" rx="2" fill="#047857"/>
+      <rect x="208" y="64" width="24" height="18" rx="4" fill="#142B4A"/>
+      <circle cx="214" cy="84" r="3.5" fill="#10B981"/><circle cx="226" cy="84" r="3.5" fill="#10B981"/>
+    </svg>`,
+    last_mile: `<svg viewBox="0 0 280 100" width="100%" height="100%" fill="none" xmlns="http://www.w3.org/2000/svg">
+      <rect width="280" height="100" fill="#FFF7ED"/>
+      <path d="M24 72 C 75 72, 85 28, 140 32 C 195 36, 205 70, 254 44" stroke="#FDBA74" stroke-width="3" stroke-dasharray="5 4"/>
+      <circle cx="34" cy="70" r="6" fill="#EA580C"/>
+      <path d="M140 16 C 132 16 126 22 126 30 C 126 40 140 52 140 52 C 140 52 154 40 154 30 C 154 22 148 16 140 16 Z" fill="#F97316"/>
+      <circle cx="140" cy="30" r="5" fill="#FFFFFF"/>
+      <rect x="218" y="28" width="36" height="28" rx="5" fill="#FFFFFF" stroke="#FB923C" stroke-width="2"/>
+      <path d="M226 42 L233 48 L246 35" stroke="#10B981" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+    </svg>`,
+    customs: `<svg viewBox="0 0 280 100" width="100%" height="100%" fill="none" xmlns="http://www.w3.org/2000/svg">
+      <rect width="280" height="100" fill="#F0F9FF"/>
+      <path d="M0 78 Q 70 72 140 78 T 280 78 V100 H0 Z" fill="#BAE6FD"/>
+      <path d="M52 74 L70 88 H206 L224 74 Z" fill="#142B4A"/>
+      <rect x="78" y="56" width="32" height="16" rx="2" fill="#2877C7"/>
+      <rect x="114" y="56" width="32" height="16" rx="2" fill="#49B9D5"/>
+      <rect x="150" y="56" width="32" height="16" rx="2" fill="#0284C7"/>
+      <rect x="96" y="38" width="32" height="16" rx="2" fill="#49B9D5"/>
+      <rect x="132" y="38" width="32" height="16" rx="2" fill="#142B4A"/>
+      <rect x="188" y="44" width="20" height="30" rx="2" fill="#FFFFFF" stroke="#142B4A" stroke-width="1.5"/>
+    </svg>`,
+    supply_chain: `<svg viewBox="0 0 280 100" width="100%" height="100%" fill="none" xmlns="http://www.w3.org/2000/svg">
+      <rect width="280" height="100" fill="#F5F3FF"/>
+      <line x1="60" y1="50" x2="140" y2="26" stroke="#C4B5FD" stroke-width="2.5"/>
+      <line x1="60" y1="50" x2="140" y2="74" stroke="#C4B5FD" stroke-width="2.5"/>
+      <line x1="140" y1="26" x2="220" y2="50" stroke="#A78BFA" stroke-width="2.5"/>
+      <line x1="140" y1="74" x2="220" y2="50" stroke="#A78BFA" stroke-width="2.5"/>
+      <circle cx="60" cy="50" r="14" fill="#FFFFFF" stroke="#7C3AED" stroke-width="2.5"/>
+      <circle cx="140" cy="26" r="12" fill="#7C3AED"/>
+      <circle cx="140" cy="74" r="12" fill="#49B9D5"/>
+      <circle cx="220" cy="50" r="15" fill="#142B4A"/>
+      <circle cx="60" cy="50" r="5" fill="#7C3AED"/>
+      <circle cx="220" cy="50" r="5" fill="#49B9D5"/>
+    </svg>`,
+    logistics_ba: `<svg viewBox="0 0 280 100" width="100%" height="100%" fill="none" xmlns="http://www.w3.org/2000/svg">
+      <rect width="280" height="100" fill="#EEF2FF"/>
+      <rect x="48" y="18" width="184" height="68" rx="10" fill="#FFFFFF" stroke="#C7D2FE" stroke-width="1.5"/>
+      <rect x="70" y="54" width="18" height="22" rx="3" fill="#93C5FD"/>
+      <rect x="98" y="42" width="18" height="34" rx="3" fill="#49B9D5"/>
+      <rect x="126" y="34" width="18" height="42" rx="3" fill="#2877C7"/>
+      <rect x="154" y="26" width="18" height="50" rx="3" fill="#142B4A"/>
+      <path d="M74 44 L106 34 L134 26 L166 20 L204 28" stroke="#10B981" stroke-width="2.5" stroke-linecap="round"/>
+      <circle cx="204" cy="28" r="4" fill="#10B981"/>
+    </svg>`
+  };
+
   function renderDomainsGrid() {
     if (!el.domainsGrid) return;
     const sessions = getSavedSessions();
     el.domainsGrid.innerHTML = DATA.tracks
       .map(track => {
         const iconSvg = ICONS[track.lucideIcon] || ICONS.warehouse;
+        const visualSvg = DOMAIN_VISUALS[track.id] || DOMAIN_VISUALS.wms;
         const cleanCaseLabel = (track.casePreviewLabel || "").replace(/^📊\s*/, "");
         const trackSessions = sessions.filter(s => s.trackId === track.id);
         const bestScore =
@@ -725,6 +797,10 @@
             role="button"
             aria-label="Luyện tập ngành ${escapeHtml(track.name)}"
           >
+            <div class="domain-card-visual" aria-hidden="true">
+              ${visualSvg}
+            </div>
+
             <div class="domain-card-top">
               <div
                 class="domain-icon-frame"

@@ -4530,8 +4530,9 @@ body {
   }
 
   .btn-nav-cta {
-    padding: 0.45rem 0.95rem;
-    font-size: 0.78rem;
+    padding: 0.42rem 0.78rem;
+    font-size: 0.75rem;
+    white-space: nowrap;
   }
 
   .brand-logo-mark {

@@ -5620,6 +5620,80 @@ QUY TẮC:
     }
   }
 
+  function initContactSectionForm() {
+    const teacherCardBtn = document.getElementById("btnContactOpenTeacher");
+    if (teacherCardBtn) {
+      teacherCardBtn.addEventListener("click", requestOpenTeacherPortal);
+      teacherCardBtn.addEventListener("keydown", e => {
+        if (e.key === "Enter" || e.key === " ") {
+          e.preventDefault();
+          requestOpenTeacherPortal();
+        }
+      });
+    }
+
+    const contactForm = document.getElementById("contactSupportForm");
+    if (!contactForm) return;
+    contactForm.addEventListener("submit", async e => {
+      e.preventDefault();
+      const name = (document.getElementById("contactNameInput")?.value || "").trim();
+      const contact = (document.getElementById("contactEmailInput")?.value || "").trim();
+      const role = document.getElementById("contactRoleSelect")?.value || "Sinh viên";
+      const message = (document.getElementById("contactMessageInput")?.value || "").trim();
+      const fb = document.getElementById("contactFormFeedback");
+      const submitBtn = document.getElementById("btnSubmitContact");
+      if (!name || !contact || !message) return;
+
+      if (submitBtn) submitBtn.disabled = true;
+      if (fb) fb.textContent = "Đang gửi tin nhắn...";
+
+      const entry = {
+        id: `contact_${Date.now()}`,
+        name,
+        contact,
+        role,
+        message,
+        createdAt: new Date().toISOString()
+      };
+
+      try {
+        const prev = JSON.parse(localStorage.getItem("logimentor_contact_logs_v1") || "[]");
+        localStorage.setItem("logimentor_contact_logs_v1", JSON.stringify([entry, ...prev].slice(0, 30)));
+      } catch (_) {}
+
+      const isHttp = window.location.protocol === "http:" || window.location.protocol === "https:";
+      if (isHttp) {
+        try {
+          await fetch("/api/sessions", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({
+              session_id: entry.id,
+              class_code: "__CONTACT__",
+              mssv: role.slice(0, 30),
+              student_name: name.slice(0, 120),
+              student_email: contact.slice(0, 120),
+              track_id: "CONTACT",
+              level: "Support",
+              language: "vi",
+              total_score: 100,
+              feedback: message.slice(0, 950)
+            })
+          });
+        } catch (_) {}
+      }
+
+      contactForm.reset();
+      if (submitBtn) submitBtn.disabled = false;
+      if (fb) {
+        fb.textContent = "✓ Đã gửi liên hệ thành công! Đội ngũ LogiMentor AI sẽ phản hồi sớm nhất.";
+        setTimeout(() => {
+          fb.textContent = "";
+        }, 5000);
+      }
+    });
+  }
+
   document.addEventListener("DOMContentLoaded", () => {
     initDOM();
     hydrateCustomTeacherCases();
@@ -5629,6 +5703,7 @@ QUY TẮC:
     refreshNavbarGamificationPills();
     bindEvents();
     initTeacherContentStudio();
+    initContactSectionForm();
     renderTeacherLessonsList();
     renderTeacherCustomCasesList();
     handleHashChange();

@@ -7,7 +7,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;600;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="styles.css?v=20261130p" />
+  <link rel="stylesheet" href="styles.css?v=20261130q" />
 </head>
 <body>
 
@@ -45,6 +45,7 @@
           <a href="#domainsSection" class="nav-menu-link" id="navLinkDomains">Ngành nghề</a>
           <a href="#howItWorksSection" class="nav-menu-link" id="navLinkHowItWorks">Cách sử dụng</a>
           <a href="#aboutSection" class="nav-menu-link" id="navLinkAbout">Giới thiệu</a>
+          <a href="#contactSection" class="nav-menu-link" id="navLinkContact">Liên hệ</a>
           <a href="#login" class="nav-menu-link mobile-only-login" id="navLinkMobileLogin">Đăng nhập Tài khoản</a>
         </nav>
 
@@ -562,6 +563,96 @@
             <p class="step-desc-text">
               Xem ngay báo cáo đánh giá toàn diện: Điểm tổng, Radar 4 trục STAR, các từ khóa chuyên môn đã đạt, lỗ hổng kiến thức cần bổ sung và câu trả lời gợi ý mẫu.
             </p>
+          </div>
+        </div>
+      </section>
+
+      <!-- ========================================================================
+           5B. CONTACT SECTION (LIÊN HỆ & HỖ TRỢ ĐÀO TẠO)
+           ======================================================================== -->
+      <section class="content-section contact-section" id="contactSection">
+        <div class="contact-split-grid">
+          <!-- Cột Trái: Thông tin liên hệ -->
+          <div class="contact-info-col">
+            <div class="section-pill-tag">LIÊN HỆ &amp; HỖ TRỢ</div>
+            <h2 class="section-title-lg" style="margin-bottom:0.65rem;">Kết Nối Với Đội Ngũ LogiMentor AI</h2>
+            <p class="section-desc-sub" style="margin-left:0; margin-right:0; margin-bottom:1.5rem;">
+              Bạn là sinh viên cần hỗ trợ kỹ thuật, giảng viên muốn triển khai cho lớp học phần, hay doanh nghiệp Logistics muốn đóng góp Case Study thực tế? Hãy gửi lời nhắn cho chúng tôi.
+            </p>
+
+            <div class="contact-cards-stack">
+              <a href="mailto:support@logimentor-ai.edu.vn" class="contact-info-card">
+                <div class="contact-icon-box">
+                  <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect width="20" height="16" x="2" y="4" rx="2"/><path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"/></svg>
+                </div>
+                <div>
+                  <div class="contact-card-label">Email hỗ trợ chính thức</div>
+                  <div class="contact-card-val">support@logimentor-ai.edu.vn</div>
+                </div>
+              </a>
+
+              <div class="contact-info-card" id="btnContactOpenTeacher" role="button" tabindex="0">
+                <div class="contact-icon-box">
+                  <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 10v6M2 10l10-5 10 5-10 5z"/><path d="M6 12v5c3 3 9 3 12 0v-5"/></svg>
+                </div>
+                <div>
+                  <div class="contact-card-label">Triển khai cho Khoa / Lớp học phần</div>
+                  <div class="contact-card-val">Mở Cổng Giảng viên &amp; Quản lý lớp →</div>
+                </div>
+              </div>
+
+              <div class="contact-info-card">
+                <div class="contact-icon-box">
+                  <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+                </div>
+                <div>
+                  <div class="contact-card-label">Thời gian hỗ trợ trực tuyến</div>
+                  <div class="contact-card-val">Thứ 2 – Thứ 7 · Phản hồi trong 24 giờ</div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Cột Phải: Biểu mẫu gửi liên hệ trực tiếp -->
+          <div class="contact-form-card">
+            <h3 class="contact-form-title">Gửi Tin Nhắn Trực Tiếp</h3>
+            <p class="contact-form-sub">Điền thông tin bên dưới, tin nhắn của bạn sẽ được lưu và chuyển thẳng tới ban quản trị.</p>
+
+            <form id="contactSupportForm" class="contact-form-fields">
+              <div class="ts-form-row-2">
+                <div class="ts-field">
+                  <label for="contactNameInput">Họ và tên *</label>
+                  <input type="text" id="contactNameInput" class="clean-input" placeholder="Nguyễn Văn A" required />
+                </div>
+                <div class="ts-field">
+                  <label for="contactEmailInput">Email hoặc SĐT *</label>
+                  <input type="text" id="contactEmailInput" class="clean-input" placeholder="email@edu.vn / 09xx..." required />
+                </div>
+              </div>
+
+              <div class="ts-field">
+                <label for="contactRoleSelect">Bạn là</label>
+                <select id="contactRoleSelect" class="clean-input">
+                  <option value="Sinh viên ngành Logistics">Sinh viên ngành Logistics</option>
+                  <option value="Giảng viên / Cố vấn học tập">Giảng viên / Cố vấn học tập</option>
+                  <option value="Doanh nghiệp / Nhà tuyển dụng">Doanh nghiệp / Nhà tuyển dụng</option>
+                  <option value="Khác">Khác</option>
+                </select>
+              </div>
+
+              <div class="ts-field">
+                <label for="contactMessageInput">Nội dung liên hệ / Góp ý *</label>
+                <textarea id="contactMessageInput" class="clean-input" rows="4" placeholder="Nhập câu hỏi, góp ý cải thiện Case Study hoặc yêu cầu cấp mã lớp cho Giảng viên..." required></textarea>
+              </div>
+
+              <div class="contact-form-footer">
+                <span class="ts-form-feedback" id="contactFormFeedback"></span>
+                <button type="submit" class="btn-hero-primary" id="btnSubmitContact" style="padding:0.75rem 1.65rem; font-size:0.9rem;">
+                  <span>Gửi liên hệ</span>
+                  <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.3"><path d="m22 2-7 20-4-9-9-4Z"/><path d="M22 2 11 13"/></svg>
+                </button>
+              </div>
+            </form>
           </div>
         </div>
       </section>
@@ -1703,7 +1794,7 @@
     </div>
   </div>
 
-  <script src="data.js?v=20261130p"></script>
-  <script src="app.js?v=20261130p"></script>
+  <script src="data.js?v=20261130q"></script>
+  <script src="app.js?v=20261130q"></script>
 </body>
 </html>

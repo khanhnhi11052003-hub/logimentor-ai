@@ -64,7 +64,7 @@ export default async function handler(req, res) {
       if (classCode && classCode.toUpperCase() !== "ALL") {
         params.append("class_code", `eq.${classCode}`);
       } else {
-        params.append("class_code", "neq.__SYS_CONTENT__");
+        params.append("class_code", "not.in.(__SYS_CONTENT__,__CONTACT__)");
       }
 
       const resp = await fetch(`${baseEndpoint}?${params.toString()}`, {

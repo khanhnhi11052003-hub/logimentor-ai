@@ -4001,7 +4001,7 @@ QUY TẮC:
     const labels = axes
       .map((ax, i) => {
         const [lx, ly] = pt(i, 126);
-        return `<text x="${lx}" y="${ly}" fill="#0F172A" font-size="10.5" font-weight="700" text-anchor="middle" dominant-baseline="middle">${ax.label} (${ax.val})</text>`;
+        return `<text x="${lx}" y="${ly}" fill="#142B4A" font-size="12" font-weight="700" text-anchor="middle" dominant-baseline="middle">${ax.label} (${ax.val})</text>`;
       })
       .join("");
 

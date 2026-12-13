@@ -27,6 +27,11 @@
     localStorage.getItem("logimentor_stt_engine") ||
     "gemini_audio";
 
+  const savedElevenLabsKey =
+    sessionStorage.getItem("logimentor_elevenlabs_key") ||
+    localStorage.getItem("logimentor_elevenlabs_key") ||
+    "";
+
   const savedTtsEngine =
     sessionStorage.getItem("logimentor_tts_engine") ||
     localStorage.getItem("logimentor_tts_engine") ||
@@ -70,7 +75,7 @@
     isAiSpeaking: false,
     echoGateUntilMs: 0,
     lastAiSpokenNormalized: "",
-    ttsProvider: "auto",
+    ttsProvider: savedTtsEngine === "elevenlabs_pro" ? "elevenlabs" : "auto",
     isAnalyzing: false,
     isMicRecording: false,
     userStoppedMic: true,
@@ -94,12 +99,14 @@
     calcJustEvaluated: false,
 
     // Gemini 2.5 Studio Voice-to-Voice Config
-    ttsEngine: savedTtsEngine, // 'gemini_studio' | 'browser_standard'
+    ttsEngine: savedTtsEngine, // 'gemini_studio' | 'elevenlabs_pro' | 'browser_standard'
     studioVoice: savedStudioVoice, // 'auto' | 'Aoede' | 'Kore' | 'Charon' | 'Orus' | 'Puck'
     sttEngine: savedSttEngine, // 'gemini_audio' | 'webspeech_hybrid'
     aiProvider: savedProvider, // 'gemini' | 'builtin' | 'coze'
     geminiApiKey: savedGeminiKey,
     geminiServerConfigured: false,
+    elevenLabsApiKey: savedElevenLabsKey,
+    elevenLabsServerConfigured: false,
     cozeBotId: savedCozeBotId,
     cozeApiToken: savedCozeToken,
     supabaseUrl: localStorage.getItem("logimentor_supabase_url") || "https://gcamnevqiwbdoqkfwexi.supabase.co",
@@ -168,7 +175,7 @@
       "apiConfigModal", "btnCloseApiModal", "ttsEngineSelect", "studioVoiceSelect", "studioVoicePickerRow",
       "btnTestStudioVoice", "geminiServerStatusBanner", "geminiServerStatusText",
       "sttEngineSelect", "aiProviderSelect", "geminiKeyFieldWrap",
-      "geminiApiKeyInput", "cozeConfigFieldWrap", "cozeBotIdInput", "cozeApiTokenInput",
+      "geminiApiKeyInput", "elevenLabsKeyFieldWrap", "elevenLabsApiKeyInput", "cozeConfigFieldWrap", "cozeBotIdInput", "cozeApiTokenInput",
       "chkRememberGeminiKey", "btnCancelApiModal", "btnSaveApiModal",
       "view-teacher", "btnOpenTeacherPortal", "btnBackHomeFromTeacher", "btnExportTeacherExcel",
       "teacherDomainFilter", "teacherSearchInput",
@@ -497,6 +504,17 @@
     return Boolean((state.geminiApiKey && state.geminiApiKey.trim()) || state.geminiServerConfigured);
   }
 
+  function hasElevenLabsCapability() {
+    return Boolean((state.elevenLabsApiKey && state.elevenLabsApiKey.trim()) || state.elevenLabsServerConfigured);
+  }
+
+  function hasStudioTtsCapability() {
+    if (state.ttsEngine === "elevenlabs_pro") {
+      return hasElevenLabsCapability() || hasGeminiCapability();
+    }
+    return hasGeminiCapability() || hasElevenLabsCapability();
+  }
+
   async function detectServerGeminiStatus() {
     const isHttp = window.location.protocol === "http:" || window.location.protocol === "https:";
     if (!isHttp) {
@@ -513,6 +531,9 @@
           if (!localStorage.getItem("logimentor_stt_engine")) state.sttEngine = "gemini_audio";
           if (!localStorage.getItem("logimentor_provider")) state.aiProvider = "gemini";
         }
+        if (data && data.elevenLabsConfigured) {
+          state.elevenLabsServerConfigured = true;
+        }
       }
     } catch (_) {}
     refreshNavbarGamificationPills();
@@ -520,24 +541,33 @@
 
   function updateGeminiBannerUI() {
     const ready = hasGeminiCapability();
+    const elReady = hasElevenLabsCapability();
     if (el.geminiServerStatusBanner) {
-      el.geminiServerStatusBanner.classList.toggle("connected", ready);
+      el.geminiServerStatusBanner.classList.toggle("connected", ready || elReady);
     }
     if (el.geminiServerStatusText) {
+      const elevenNote = elReady
+        ? " + <strong>ElevenLabs Flash v2.5</strong> sẵn sàng"
+        : " (tùy chọn thêm ElevenLabs Key bên dưới)";
       if (state.geminiServerConfigured) {
         el.geminiServerStatusText.innerHTML =
-          "✓ <strong>Đã kích hoạt Gemini 2.5 Studio trên máy chủ Vercel</strong> — Mọi sinh viên đều được dùng giọng đọc cảm xúc tự nhiên &amp; chấm điểm sâu không cần nhập khóa!";
+          `✓ <strong>Đã kích hoạt Gemini 3.8 Studio &amp; Gemini 4 Live trên Vercel</strong>${elevenNote}.`;
       } else if (state.geminiApiKey) {
         el.geminiServerStatusText.innerHTML =
-          "✓ <strong>Đã kết nối khóa Gemini cá nhân</strong> — Sẵn sàng phát giọng Studio AI cảm xúc &amp; nghe hiểu song ngữ!";
+          `✓ <strong>Đã kết nối khóa Gemini cá nhân</strong>${elevenNote}.`;
       } else {
         el.geminiServerStatusText.innerHTML =
-          "💡 Dán <strong>Google Gemini API Key</strong> bên dưới (hoặc cài biến <code>GEMINI_API_KEY</code> trên Vercel) để mở khóa giọng đọc người thật Gemini 2.5 Studio!";
+          "💡 Dán <strong>Google Gemini API Key</strong> bên dưới (hoặc cài biến <code>GEMINI_API_KEY</code> trên Vercel) để mở khóa giọng đọc tự nhiên!";
       }
     }
     if (el.roomVoiceEngineBadge) {
-      el.roomVoiceEngineBadge.textContent =
-        ready && state.ttsEngine === "gemini_studio" ? "✨ Gemini 2.5 Studio" : "⚙️ Cài giọng Studio";
+      if (state.ttsEngine === "elevenlabs_pro" && (elReady || ready)) {
+        el.roomVoiceEngineBadge.textContent = "🎙️ ElevenLabs Pro";
+      } else if (ready && state.ttsEngine === "gemini_studio") {
+        el.roomVoiceEngineBadge.textContent = "✨ Gemini 3.8 Studio";
+      } else {
+        el.roomVoiceEngineBadge.textContent = "⚙️ Cài giọng Studio";
+      }
     }
   }
 
@@ -1603,9 +1633,10 @@
   }
 
   async function fetchGeminiStudioAudioUrl(cleanText, lang, level, voicePref) {
-    if (!cleanText || !hasGeminiCapability()) return null;
+    if (!cleanText || !hasStudioTtsCapability()) return null;
+    const providerTag = state.ttsEngine === "elevenlabs_pro" ? "elevenlabs" : "auto";
     const voiceName = resolveStudioVoiceName(level, voicePref);
-    const cacheKey = `${lang}|${voiceName}|${cleanText}`;
+    const cacheKey = `${providerTag}|${lang}|${voiceName}|${cleanText}`;
 
     if (geminiTtsBlobCache.has(cacheKey)) {
       return geminiTtsBlobCache.get(cacheKey);
@@ -1816,8 +1847,8 @@
       }
     };
 
-    // ƯU TIÊN SỐ 1: GEMINI STUDIO NEURAL TTS (Giọng người thật 24kHz WAV, phát nối song song 2 phần nếu câu dài)
-    if (state.ttsEngine === "gemini_studio" && hasGeminiCapability()) {
+    // ƯU TIÊN SỐ 1: STUDIO NEURAL TTS (Gemini 3.8 Flash-Lite TTS / ElevenLabs Flash v2.5)
+    if ((state.ttsEngine === "gemini_studio" || state.ttsEngine === "elevenlabs_pro") && hasStudioTtsCapability()) {
       setMentorStageVisual(
         "ai_asking",
         lang === "en"
@@ -4908,6 +4939,10 @@ QUY TẮC:
       if (el.geminiKeyFieldWrap) {
         el.geminiKeyFieldWrap.style.display = needGemini ? "block" : "none";
       }
+      if (el.elevenLabsKeyFieldWrap) {
+        el.elevenLabsKeyFieldWrap.style.display =
+          ttsVal === "elevenlabs_pro" || ttsVal === "gemini_studio" ? "block" : "none";
+      }
       if (el.cozeConfigFieldWrap) {
         el.cozeConfigFieldWrap.style.display = providerVal === "coze" ? "block" : "none";
       }
@@ -4919,6 +4954,7 @@ QUY TẮC:
       if (el.sttEngineSelect) el.sttEngineSelect.value = state.sttEngine;
       if (el.aiProviderSelect) el.aiProviderSelect.value = state.aiProvider;
       if (el.geminiApiKeyInput) el.geminiApiKeyInput.value = state.geminiApiKey;
+      if (el.elevenLabsApiKeyInput) el.elevenLabsApiKeyInput.value = state.elevenLabsApiKey || "";
       if (el.cozeBotIdInput) el.cozeBotIdInput.value = state.cozeBotId;
       if (el.cozeApiTokenInput) el.cozeApiTokenInput.value = state.cozeApiToken;
       if (el.supabaseUrlInput) el.supabaseUrlInput.value = state.supabaseUrl;
@@ -4994,10 +5030,12 @@ QUY TẮC:
     if (el.btnSaveApiModal) {
       el.btnSaveApiModal.addEventListener("click", () => {
         state.ttsEngine = el.ttsEngineSelect ? el.ttsEngineSelect.value : "gemini_studio";
+        state.ttsProvider = state.ttsEngine === "elevenlabs_pro" ? "elevenlabs" : "auto";
         state.studioVoice = el.studioVoiceSelect ? el.studioVoiceSelect.value : "auto";
         state.sttEngine = el.sttEngineSelect ? el.sttEngineSelect.value : "gemini_audio";
         state.aiProvider = el.aiProviderSelect ? el.aiProviderSelect.value : "gemini";
         state.geminiApiKey = el.geminiApiKeyInput ? el.geminiApiKeyInput.value.trim() : "";
+        state.elevenLabsApiKey = el.elevenLabsApiKeyInput ? el.elevenLabsApiKeyInput.value.trim() : "";
         state.cozeBotId = el.cozeBotIdInput ? el.cozeBotIdInput.value.trim() : "";
         state.cozeApiToken = el.cozeApiTokenInput ? el.cozeApiTokenInput.value.trim() : "";
         state.supabaseUrl = el.supabaseUrlInput ? el.supabaseUrlInput.value.trim() : "";
@@ -5012,6 +5050,7 @@ QUY TẮC:
         sessionStorage.setItem("logimentor_stt_engine", state.sttEngine);
         sessionStorage.setItem("logimentor_provider", state.aiProvider);
         sessionStorage.setItem("logimentor_gemini_key", state.geminiApiKey);
+        sessionStorage.setItem("logimentor_elevenlabs_key", state.elevenLabsApiKey);
         sessionStorage.setItem("logimentor_coze_bot_id", state.cozeBotId);
         sessionStorage.setItem("logimentor_coze_token", state.cozeApiToken);
 
@@ -5021,6 +5060,7 @@ QUY TẮC:
           localStorage.setItem("logimentor_stt_engine", state.sttEngine);
           localStorage.setItem("logimentor_provider", state.aiProvider);
           localStorage.setItem("logimentor_gemini_key", state.geminiApiKey);
+          localStorage.setItem("logimentor_elevenlabs_key", state.elevenLabsApiKey);
           localStorage.setItem("logimentor_coze_bot_id", state.cozeBotId);
           localStorage.setItem("logimentor_coze_token", state.cozeApiToken);
         }

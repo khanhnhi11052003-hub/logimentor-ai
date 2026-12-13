@@ -1584,7 +1584,8 @@
         <div class="qs-section-card">
           <div class="qs-section-title">1. Giọng nói HR Mentor (Text-to-Speech)</div>
           <select id="ttsEngineSelect" class="clean-input" style="margin-bottom:0.45rem;">
-            <option value="gemini_studio" selected>✨ Gemini 2.5 Native Neural Voice (Mượt mà, cảm xúc như người thật)</option>
+            <option value="gemini_studio" selected>✨ Gemini 3.8 Neural Voice (Tự động dự phòng ElevenLabs khi 429)</option>
+            <option value="elevenlabs_pro">🎙️ ElevenLabs Flash v2.5 (Giọng HR siêu mượt ~75ms)</option>
             <option value="browser_standard">Giọng tiêu chuẩn trình duyệt / Cloud cơ bản (Dự phòng 0đ)</option>
           </select>
 
@@ -1626,6 +1627,15 @@
           <input type="password" id="geminiApiKeyInput" class="clean-input" placeholder="AQ.... hoặc AIzaSy... (Để trống nếu đã cài GEMINI_API_KEY trên Vercel)" autocomplete="off" />
           <div style="font-size:0.73rem; color:#64748B; margin-top:0.35rem;">
             Lấy khóa tại <strong>aistudio.google.com/apikey</strong>. Nếu cài biến <code>GEMINI_API_KEY</code> trên Vercel thì toàn bộ sinh viên vào web đều dùng được tự động!
+          </div>
+        </div>
+
+        <!-- Cấu hình khóa ElevenLabs (tùy chọn) -->
+        <div class="qs-section-card" id="elevenLabsKeyFieldWrap">
+          <div class="qs-section-title">Khóa ElevenLabs API Key (Tùy chọn — Chế độ Giọng Siêu Mượt)</div>
+          <input type="password" id="elevenLabsApiKeyInput" class="clean-input" placeholder="sk_... (Để trống nếu đã cài ELEVENLABS_API_KEY trên Vercel)" autocomplete="off" />
+          <div style="font-size:0.73rem; color:#64748B; margin-top:0.35rem;">
+            Dùng cho model <strong>eleven_flash_v2_5</strong> (hỗ trợ Tiếng Việt/Anh/Trung). Khi cài trên Vercel sẽ tự động cứu nguy nếu Gemini TTS bị quá tải 429.
           </div>
         </div>
 

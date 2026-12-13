@@ -87,22 +87,22 @@ async function mintEphemeralToken(apiKey, modelName, systemInstruction, voiceNam
       uses: 1,
       expireTime,
       newSessionExpireTime,
-      liveConnectConstraints: {
+      bidiGenerateContentSetup: {
         model: `models/${modelName}`,
-        config: {
-          sessionResumption: {},
+        generationConfig: {
           responseModalities: ["AUDIO"],
           speechConfig: {
             voiceConfig: {
               prebuiltVoiceConfig: { voiceName }
             }
-          },
-          systemInstruction: {
-            parts: [{ text: systemInstruction }]
-          },
-          inputAudioTranscription: {},
-          outputAudioTranscription: {}
-        }
+          }
+        },
+        systemInstruction: {
+          parts: [{ text: systemInstruction }]
+        },
+        inputAudioTranscription: {},
+        outputAudioTranscription: {},
+        sessionResumption: {}
       }
     })
   });

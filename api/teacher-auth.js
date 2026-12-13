@@ -9,7 +9,11 @@
 import crypto from "crypto";
 
 function getTeacherPasscode() {
-  return (process.env.TEACHER_PASSCODE || "LOGIMENTOR-GV-2026").trim();
+  return (
+    process.env.LECTURER_PASSCODE ||
+    process.env.TEACHER_PASSCODE ||
+    "LOGIMENTOR-GV-2026"
+  ).trim();
 }
 
 function getSigningSecret() {

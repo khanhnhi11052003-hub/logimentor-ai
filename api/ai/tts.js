@@ -1,12 +1,11 @@
 /**
  * POST /api/ai/tts
- * Giọng đọc AI Studio tự nhiên, giàu cảm xúc sử dụng Google Gemini 2.5 Native Neural TTS
- * (`gemini-2.5-flash-preview-tts` / `gemini-2.5-flash-tts`).
- *
- * Đặc điểm vượt trội:
- * - Đọc trọn vẹn cả đoạn dài trong 1 hơi mượt mà (không cắt vụn câu 190 ký tự).
- * - Điều khiển cảm xúc, nhịp thở, lên giọng cuối câu hỏi như Quản lý Nhân sự / Vận hành thật.
- * - Tự động đóng gói PCM 16-bit 24kHz sang chuẩn RIFF WAV (`audio/wav`) tương thích mọi trình duyệt & iOS/Android.
+ * Giọng đọc AI Mentor tự nhiên theo kiến trúc Hybrid Multi-Tier:
+ *   1. Mặc định (Tối ưu chi phí & tốc độ): Google Gemini 3.8 TTS (`gemini-3.8-flash-lite-tts` -> `gemini-3.8-flash-tts`)
+ *      qua Interactions API (`v1beta/interactions`), fallback an toàn sang `gemini-2.5-flash-preview-tts`.
+ *   2. Auto-Fallback / Chế độ Pro: ElevenLabs `eleven_flash_v2_5` (hỗ trợ tiếng Việt/Anh/Trung bản địa, ~75-100ms TTFA)
+ *      tự động kích hoạt khi Gemini TTS bị 429/lỗi hoặc khi chọn `provider: "elevenlabs"` (yêu cầu ELEVENLABS_API_KEY).
+ *   3. Warm Serverless Cache (LRU 48 mục) giúp lớp 40+ sinh viên phát câu hỏi chuẩn tức thì (< 50ms, 0 quota).
  */
 
 const ALLOWED_VOICES = new Set([
@@ -24,45 +23,54 @@ function pickDefaultVoiceByLevel(level = "Junior", requestedVoice = "") {
   if (requestedVoice && ALLOWED_VOICES.has(requestedVoice)) {
     return requestedVoice;
   }
-  if (level === "Intern/Fresher") return "Aoede"; // Giọng nữ ấm áp, thân thiện, khích lệ
-  if (level === "Senior") return "Orus"; // Giọng nam chững chạc, điềm tĩnh cấp Giám đốc
-  return "Charon"; // Giọng nam tự nhiên, gần gũi cấp Quản lý Vận hành
+  if (level === "Intern/Fresher") return "Aoede";
+  if (level === "Senior") return "Orus";
+  return "Charon";
+}
+
+function pickElevenLabsVoiceId(level = "Junior", requestedVoiceId = "") {
+  if (requestedVoiceId && /^[A-Za-z0-9_-]{10,64}$/.test(requestedVoiceId)) {
+    return requestedVoiceId;
+  }
+  if (process.env.ELEVENLABS_VOICE_ID && process.env.ELEVENLABS_VOICE_ID.trim()) {
+    return process.env.ELEVENLABS_VOICE_ID.trim();
+  }
+  // Prebuilt ElevenLabs voices hỗ trợ đa ngôn ngữ tốt với model eleven_flash_v2_5
+  if (level === "Intern/Fresher") return "EXAVITQu4vr4xnSDxMaL"; // Sarah — ấm áp, thân thiện
+  if (level === "Senior") return "pNInz6obpgDQGcFmaJgB"; // Adam — trầm ấm, chững chạc
+  return "21m00Tcm4TlvDq8ikWAM"; // Rachel — tự nhiên, rõ ràng
 }
 
 function buildStyleDirectorPrefix(lang = "vi", level = "Junior") {
   if (lang === "en") {
     if (level === "Intern/Fresher") {
-      return "Say in a warm, friendly, encouraging mentor voice at a natural conversational pace";
+      return "Warm, friendly, encouraging mentor voice at a natural conversational pace";
     }
     if (level === "Senior") {
-      return "Say in a calm, poised, executive director voice with natural conversational flow";
+      return "Calm, poised, executive director voice with natural conversational flow";
     }
-    return "Say in a natural, engaging, conversational interviewer voice at a smooth pace";
+    return "Natural, engaging, conversational interviewer voice at a smooth pace";
   }
 
   if (lang === "zh") {
     if (level === "Intern/Fresher") {
-      return "Say in a warm, friendly, encouraging standard Mandarin Chinese mentor voice at a natural conversational pace";
+      return "Warm, friendly, encouraging standard Mandarin Chinese mentor voice at a natural conversational pace";
     }
     if (level === "Senior") {
-      return "Say in a calm, poised, executive standard Mandarin Chinese voice with natural conversational flow";
+      return "Calm, poised, executive standard Mandarin Chinese voice with natural conversational flow";
     }
-    return "Say in a natural, engaging, conversational standard Mandarin Chinese interviewer voice at a smooth pace";
+    return "Natural, engaging, conversational standard Mandarin Chinese interviewer voice at a smooth pace";
   }
 
-  // Tiếng Việt: Hướng dẫn phong cách phát âm chuẩn giọng người Việt trò chuyện tự nhiên, ấm áp, không đọc như trả bài
   if (level === "Intern/Fresher") {
-    return "Say in a warm, gentle, friendly Vietnamese mentor voice, speaking smoothly and conversationally like chatting in person";
+    return "Warm, gentle, friendly Vietnamese mentor voice, speaking smoothly and conversationally like chatting in person";
   }
   if (level === "Senior") {
-    return "Say in a calm, confident, natural Vietnamese executive voice with smooth conversational pacing";
+    return "Calm, confident, natural Vietnamese executive voice with smooth conversational pacing";
   }
-  return "Say in a warm, natural, conversational Vietnamese interviewer voice with smooth pacing and human intonation";
+  return "Warm, natural, conversational Vietnamese interviewer voice with smooth pacing and human intonation";
 }
 
-/**
- * Đóng gói dữ liệu âm thanh thô Linear PCM 16-bit (little-endian) thành file WAV chuẩn 44-byte header
- */
 function pcm16ToWavBuffer(pcmBuffer, sampleRate = 24000, numChannels = 1) {
   const bitsPerSample = 16;
   const byteRate = (sampleRate * numChannels * bitsPerSample) / 8;
@@ -74,8 +82,8 @@ function pcm16ToWavBuffer(pcmBuffer, sampleRate = 24000, numChannels = 1) {
   header.writeUInt32LE(36 + dataSize, 4);
   header.write("WAVE", 8);
   header.write("fmt ", 12);
-  header.writeUInt32LE(16, 16); // Subchunk1Size (16 cho PCM)
-  header.writeUInt16LE(1, 20); // AudioFormat (1 = Linear PCM)
+  header.writeUInt32LE(16, 16);
+  header.writeUInt16LE(1, 20);
   header.writeUInt16LE(numChannels, 22);
   header.writeUInt32LE(sampleRate, 24);
   header.writeUInt32LE(byteRate, 28);
@@ -87,8 +95,63 @@ function pcm16ToWavBuffer(pcmBuffer, sampleRate = 24000, numChannels = 1) {
   return Buffer.concat([header, pcmBuffer]);
 }
 
+function normalizeAudioPayload(base64Data, rawMime = "audio/wav") {
+  const rawAudioBytes = Buffer.from(base64Data, "base64");
+  const mimeLower = String(rawMime || "audio/wav").toLowerCase();
+
+  // Nếu đã có RIFF WAV header hoặc là MP3/OGG thì trả thẳng
+  const hasRiffHeader =
+    rawAudioBytes.length >= 12 &&
+    rawAudioBytes.toString("ascii", 0, 4) === "RIFF" &&
+    rawAudioBytes.toString("ascii", 8, 12) === "WAVE";
+
+  if (
+    hasRiffHeader ||
+    mimeLower.includes("mpeg") ||
+    mimeLower.includes("mp3") ||
+    mimeLower.includes("ogg")
+  ) {
+    return {
+      buffer: rawAudioBytes,
+      contentType: hasRiffHeader ? "audio/wav" : rawMime
+    };
+  }
+
+  const rateMatch = mimeLower.match(/rate=(\d+)/);
+  const sampleRate = rateMatch ? parseInt(rateMatch[1], 10) : 24000;
+  return {
+    buffer: pcm16ToWavBuffer(rawAudioBytes, sampleRate, 1),
+    contentType: "audio/wav"
+  };
+}
+
+function extractInteractionsAudio(data) {
+  if (data?.output_audio?.data) {
+    return {
+      data: data.output_audio.data,
+      mimeType: data.output_audio.mime_type || "audio/wav"
+    };
+  }
+  const outputs = Array.isArray(data?.outputs) ? data.outputs : [];
+  for (const item of outputs) {
+    if (item?.type === "audio" && item?.data) {
+      return { data: item.data, mimeType: item.mime_type || "audio/wav" };
+    }
+  }
+  const steps = Array.isArray(data?.steps) ? data.steps : [];
+  for (const step of steps) {
+    const content = Array.isArray(step?.content) ? step.content : [];
+    for (const part of content) {
+      if (part?.type === "audio" && part?.data) {
+        return { data: part.data, mimeType: part.mime_type || "audio/wav" };
+      }
+    }
+  }
+  return null;
+}
+
 const WARM_TTS_CACHE = new Map();
-const MAX_WARM_CACHE_ITEMS = 36;
+const MAX_WARM_CACHE_ITEMS = 48;
 
 function putWarmTtsCache(key, entry) {
   if (WARM_TTS_CACHE.has(key)) WARM_TTS_CACHE.delete(key);
@@ -103,10 +166,169 @@ function sleepMs(ms) {
   return new Promise(resolve => setTimeout(resolve, ms));
 }
 
+async function synthesizeGemini38Interactions({ apiKey, modelName, rawText, stylePrefix, voiceName }) {
+  const endpoint = "https://generativelanguage.googleapis.com/v1beta/interactions";
+  const resp = await fetch(endpoint, {
+    method: "POST",
+    signal: AbortSignal.timeout(12000),
+    headers: {
+      "Content-Type": "application/json",
+      "x-goog-api-key": apiKey
+    },
+    body: JSON.stringify({
+      model: modelName,
+      input: [
+        {
+          type: "user_input",
+          content: [
+            {
+              type: "text",
+              text: rawText,
+              annotations: [
+                {
+                  type: "speech_metadata",
+                  style: stylePrefix
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      response_format: {
+        type: "audio",
+        mime_type: "audio/wav"
+      },
+      generation_config: {
+        speech_config: [{ voice: voiceName }]
+      }
+    })
+  });
+
+  if (!resp.ok) {
+    const errText = await resp.text();
+    return { ok: false, status: resp.status, error: errText };
+  }
+
+  const data = await resp.json();
+  const audioPart = extractInteractionsAudio(data);
+  if (!audioPart) {
+    return { ok: false, status: 502, error: `${modelName} returned no audio payload` };
+  }
+
+  const normalized = normalizeAudioPayload(audioPart.data, audioPart.mimeType);
+  return {
+    ok: true,
+    buffer: normalized.buffer,
+    contentType: normalized.contentType,
+    model: modelName,
+    provider: "gemini"
+  };
+}
+
+async function synthesizeGemini25Legacy({ apiKey, modelName, fullPrompt, voiceName }) {
+  const endpoint = `https://generativelanguage.googleapis.com/v1beta/models/${modelName}:generateContent`;
+  const resp = await fetch(endpoint, {
+    method: "POST",
+    signal: AbortSignal.timeout(12000),
+    headers: {
+      "Content-Type": "application/json",
+      "x-goog-api-key": apiKey
+    },
+    body: JSON.stringify({
+      contents: [{ parts: [{ text: fullPrompt }] }],
+      generationConfig: {
+        responseModalities: ["AUDIO"],
+        speechConfig: {
+          voiceConfig: {
+            prebuiltVoiceConfig: { voiceName }
+          }
+        }
+      }
+    })
+  });
+
+  if (!resp.ok) {
+    const errText = await resp.text();
+    return { ok: false, status: resp.status, error: errText };
+  }
+
+  const data = await resp.json();
+  const audioPart = (data?.candidates?.[0]?.content?.parts || []).find(
+    p => p.inlineData && p.inlineData.data
+  );
+
+  if (!audioPart) {
+    return { ok: false, status: 502, error: `${modelName} returned no inlineData audio` };
+  }
+
+  const normalized = normalizeAudioPayload(
+    audioPart.inlineData.data,
+    audioPart.inlineData.mimeType || "audio/L16;rate=24000"
+  );
+  return {
+    ok: true,
+    buffer: normalized.buffer,
+    contentType: normalized.contentType,
+    model: modelName,
+    provider: "gemini"
+  };
+}
+
+async function synthesizeElevenLabs({ elevenKey, rawText, lang, level, requestedVoiceId }) {
+  const voiceId = pickElevenLabsVoiceId(level, requestedVoiceId);
+  const endpoint = `https://api.elevenlabs.io/v1/text-to-speech/${encodeURIComponent(
+    voiceId
+  )}?output_format=mp3_44100_128`;
+
+  const resp = await fetch(endpoint, {
+    method: "POST",
+    signal: AbortSignal.timeout(12000),
+    headers: {
+      "Content-Type": "application/json",
+      Accept: "audio/mpeg",
+      "xi-api-key": elevenKey
+    },
+    body: JSON.stringify({
+      text: rawText,
+      model_id: "eleven_flash_v2_5",
+      language_code: lang === "en" ? "en" : lang === "zh" ? "zh" : "vi",
+      voice_settings: {
+        stability: 0.48,
+        similarity_boost: 0.78,
+        style: 0.25,
+        use_speaker_boost: true
+      }
+    })
+  });
+
+  if (!resp.ok) {
+    const errText = await resp.text();
+    return { ok: false, status: resp.status, error: errText };
+  }
+
+  const arrayBuf = await resp.arrayBuffer();
+  const buffer = Buffer.from(arrayBuf);
+  if (!buffer.length) {
+    return { ok: false, status: 502, error: "ElevenLabs returned empty audio buffer" };
+  }
+
+  return {
+    ok: true,
+    buffer,
+    contentType: "audio/mpeg",
+    model: "eleven_flash_v2_5",
+    provider: "elevenlabs",
+    voiceLabel: voiceId
+  };
+}
+
 export default async function handler(req, res) {
   res.setHeader("Access-Control-Allow-Origin", "*");
   res.setHeader("Access-Control-Allow-Methods", "POST, OPTIONS");
-  res.setHeader("Access-Control-Allow-Headers", "Content-Type, x-gemini-api-key");
+  res.setHeader(
+    "Access-Control-Allow-Headers",
+    "Content-Type, x-gemini-api-key, x-elevenlabs-api-key"
+  );
 
   if (req.method === "OPTIONS") {
     return res.status(200).end();
@@ -126,10 +348,17 @@ export default async function handler(req, res) {
       ""
     ).trim();
 
-    if (!apiKey) {
+    const elevenKey = (
+      req.headers["x-elevenlabs-api-key"] ||
+      body.elevenLabsApiKey ||
+      process.env.ELEVENLABS_API_KEY ||
+      ""
+    ).trim();
+
+    if (!apiKey && !elevenKey) {
       return res.status(400).json({
-        error: "MISSING_GEMINI_KEY",
-        message: "Chưa cấu hình GEMINI_API_KEY trên Vercel hoặc trong phần Cài đặt Voice AI."
+        error: "MISSING_TTS_KEYS",
+        message: "Chưa cấu hình GEMINI_API_KEY hoặc ELEVENLABS_API_KEY trên Vercel."
       });
     }
 
@@ -141,128 +370,133 @@ export default async function handler(req, res) {
     const rawLang = String(body.lang || "vi").toLowerCase();
     const lang = rawLang === "en" ? "en" : rawLang === "zh" ? "zh" : "vi";
     const level = String(body.level || "Junior");
+    const requestedProvider = String(body.provider || "auto").toLowerCase();
     const voiceName = pickDefaultVoiceByLevel(level, String(body.voice || "").trim());
+    const requestedElevenVoice = String(body.elevenLabsVoiceId || "").trim();
     const stylePrefix = buildStyleDirectorPrefix(lang, level);
-    const fullPrompt = `${stylePrefix}: ${rawText}`;
+    const fullPrompt = `Say in a ${stylePrefix}: ${rawText}`;
 
-    // Kiểm tra bộ nhớ đệm ấm (Warm Serverless Cache) giúp 40+ sinh viên cùng lớp phát âm thanh tức thì (< 50ms, 0 quota)
-    const cacheKey = `${lang}|${level}|${voiceName}|${rawText}`;
+    const cacheProviderKey = requestedProvider === "elevenlabs" && elevenKey ? "elevenlabs" : "gemini";
+    const cacheKey = `${cacheProviderKey}|${lang}|${level}|${voiceName}|${rawText}`;
     const cachedHit = WARM_TTS_CACHE.get(cacheKey);
     if (cachedHit) {
       res.setHeader("Content-Type", cachedHit.contentType);
-      res.setHeader("X-Gemini-Voice", voiceName);
+      res.setHeader("X-Gemini-Voice", cachedHit.voiceLabel || voiceName);
+      res.setHeader("X-TTS-Provider", cachedHit.provider || cacheProviderKey);
+      res.setHeader("X-TTS-Model", cachedHit.model || "cached");
       res.setHeader("X-TTS-Cache", "HIT");
       res.setHeader("Cache-Control", "public, max-age=86400");
       return res.status(200).send(cachedHit.buffer);
     }
 
-    const candidateModels = [
-      "gemini-2.5-flash-preview-tts",
-      "gemini-2.5-flash-tts"
-    ];
     let lastStatus = 500;
     let lastErrorText = "";
 
-    for (const modelName of candidateModels) {
-      for (let attempt = 0; attempt < 2; attempt++) {
-        try {
-          const endpoint = `https://generativelanguage.googleapis.com/v1beta/models/${modelName}:generateContent`;
-          const resp = await fetch(endpoint, {
-            method: "POST",
-            signal: AbortSignal.timeout(12000),
-            headers: {
-              "Content-Type": "application/json",
-              "x-goog-api-key": apiKey
-            },
-            body: JSON.stringify({
-              contents: [
-                {
-                  parts: [{ text: fullPrompt }]
-                }
-              ],
-              generationConfig: {
-                responseModalities: ["AUDIO"],
-                speechConfig: {
-                  voiceConfig: {
-                    prebuiltVoiceConfig: {
-                      voiceName
-                    }
-                  }
-                }
-              }
-            })
-          });
+    const sendSuccess = result => {
+      putWarmTtsCache(cacheKey, {
+        contentType: result.contentType,
+        buffer: result.buffer,
+        provider: result.provider,
+        model: result.model,
+        voiceLabel: result.voiceLabel || voiceName
+      });
+      res.setHeader("Content-Type", result.contentType);
+      res.setHeader("X-Gemini-Voice", result.voiceLabel || voiceName);
+      res.setHeader("X-TTS-Provider", result.provider);
+      res.setHeader("X-TTS-Model", result.model);
+      res.setHeader("X-TTS-Cache", "MISS");
+      res.setHeader("Cache-Control", "public, max-age=86400");
+      return res.status(200).send(result.buffer);
+    };
 
-          if (!resp.ok) {
-            lastStatus = resp.status;
-            lastErrorText = await resp.text();
-            if (resp.status === 401 || resp.status === 403) break;
-            if ((resp.status === 429 || resp.status === 503) && attempt === 0) {
-              await sleepMs(650 + Math.floor(Math.random() * 450));
+    // Nhánh 1: Nếu chủ động chọn ElevenLabs Pro và có key -> gọi ElevenLabs trước
+    if (requestedProvider === "elevenlabs" && elevenKey) {
+      try {
+        const elRes = await synthesizeElevenLabs({
+          elevenKey,
+          rawText,
+          lang,
+          level,
+          requestedVoiceId: requestedElevenVoice
+        });
+        if (elRes.ok) return sendSuccess(elRes);
+        lastStatus = elRes.status;
+        lastErrorText = `ElevenLabs: ${elRes.error}`;
+      } catch (elErr) {
+        lastErrorText = `ElevenLabs: ${elErr?.message || String(elErr)}`;
+      }
+    }
+
+    // Nhánh 2: Chuỗi Gemini TTS chính (3.8 Flash-Lite GA -> 3.8 Flash GA -> 2.5 Preview Legacy)
+    if (apiKey) {
+      const geminiPlan = [
+        { type: "interactions", model: "gemini-3.8-flash-lite-tts" },
+        { type: "interactions", model: "gemini-3.8-flash-tts" },
+        { type: "legacy", model: "gemini-2.5-flash-preview-tts" }
+      ];
+
+      for (const step of geminiPlan) {
+        for (let attempt = 0; attempt < 2; attempt++) {
+          try {
+            const result =
+              step.type === "interactions"
+                ? await synthesizeGemini38Interactions({
+                    apiKey,
+                    modelName: step.model,
+                    rawText,
+                    stylePrefix,
+                    voiceName
+                  })
+                : await synthesizeGemini25Legacy({
+                    apiKey,
+                    modelName: step.model,
+                    fullPrompt,
+                    voiceName
+                  });
+
+            if (result.ok) return sendSuccess(result);
+
+            lastStatus = result.status;
+            lastErrorText = `${step.model}: ${result.error}`;
+            if (result.status === 401 || result.status === 403) break;
+            if ((result.status === 429 || result.status === 503) && attempt === 0) {
+              await sleepMs(500 + Math.floor(Math.random() * 350));
               continue;
             }
             break;
-          }
-
-          const data = await resp.json();
-          const audioPart = (data?.candidates?.[0]?.content?.parts || []).find(
-            p => p.inlineData && p.inlineData.data
-          );
-
-          if (!audioPart) {
-            lastStatus = 502;
-            lastErrorText = "Gemini TTS response did not contain audio inlineData";
-            break;
-          }
-
-          const rawAudioBytes = Buffer.from(audioPart.inlineData.data, "base64");
-          const mimeType = String(audioPart.inlineData.mimeType || "audio/L16;rate=24000").toLowerCase();
-
-          if (
-            mimeType.includes("wav") ||
-            mimeType.includes("mpeg") ||
-            mimeType.includes("mp3") ||
-            mimeType.includes("ogg")
-          ) {
-            putWarmTtsCache(cacheKey, {
-              contentType: audioPart.inlineData.mimeType,
-              buffer: rawAudioBytes
-            });
-            res.setHeader("Content-Type", audioPart.inlineData.mimeType);
-            res.setHeader("X-TTS-Model", modelName);
-            res.setHeader("X-TTS-Cache", "MISS");
-            res.setHeader("Cache-Control", "public, max-age=86400");
-            return res.status(200).send(rawAudioBytes);
-          }
-
-          const rateMatch = mimeType.match(/rate=(\d+)/);
-          const sampleRate = rateMatch ? parseInt(rateMatch[1], 10) : 24000;
-          const wavBuffer = pcm16ToWavBuffer(rawAudioBytes, sampleRate, 1);
-
-          putWarmTtsCache(cacheKey, {
-            contentType: "audio/wav",
-            buffer: wavBuffer
-          });
-          res.setHeader("Content-Type", "audio/wav");
-          res.setHeader("X-Gemini-Voice", voiceName);
-          res.setHeader("X-TTS-Model", modelName);
-          res.setHeader("X-TTS-Cache", "MISS");
-          res.setHeader("Cache-Control", "public, max-age=86400");
-          return res.status(200).send(wavBuffer);
-        } catch (loopErr) {
-          lastErrorText = loopErr?.message || String(loopErr);
-          if (attempt === 0) {
-            await sleepMs(450);
-            continue;
+          } catch (loopErr) {
+            lastErrorText = `${step.model}: ${loopErr?.message || String(loopErr)}`;
+            if (attempt === 0) {
+              await sleepMs(400);
+              continue;
+            }
           }
         }
+        if (lastStatus === 401 || lastStatus === 403) break;
       }
-      if (lastStatus === 401 || lastStatus === 403) break;
+    }
+
+    // Nhánh 3: Auto-Fallback sang ElevenLabs Flash v2.5 nếu Gemini TTS quá tải/429 và server có ELEVENLABS_API_KEY
+    if (requestedProvider !== "elevenlabs" && elevenKey) {
+      try {
+        const elFallback = await synthesizeElevenLabs({
+          elevenKey,
+          rawText,
+          lang,
+          level,
+          requestedVoiceId: requestedElevenVoice
+        });
+        if (elFallback.ok) return sendSuccess(elFallback);
+        lastStatus = elFallback.status;
+        lastErrorText = `${lastErrorText} | ElevenLabs fallback: ${elFallback.error}`;
+      } catch (elErr) {
+        lastErrorText = `${lastErrorText} | ElevenLabs fallback: ${elErr?.message || String(elErr)}`;
+      }
     }
 
     return res.status(lastStatus).json({
-      error: "GEMINI_TTS_FAILED",
-      details: lastErrorText.slice(0, 500)
+      error: "TTS_ALL_PROVIDERS_FAILED",
+      details: lastErrorText.slice(0, 600)
     });
   } catch (err) {
     return res.status(500).json({

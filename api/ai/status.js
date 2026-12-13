@@ -17,11 +17,20 @@ export default async function handler(req, res) {
     (process.env.GEMINI_API_KEY && process.env.GEMINI_API_KEY.trim()) ||
       (process.env.GOOGLE_API_KEY && process.env.GOOGLE_API_KEY.trim())
   );
+  const hasElevenLabsKey = Boolean(
+    process.env.ELEVENLABS_API_KEY && process.env.ELEVENLABS_API_KEY.trim()
+  );
 
   return res.status(200).json({
     ok: true,
     geminiServerConfigured: hasServerKey,
-    ttsModel: "gemini-2.5-flash-preview-tts",
+    elevenLabsConfigured: hasElevenLabsKey,
+    ttsModel: "gemini-3.8-flash-lite-tts",
+    liveModel: "gemini-4-live",
+    liveVoiceSupported: hasServerKey,
+    ttsFallbackChain: hasElevenLabsKey
+      ? ["gemini-3.8-flash-lite-tts", "gemini-3.8-flash-tts", "gemini-2.5-flash-preview-tts", "eleven_flash_v2_5"]
+      : ["gemini-3.8-flash-lite-tts", "gemini-3.8-flash-tts", "gemini-2.5-flash-preview-tts"],
     brainModel: "gemini-3.8-flash",
     voices: ["Aoede", "Charon", "Orus", "Kore", "Puck", "Leda"]
   });

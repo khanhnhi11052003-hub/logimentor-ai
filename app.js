@@ -68,6 +68,9 @@
     handsFreeMode: true,
     voiceRate: 1.0,
     isAiSpeaking: false,
+    echoGateUntilMs: 0,
+    lastAiSpokenNormalized: "",
+    ttsProvider: "auto",
     isAnalyzing: false,
     isMicRecording: false,
     userStoppedMic: true,
@@ -1624,6 +1627,7 @@
           try {
             const headers = { "Content-Type": "application/json" };
             if (state.geminiApiKey) headers["x-gemini-api-key"] = state.geminiApiKey;
+            if (state.elevenLabsApiKey) headers["x-elevenlabs-api-key"] = state.elevenLabsApiKey;
             const resp = await fetch("/api/ai/tts", {
               method: "POST",
               headers,
@@ -1631,7 +1635,8 @@
                 text: cleanText,
                 lang,
                 level,
-                voice: voiceName
+                voice: voiceName,
+                provider: state.ttsProvider || "auto"
               })
             });
             if (resp.ok) {
@@ -1755,6 +1760,10 @@
       return;
     }
 
+    // EchoGate: Khóa micro ngay lập tức trước khi AI cất tiếng để chống vọng loa ngoài
+    if (state.isMicRecording) {
+      stopMicRecording();
+    }
     stopAllAiSpeech();
     const myToken = ++speechTokenCounter;
     state.isAiSpeaking = true;
@@ -1762,10 +1771,17 @@
     const lang = state.selectedLang;
     const userRate = Number(state.voiceRate) || 1.0;
     const preparedScript = prepareCleanSpokenScript(rawText, lang);
+    state.lastAiSpokenNormalized = String(preparedScript || "")
+      .toLowerCase()
+      .replace(/[^\p{L}\p{N}\s]/gu, " ")
+      .replace(/\s+/g, " ")
+      .trim();
 
     const finishSpeaking = () => {
       if (myToken !== speechTokenCounter) return;
       state.isAiSpeaking = false;
+      // EchoGate Cooldown: Giữ cửa sổ chống vọng 420ms cho đuôi âm thanh phòng/loa ngoài
+      state.echoGateUntilMs = Date.now() + 420;
       stopBargeInMonitor();
       state.questionAskedAt = Date.now();
       setMentorStageVisual(
@@ -1778,7 +1794,7 @@
         false
       );
 
-      // Tự động mở Mic đàm thoại rảnh tay (Hands-Free Voice-to-Voice) mượt mà sau 360ms
+      // Tự động mở Mic đàm thoại rảnh tay (Hands-Free Voice-to-Voice) sau khi qua EchoGate cooldown (480ms)
       if (
         !options.skipAutoListen &&
         state.handsFreeMode &&
@@ -1796,7 +1812,7 @@
           ) {
             startHandsFreeOrManualMic(el.answerTranscriptInput, null);
           }
-        }, 360);
+        }, 480);
       }
     };
 
@@ -2501,12 +2517,11 @@ Hãy đóng vai Quản lý Vận hành phỏng vấn: nhận xét ngắn gọn 1
     };
 
     recognition.onresult = event => {
+      // EchoGate Guard #1: Bỏ qua mọi tín hiệu mic trong khi AI đang nói hoặc đang trong đuôi chống vọng
+      if (state.isAiSpeaking || Date.now() < state.echoGateUntilMs) return;
+
       const targetBox = state.activeMicTargetTextarea || el.answerTranscriptInput;
       if (!targetBox) return;
-
-      if (!state.firstTypedOrSpokenAt) state.firstTypedOrSpokenAt = Date.now();
-      turnLastVoiceMs = performance.now();
-      turnVoiceActiveFrames = Math.max(turnVoiceActiveFrames, 36);
 
       let sessionFinal = "";
       let sessionInterim = "";
@@ -2515,6 +2530,32 @@ Hãy đóng vai Quản lý Vận hành phỏng vấn: nhận xét ngắn gọn 1
         if (event.results[i].isFinal) sessionFinal += seg + " ";
         else sessionInterim += seg;
       }
+
+      // EchoGate Guard #2: Lọc câu vọng nguyên văn từ loa ngoài của AI trong 2.2 giây đầu sau khi AI dứt lời
+      const rawSessionChunk = `${sessionFinal.trim()} ${sessionInterim.trim()}`.trim();
+      if (
+        rawSessionChunk &&
+        !state.committedSpeechPrefix &&
+        Date.now() < state.echoGateUntilMs + 2200 &&
+        state.lastAiSpokenNormalized
+      ) {
+        const normChunk = rawSessionChunk
+          .toLowerCase()
+          .replace(/[^\p{L}\p{N}\s]/gu, " ")
+          .replace(/\s+/g, " ")
+          .trim();
+        if (
+          normChunk.length >= 6 &&
+          normChunk.length <= 120 &&
+          state.lastAiSpokenNormalized.includes(normChunk)
+        ) {
+          return;
+        }
+      }
+
+      if (!state.firstTypedOrSpokenAt) state.firstTypedOrSpokenAt = Date.now();
+      turnLastVoiceMs = performance.now();
+      turnVoiceActiveFrames = Math.max(turnVoiceActiveFrames, 36);
 
       const combinedRaw = [state.committedSpeechPrefix, sessionFinal.trim(), sessionInterim.trim()]
         .filter(Boolean)
@@ -5694,6 +5735,318 @@ QUY TẮC:
     });
   }
 
+  function initWeek2VoiceLiveAndUx() {
+    state.practiceMode = state.practiceMode || "practice";
+    let liveEngine = null;
+    let testMicStream = null;
+    let testMicCtx = null;
+    let testMicRaf = null;
+    let testMicTimer = null;
+
+    const viewInterview = document.getElementById("view-interview");
+    const btnModePractice = document.getElementById("btnModePractice");
+    const btnModeExam = document.getElementById("btnModeExam");
+    const btnToggleLive = document.getElementById("btnToggleLiveVoice");
+    const liveVoiceBtnLabel = document.getElementById("liveVoiceBtnLabel");
+
+    const btnOpenDeviceCheck = document.getElementById("btnOpenDeviceCheck");
+    const deviceCheckModal = document.getElementById("deviceCheckModal");
+    const btnCloseDeviceCheck = document.getElementById("btnCloseDeviceCheckModal");
+    const btnSkipDeviceCheck = document.getElementById("btnSkipDeviceCheck");
+    const btnConfirmDeviceCheck = document.getElementById("btnConfirmDeviceCheck");
+    const btnRunMicTest = document.getElementById("btnRunMicTest");
+    const btnRunSpeakerTest = document.getElementById("btnRunSpeakerTest");
+    const micFillEl = document.getElementById("deviceCheckMicFill");
+    const micStatusEl = document.getElementById("deviceCheckMicStatus");
+    const speakerStatusEl = document.getElementById("deviceCheckSpeakerStatus");
+
+    function setPracticeMode(mode) {
+      const normalized = mode === "exam" ? "exam" : "practice";
+      state.practiceMode = normalized;
+      if (viewInterview) {
+        viewInterview.classList.toggle("exam-mode-active", normalized === "exam");
+      }
+      if (btnModePractice) btnModePractice.classList.toggle("active", normalized === "practice");
+      if (btnModeExam) btnModeExam.classList.toggle("active", normalized === "exam");
+      if (el.keywordHintPanel && normalized === "exam") {
+        el.keywordHintPanel.style.display = "none";
+      }
+    }
+
+    if (btnModePractice) btnModePractice.addEventListener("click", () => setPracticeMode("practice"));
+    if (btnModeExam) btnModeExam.addEventListener("click", () => setPracticeMode("exam"));
+
+    function stopDeviceMicTest() {
+      if (testMicRaf) cancelAnimationFrame(testMicRaf);
+      if (testMicTimer) clearTimeout(testMicTimer);
+      testMicRaf = null;
+      testMicTimer = null;
+      if (testMicStream) {
+        testMicStream.getTracks().forEach(t => t.stop());
+        testMicStream = null;
+      }
+      if (testMicCtx && testMicCtx.state !== "closed") {
+        testMicCtx.close().catch(() => {});
+      }
+      testMicCtx = null;
+      if (micFillEl) micFillEl.style.width = "0%";
+      if (btnRunMicTest) btnRunMicTest.textContent = "🎙️ Thử Micro";
+    }
+
+    function openDeviceCheck() {
+      if (!deviceCheckModal) return;
+      stopDeviceMicTest();
+      deviceCheckModal.classList.add("open");
+    }
+
+    function closeDeviceCheck() {
+      stopDeviceMicTest();
+      if (deviceCheckModal) deviceCheckModal.classList.remove("open");
+    }
+
+    if (btnOpenDeviceCheck) btnOpenDeviceCheck.addEventListener("click", openDeviceCheck);
+    if (btnCloseDeviceCheck) btnCloseDeviceCheck.addEventListener("click", closeDeviceCheck);
+    if (btnSkipDeviceCheck) btnSkipDeviceCheck.addEventListener("click", closeDeviceCheck);
+    if (btnConfirmDeviceCheck) btnConfirmDeviceCheck.addEventListener("click", closeDeviceCheck);
+    if (deviceCheckModal) {
+      deviceCheckModal.addEventListener("click", e => {
+        if (e.target === deviceCheckModal) closeDeviceCheck();
+      });
+    }
+
+    if (btnRunMicTest) {
+      btnRunMicTest.addEventListener("click", async () => {
+        if (testMicStream) {
+          stopDeviceMicTest();
+          if (micStatusEl) micStatusEl.textContent = "Đã dừng kiểm tra Micro.";
+          return;
+        }
+        try {
+          if (micStatusEl) micStatusEl.textContent = "Đang lắng nghe 5 giây... Hãy nói thử một câu!";
+          btnRunMicTest.textContent = "⏹️ Dừng thử";
+          const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+          testMicStream = stream;
+          const AudioCtx = window.AudioContext || window.webkitAudioContext;
+          testMicCtx = new AudioCtx();
+          const src = testMicCtx.createMediaStreamSource(stream);
+          const analyser = testMicCtx.createAnalyser();
+          analyser.fftSize = 256;
+          src.connect(analyser);
+          const dataArr = new Uint8Array(analyser.frequencyBinCount);
+          let peakDetected = false;
+
+          const tick = () => {
+            if (!testMicStream) return;
+            analyser.getByteTimeDomainData(dataArr);
+            let sum = 0;
+            for (let i = 0; i < dataArr.length; i++) {
+              const v = (dataArr[i] - 128) / 128;
+              sum += v * v;
+            }
+            const rms = Math.sqrt(sum / dataArr.length);
+            const pct = Math.min(100, Math.round(rms * 420));
+            if (micFillEl) micFillEl.style.width = `${pct}%`;
+            if (pct > 14 && !peakDetected) {
+              peakDetected = true;
+              if (micStatusEl) {
+                micStatusEl.textContent = "✓ Micro hoạt động rất tốt! Tín hiệu giọng nói rõ ràng.";
+              }
+            }
+            testMicRaf = requestAnimationFrame(tick);
+          };
+          tick();
+
+          testMicTimer = setTimeout(() => {
+            stopDeviceMicTest();
+            if (micStatusEl && !peakDetected) {
+              micStatusEl.textContent =
+                "Chưa nghe thấy tín hiệu lớn. Hãy kiểm tra lại quyền Micro hoặc đưa mic gần hơn.";
+            }
+          }, 5500);
+        } catch (err) {
+          stopDeviceMicTest();
+          if (micStatusEl) {
+            micStatusEl.textContent = "Không mở được Micro. Vui lòng cho phép quyền Micro trên trình duyệt.";
+          }
+        }
+      });
+    }
+
+    if (btnRunSpeakerTest) {
+      btnRunSpeakerTest.addEventListener("click", async () => {
+        if (speakerStatusEl) speakerStatusEl.textContent = "Đang phát giọng mẫu AI Mentor...";
+        const sampleText =
+          state.selectedLang === "en"
+            ? "Hello! I am your Logistics AI Mentor. Your audio is crystal clear."
+            : state.selectedLang === "zh"
+            ? "你好！我是物流 AI 面试官，语音测试正常。"
+            : "Xin chào! Tôi là AI Mentor LogiMentor. Âm thanh đã sẵn sàng cho buổi phỏng vấn.";
+        try {
+          const url = await fetchGeminiStudioAudioUrl(sampleText, state.selectedLang, state.selectedLevel);
+          if (url) {
+            const audio = new Audio(url);
+            audio.onended = () => {
+              if (speakerStatusEl) speakerStatusEl.textContent = "✓ Loa & giọng đọc AI Mentor hoạt động mượt mà!";
+            };
+            await audio.play();
+            return;
+          }
+        } catch (_) {}
+        try {
+          const AudioCtx = window.AudioContext || window.webkitAudioContext;
+          const ctx = new AudioCtx();
+          const osc = ctx.createOscillator();
+          const gain = ctx.createGain();
+          osc.frequency.value = 523.25;
+          gain.gain.value = 0.08;
+          osc.connect(gain);
+          gain.connect(ctx.destination);
+          osc.start();
+          osc.stop(ctx.currentTime + 0.35);
+          if (speakerStatusEl) speakerStatusEl.textContent = "✓ Đã phát âm báo thử loa thành công!";
+        } catch (_) {
+          if (speakerStatusEl) speakerStatusEl.textContent = "Vui lòng kiểm tra âm lượng thiết bị của bạn.";
+        }
+      });
+    }
+
+    function buildLiveQuestionContext() {
+      const q = (state.questionsPlan || [])[state.currentQIndex] || {};
+      const track = (window.LOGISTICS_TRACKS || []).find(t => t.id === state.selectedTrackId);
+      const isEn = state.selectedLang === "en";
+      const isZh = state.selectedLang === "zh";
+      const qTitle = isEn ? q.title_en || q.title_vi : isZh ? q.title_zh || q.title_vi : q.title_vi || "";
+      const qPrompt = isEn
+        ? q.question_text_en || q.question_text_vi
+        : isZh
+        ? q.question_text_zh || q.question_text_vi
+        : q.question_text_vi || "";
+
+      let caseContext = "";
+      if (q.case_study) {
+        caseContext = JSON.stringify(q.case_study).slice(0, 3200);
+      } else if (q.expected_keywords) {
+        caseContext = `Key Logistics terms expected: ${q.expected_keywords.join(", ")}`;
+      }
+
+      return {
+        lang: state.selectedLang || "vi",
+        level: state.selectedLevel || "Junior",
+        voice: resolveStudioVoiceName(state.selectedLevel, state.studioVoice),
+        roleTitle: track ? track.title_vi || track.name || state.selectedTrackId : "Logistics & Supply Chain",
+        mentorName: el.mentorNameLabel ? el.mentorNameLabel.textContent.trim() : "AI Mentor LogiMentor",
+        questionTitle: qTitle,
+        questionPrompt: qPrompt,
+        caseContext,
+        practiceMode: state.practiceMode || "practice",
+        apiKey: state.geminiApiKey || ""
+      };
+    }
+
+    function setLiveButtonUI(active, labelText) {
+      if (!btnToggleLive) return;
+      btnToggleLive.classList.toggle("live-active", Boolean(active));
+      if (liveVoiceBtnLabel) {
+        liveVoiceBtnLabel.textContent = labelText || (active ? "🟢 Đang Live (< 1s)" : "⚡ Gemini 4 Live");
+      }
+    }
+
+    function stopLiveVoice(silent = false) {
+      if (liveEngine) {
+        liveEngine.disconnect(silent);
+        liveEngine = null;
+      }
+      setLiveButtonUI(false);
+    }
+
+    if (btnToggleLive) {
+      btnToggleLive.addEventListener("click", async () => {
+        if (liveEngine && liveEngine.isConnected) {
+          stopLiveVoice(false);
+          setMentorStageVisual("ai_asking", "Đã chuyển về chế độ Theo lượt (Gemini 3.8 TTS + EchoGate).", false);
+          return;
+        }
+
+        if (typeof window.LogiMentorLiveEngine !== "function") {
+          setMentorStageVisual("ai_asking", "Trình duyệt chưa tải được module Live Voice.", false);
+          return;
+        }
+
+        stopAllAiSpeech();
+        if (state.isMicRecording) stopMicRecording();
+        setLiveButtonUI(false, "⏳ Đang nối Live...");
+
+        const ctx = buildLiveQuestionContext();
+        liveEngine = new window.LogiMentorLiveEngine({
+          onStateChange: (st, detail) => {
+            if (st === "listening") {
+              setLiveButtonUI(true, "🟢 Đang Live (< 1s)");
+              setMentorStageVisual("user_speaking", detail || "Gemini 4 Live đang lắng nghe bạn...", true);
+            } else if (st === "speaking") {
+              setLiveButtonUI(true, "🟢 AI đang đối đáp...");
+              setMentorStageVisual("ai_asking", detail || "AI Mentor đang phản hồi trực tiếp...", true);
+            } else if (st === "interrupted") {
+              setMentorStageVisual("user_speaking", detail || "Bạn vừa ngắt lời — cứ nói tiếp nhé!", true);
+            } else if (st === "disconnected") {
+              setLiveButtonUI(false);
+            }
+          },
+          onMicLevel: rms => {
+            if (!el.waveformVisualizer) return;
+            const bars = el.waveformVisualizer.querySelectorAll(".wf-bar");
+            const level = Math.min(1, rms * 10);
+            bars.forEach((b, idx) => {
+              const factor = 0.4 + 0.6 * Math.abs(Math.sin(Date.now() / 120 + idx * 0.7));
+              const h = Math.max(6, Math.round(6 + level * 26 * factor));
+              b.style.height = `${h}px`;
+            });
+          },
+          onUserTranscript: fullText => {
+            if (el.answerTranscriptInput && fullText) {
+              const fixed =
+                state.selectedLang === "vi" ? applyPhoneticVietlishFix(fullText) : fullText;
+              el.answerTranscriptInput.value = fixed;
+              updateStarBadges(fixed);
+            }
+          },
+          onTurnComplete: ({ aiText }) => {
+            if (aiText && el.chatStream) {
+              const bubble = document.createElement("div");
+              bubble.className = "chat-msg msg-ai";
+              bubble.innerHTML = `<div class="chat-msg-meta"><strong>⚡ ${
+                el.mentorNameLabel ? el.mentorNameLabel.textContent.trim() : "AI Mentor"
+              } (Live)</strong></div><div class="chat-msg-body"></div>`;
+              bubble.querySelector(".chat-msg-body").textContent = aiText;
+              el.chatStream.appendChild(bubble);
+              el.chatStream.scrollTop = el.chatStream.scrollHeight;
+            }
+          },
+          onFallback: () => {
+            stopLiveVoice(true);
+            setMentorStageVisual(
+              "ai_asking",
+              "Chế độ Live tạm ngắt — đã tự động chuyển về chế độ Theo lượt ổn định (Gemini 3.8 TTS).",
+              false
+            );
+          }
+        });
+
+        const ok = await liveEngine.connect(ctx);
+        if (!ok) {
+          stopLiveVoice(true);
+        }
+      });
+    }
+
+    window.addEventListener("hashchange", () => {
+      if (state.currentView !== "interview") stopLiveVoice(true);
+    });
+    const btnBackHome = document.getElementById("btnBackHomeFromRoom");
+    const btnFinishEarly = document.getElementById("btnFinishSessionEarly");
+    if (btnBackHome) btnBackHome.addEventListener("click", () => stopLiveVoice(true));
+    if (btnFinishEarly) btnFinishEarly.addEventListener("click", () => stopLiveVoice(true));
+  }
+
   document.addEventListener("DOMContentLoaded", () => {
     initDOM();
     hydrateCustomTeacherCases();
@@ -5704,6 +6057,7 @@ QUY TẮC:
     bindEvents();
     initTeacherContentStudio();
     initContactSectionForm();
+    initWeek2VoiceLiveAndUx();
     renderTeacherLessonsList();
     renderTeacherCustomCasesList();
     handleHashChange();

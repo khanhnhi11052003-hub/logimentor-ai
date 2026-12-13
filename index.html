@@ -773,6 +773,10 @@
         <div class="question-stepper-pills" id="questionStepperPills"></div>
 
         <div class="room-subheader-right">
+          <div class="mode-switch-group" id="practiceModeSwitch" role="group" aria-label="Chế độ luyện tập hoặc phỏng vấn thực chiến">
+            <button type="button" class="mode-switch-btn active" id="btnModePractice" data-mode="practice" title="Hiện gợi ý STAR và từ khóa chuyên ngành">Luyện tập</button>
+            <button type="button" class="mode-switch-btn" id="btnModeExam" data-mode="exam" title="Ẩn gợi ý, giữ nguyên khung Case Study 65/35 như thi thật">Thực chiến</button>
+          </div>
           <span class="timer-chip tabular-nums" id="roomElapsedTimer" title="Đồng hồ tham khảo — Không tự động ngắt câu">00:00</span>
           <button type="button" class="btn-finish-room" id="btnFinishSessionEarly">
             <span>Chấm điểm &amp; Sửa bài</span>
@@ -845,6 +849,15 @@
                 <button type="button" class="btn-stage-ctrl" id="btnReplayQuestionAudio" title="Nghe AI đọc lại câu vừa rồi">
                   <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/></svg>
                   <span>Nghe lại</span>
+                </button>
+
+                <button type="button" class="btn-stage-ctrl btn-live-voice-pill" id="btnToggleLiveVoice" title="Bật/Tắt chế độ Đàm thoại trực tiếp thời gian thực Gemini 4 Live (< 1 giây)">
+                  <span class="live-pulse-dot"></span>
+                  <span id="liveVoiceBtnLabel">⚡ Gemini 4 Live</span>
+                </button>
+
+                <button type="button" class="btn-stage-ctrl" id="btnOpenDeviceCheck" title="Kiểm tra Micro và Loa (5 giây)">
+                  <span>🎧 Test Mic</span>
                 </button>
 
                 <button type="button" class="btn-stage-ctrl studio-pill-btn" id="btnOpenVoiceStudioFromRoom" title="Đổi giọng đọc Studio AI hoặc cấu hình Gemini Key">
@@ -1794,7 +1807,59 @@
     </div>
   </div>
 
-  <script src="data.js?v=20261130r"></script>
-  <script src="app.js?v=20261130r"></script>
+  <!-- ============================================================================
+       MODAL: KIỂM TRA THIẾT BỊ 5 GIÂY (PRE-INTERVIEW DEVICE CHECK)
+       ============================================================================ -->
+  <div class="modal-overlay" id="deviceCheckModal">
+    <div class="modal-dialog" style="max-width:480px;">
+      <div class="modal-head">
+        <div>
+          <div class="qs-badge" style="color:var(--blue-500); margin-bottom:0.2rem;">KIỂM TRA ÂM THANH (5 GIÂY)</div>
+          <h3 class="modal-title">Chuẩn Bị Voice-to-Voice Mượt Mà</h3>
+        </div>
+        <button type="button" class="modal-close-btn" id="btnCloseDeviceCheckModal" aria-label="Đóng">✕</button>
+      </div>
+
+      <div class="modal-body-scroll" style="display:flex; flex-direction:column; gap:0.9rem;">
+        <div class="device-check-card">
+          <div class="device-check-row">
+            <strong>1. Kiểm tra Micro của bạn</strong>
+            <button type="button" class="btn-test-voice" id="btnRunMicTest">🎙️ Thử Micro</button>
+          </div>
+          <div class="device-check-meter-wrap" aria-label="Mức tín hiệu Micro">
+            <div class="device-check-meter-fill" id="deviceCheckMicFill" style="width:0%;"></div>
+          </div>
+          <div class="device-check-status" id="deviceCheckMicStatus">
+            Bấm "Thử Micro" và nói thử: "Xin chào, tôi sẵn sàng phỏng vấn Logistics".
+          </div>
+        </div>
+
+        <div class="device-check-card">
+          <div class="device-check-row">
+            <strong>2. Nghe thử giọng AI Mentor</strong>
+            <button type="button" class="btn-test-voice" id="btnRunSpeakerTest">🔊 Nghe thử</button>
+          </div>
+          <div class="device-check-status" id="deviceCheckSpeakerStatus">
+            Kiểm tra loa/tai nghe để nghe rõ câu hỏi và phản biện từ AI Mentor.
+          </div>
+        </div>
+
+        <div class="device-check-tip">
+          💡 <strong>Mẹo chống vọng EchoGate:</strong> Khuyên dùng tai nghe khi bật chế độ <strong>⚡ Gemini 4 Live (&lt; 1 giây)</strong> để đối đáp và ngắt lời tự nhiên nhất.
+        </div>
+      </div>
+
+      <div class="modal-footer">
+        <button type="button" class="btn-ghost-sm" id="btnSkipDeviceCheck">Để sau</button>
+        <button type="button" class="btn-primary-cta" id="btnConfirmDeviceCheck">
+          <span>Sẵn sàng vào phỏng vấn</span>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <script src="data.js?v=20261213"></script>
+  <script src="live-voice.js?v=20261213"></script>
+  <script src="app.js?v=20261213"></script>
 </body>
 </html>

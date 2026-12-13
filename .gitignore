@@ -1,4 +1,5 @@
 node_modules/
+VietNote/
 .env
 .env.local
 .vercel/

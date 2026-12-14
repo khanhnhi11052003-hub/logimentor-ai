@@ -147,9 +147,9 @@ NHIỆM VỤ:
     });
 
     const candidateConfigs = [
+      { model: "gemini-3.6-flash", thinkingConfig: { thinkingLevel: "MINIMAL" } },
       { model: "gemini-3.8-flash", thinkingConfig: { thinkingLevel: "LOW" } },
-      { model: "gemini-3.5-flash-lite" },
-      { model: "gemini-3.8-flash" }
+      { model: "gemini-3.5-flash-lite", thinkingConfig: { thinkingLevel: "MINIMAL" } }
     ];
     let lastErr = "";
     let lastStatus = 500;
@@ -158,7 +158,7 @@ NHIỆM VỤ:
       try {
         const genConfig = {
           temperature: 0.35,
-          maxOutputTokens: 500,
+          maxOutputTokens: 2048,
           responseMimeType: "application/json",
           responseSchema: VOICE_TURN_SCHEMA
         };
@@ -170,7 +170,7 @@ NHIỆM VỤ:
           `https://generativelanguage.googleapis.com/v1beta/models/${cfg.model}:generateContent`,
           {
             method: "POST",
-            signal: AbortSignal.timeout(25000),
+            signal: AbortSignal.timeout(12000),
             headers: {
               "Content-Type": "application/json",
               "x-goog-api-key": apiKey

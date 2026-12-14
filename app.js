@@ -4231,12 +4231,157 @@ QUY TẮC:
     }
   }
 
+  function computeVoiceDeliveryMetrics(sessionObj) {
+    const answers = sessionObj.answers || [];
+    const combinedText = answers.map(a => a?.userAnswer || "").join(" ").trim();
+    const totalWords = combinedText ? combinedText.split(/\s+/).filter(Boolean).length : 0;
+
+    let totalLatencySec = answers.reduce((acc, a) => acc + (Number(a?.latencySec) || 0), 0);
+    if (!totalLatencySec && sessionObj.durationSec) {
+      totalLatencySec = Math.max(15, Number(sessionObj.durationSec) * 0.55);
+    }
+    const effectiveMinutes = Math.max(0.25, totalLatencySec / 60);
+    const wpm = totalWords > 0 ? Math.min(260, Math.max(35, Math.round(totalWords / effectiveMinutes))) : 0;
+
+    const fillerRegex =
+      /\b(ờ+|à+|ừm+|kiểu như|nói chung là|thực ra thì|cái gì nhỉ|uh+|um+|like|you know)\b|那个|就是|然后/gi;
+    const fillerMatches = combinedText.match(fillerRegex) || [];
+    const fillerCount = fillerMatches.length;
+
+    let paceLabel = "Chưa có dữ liệu";
+    let paceClass = "warn";
+    if (wpm > 0) {
+      if (wpm < 90) {
+        paceLabel = "Hơi chậm";
+        paceClass = "warn";
+      } else if (wpm <= 155) {
+        paceLabel = "Chuẩn tự nhiên";
+        paceClass = "good";
+      } else {
+        paceLabel = "Hơi nhanh";
+        paceClass = "warn";
+      }
+    }
+
+    const fillerLabel = fillerCount <= 2 ? "Trôi chảy" : fillerCount <= 6 ? "Khá ổn" : "Cần giảm từ đệm";
+    const fillerClass = fillerCount <= 2 ? "good" : "warn";
+    const avgWordsPerQ = answers.length > 0 ? Math.round(totalWords / answers.length) : totalWords;
+
+    let coachingTip =
+      "Hãy giữ nhịp nói ổn định 110–145 từ/phút, nhấn mạnh con số KPI và hạn chế ngắt quãng giữa các ý S-T-A-R.";
+    if (wpm > 155) {
+      coachingTip =
+        "Tốc độ nói của bạn hơi nhanh (" + wpm + " WPM). Hãy ngắt nhịp 0,5 giây sau mỗi con số hoặc kết quả để người nghe dễ nắm bắt.";
+    } else if (wpm > 0 && wpm < 90) {
+      coachingTip =
+        "Nhịp nói hơi chậm (" + wpm + " WPM). Bạn có thể chuẩn bị sẵn dàn ý S-T-A-R ngắn gọn để trả lời dứt khoát hơn.";
+    } else if (fillerCount >= 5) {
+      coachingTip =
+        "Phát hiện " + fillerCount + " lần dùng từ đệm (ờ, à, kiểu như...). Hãy thay khoảng ngập ngừng bằng im lặng 0,5 giây sẽ chuyên nghiệp hơn rất nhiều.";
+    }
+
+    return { wpm, paceLabel, paceClass, fillerCount, fillerLabel, fillerClass, totalWords, avgWordsPerQ, coachingTip };
+  }
+
+  function buildScoreJourneySvg(questions, qEvals) {
+    if (!questions.length) {
+      return `<p style="font-size:0.82rem; color:#64748B;">Chưa có dữ liệu câu hỏi.</p>`;
+    }
+    const points = questions.map((qObj, idx) => {
+      const ev = qEvals.find(item => item.question_id === qObj.question_id) || qEvals[idx] || {};
+      return {
+        label: `Câu ${idx + 1}`,
+        score: Math.max(0, Math.min(100, Number(ev.score) || 0))
+      };
+    });
+
+    const w = 440;
+    const h = 175;
+    const padL = 36;
+    const padR = 24;
+    const padT = 24;
+    const padB = 34;
+    const plotW = w - padL - padR;
+    const plotH = h - padT - padB;
+
+    const coords = points.map((pt, i) => {
+      const x =
+        points.length === 1
+          ? padL + plotW / 2
+          : padL + (i / (points.length - 1)) * plotW;
+      const y = padT + ((100 - pt.score) / 100) * plotH;
+      return { ...pt, x, y };
+    });
+
+    const polylinePts = coords.map(c => `${c.x.toFixed(1)},${c.y.toFixed(1)}`).join(" ");
+    const gridLines = [0, 50, 80, 100]
+      .map(val => {
+        const y = padT + ((100 - val) / 100) * plotH;
+        return `
+          <line x1="${padL}" y1="${y.toFixed(1)}" x2="${w - padR}" y2="${y.toFixed(1)}" stroke="#E2E8F0" stroke-dasharray="${val === 80 ? "4 3" : "none"}" stroke-width="1"/>
+          <text x="${padL - 8}" y="${(y + 3).toFixed(1)}" text-anchor="end" font-size="10" fill="#64748B">${val}</text>
+        `;
+      })
+      .join("");
+
+    const dots = coords
+      .map(c => {
+        const color = c.score >= 80 ? "#059669" : c.score >= 60 ? "#2877C7" : "#DC2626";
+        return `
+          <circle cx="${c.x.toFixed(1)}" cy="${c.y.toFixed(1)}" r="6" fill="${color}" stroke="#FFFFFF" stroke-width="2"/>
+          <text x="${c.x.toFixed(1)}" y="${(c.y - 10).toFixed(1)}" text-anchor="middle" font-size="11" font-weight="800" fill="#142B4A">${c.score}</text>
+          <text x="${c.x.toFixed(1)}" y="${h - 10}" text-anchor="middle" font-size="11" font-weight="700" fill="#475569">${c.label}</text>
+        `;
+      })
+      .join("");
+
+    return `
+      <div class="score-journey-svg-wrap">
+        <svg viewBox="0 0 ${w} ${h}" width="100%" height="175" role="img" aria-label="Biểu đồ Score Journey qua từng câu">
+          ${gridLines}
+          ${points.length > 1 ? `<polyline fill="none" stroke="#2877C7" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" points="${polylinePts}"/>` : ""}
+          ${dots}
+        </svg>
+      </div>
+    `;
+  }
+
   function renderReportView(sessionObj) {
     state.currentReportSession = sessionObj;
     renderReportOverviewSummary(sessionObj);
 
     const questions = sessionObj.questions || [];
     const qEvals = sessionObj.reportJson?.question_evaluations || [];
+
+    const voiceMount = document.getElementById("reportVoiceDeliveryMount");
+    if (voiceMount) {
+      const vm = computeVoiceDeliveryMetrics(sessionObj);
+      voiceMount.innerHTML = `
+        <div class="voice-metrics-grid tabular-nums">
+          <div class="voice-metric-box">
+            <span class="voice-metric-label">Tốc độ nói</span>
+            <strong class="voice-metric-val">${vm.wpm > 0 ? `${vm.wpm} WPM` : "—"}</strong>
+            <span class="voice-metric-badge ${vm.paceClass}">${vm.paceLabel}</span>
+          </div>
+          <div class="voice-metric-box">
+            <span class="voice-metric-label">Từ đệm / ngập ngừng</span>
+            <strong class="voice-metric-val">${vm.fillerCount} lần</strong>
+            <span class="voice-metric-badge ${vm.fillerClass}">${vm.fillerLabel}</span>
+          </div>
+          <div class="voice-metric-box">
+            <span class="voice-metric-label">Độ dài trung bình</span>
+            <strong class="voice-metric-val">${vm.avgWordsPerQ} từ/câu</strong>
+            <span class="voice-metric-badge ${vm.avgWordsPerQ >= 35 ? "good" : "warn"}">${vm.avgWordsPerQ >= 35 ? "Đủ ý" : "Hơi ngắn"}</span>
+          </div>
+        </div>
+        <div class="voice-delivery-tip">${escapeHtml(vm.coachingTip)}</div>
+      `;
+    }
+
+    const journeyMount = document.getElementById("reportScoreJourneyMount");
+    if (journeyMount) {
+      journeyMount.innerHTML = buildScoreJourneySvg(questions, qEvals);
+    }
 
     if (el.reportAiAdviceMount) {
       el.reportAiAdviceMount.innerHTML = questions
@@ -4349,12 +4494,17 @@ QUY TẮC:
 
             <div class="q-eval-footer no-print">
               <span style="font-size:0.77rem; color:var(--text-muted);">
-                Bổ sung các thẻ từ khóa còn thiếu ở trên và bấm thử lại để AI chấm lại ngay tại chỗ.
+                Bổ sung các thẻ từ khóa còn thiếu hoặc quay lại Phòng Live để luyện nói lại câu này.
               </span>
-              <button type="button" class="btn-retry-inline" data-open-retry="${idx}">
-                ${ICONS.refresh}
-                <span>Thử trả lời lại câu này</span>
-              </button>
+              <div class="q-eval-footer-actions">
+                <button type="button" class="btn-retry-room-live" data-jump-room-retry="${idx}">
+                  <span>🎙️ Luyện nói lại trong Phòng Live</span>
+                </button>
+                <button type="button" class="btn-retry-inline" data-open-retry="${idx}">
+                  ${ICONS.refresh}
+                  <span>Thử trả lời lại câu này</span>
+                </button>
+              </div>
             </div>
 
             <div class="inline-retry-studio no-print" id="retryStudio_${idx}">
@@ -4380,6 +4530,17 @@ QUY TẮC:
         `;
       })
       .join("");
+
+    el.reportQuestionsMount.querySelectorAll("[data-jump-room-retry]").forEach(btn => {
+      btn.addEventListener("click", () => {
+        const idx = parseInt(btn.getAttribute("data-jump-room-retry"), 10);
+        if (!Number.isNaN(idx) && state.questionsPlan[idx]) {
+          state.currentQIndex = idx;
+          switchView("interview", "/interview");
+          loadQuestionIntoRoom(idx, false);
+        }
+      });
+    });
 
     el.reportQuestionsMount.querySelectorAll("[data-open-retry]").forEach(btn => {
       btn.addEventListener("click", () => {
@@ -4845,7 +5006,11 @@ QUY TẮC:
     const url = URL.createObjectURL(blob);
     const link = document.createElement("a");
     link.href = url;
-    link.setAttribute("download", `Bang_Diem_LogiMentor_Lop_LOGI-K22A_${getTodayIsoDate()}.csv`);
+    const activeClassCode =
+      (el.teacherClassCodeInput && el.teacherClassCodeInput.value.trim()) ||
+      state.studentProfile?.classCode ||
+      "LOGI-K22A";
+    link.setAttribute("download", `Bang_Diem_LogiMentor_Lop_${activeClassCode}_${getTodayIsoDate()}.csv`);
     document.body.appendChild(link);
     link.click();
     document.body.removeChild(link);

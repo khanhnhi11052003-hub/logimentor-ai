@@ -51,7 +51,26 @@ window.LOGISTICS_DATA = {
     { pattern: /\b(cốt pơ đờ róp|cost per drop)\b/gi, replace: "Cost per Drop" },
     { pattern: /\b(bách hau|back haul)\b/gi, replace: "Backhaul" },
     { pattern: /\b(iu ây ti|u a t)\b/gi, replace: "UAT" },
-    { pattern: /\b(bi a đi|b r d)\b/gi, replace: "BRD" }
+    { pattern: /\b(bi a đi|b r d)\b/gi, replace: "BRD" },
+    { pattern: /\b(ích đắp liu|ếch đắp liu|e x w)\b/gi, replace: "EXW" },
+    { pattern: /\b(đi đi pi|d d p)\b/gi, replace: "DDP" },
+    { pattern: /\b(đi ây pi|d a p)\b/gi, replace: "DAP" },
+    { pattern: /\b(xi bi em|c b m|mét khối)\b/gi, replace: "CBM" },
+    { pattern: /\b(ti iu|t e u)\b/gi, replace: "TEU" },
+    { pattern: /\b(ép i u|f e u)\b/gi, replace: "FEU" },
+    { pattern: /\b(đề mớ rít|demurrage|lưu bãi)\b/gi, replace: "Demurrage" },
+    { pattern: /\b(đi ten sần|detention|lưu cont)\b/gi, replace: "Detention" },
+    { pattern: /\b(ba pi eo|3 p l|three pl)\b/gi, replace: "3PL" },
+    { pattern: /\b(bốn pi eo|4 p l|four pl)\b/gi, replace: "4PL" },
+    { pattern: /\b(cờ rót đock kinh|cờ rót đốc|cross dock|crossdocking)\b/gi, replace: "Cross-docking" },
+    { pattern: /\b(em ti mai|empty mile|chạy rỗng)\b/gi, replace: "Empty Miles" },
+    { pattern: /\b(ây đắp liu bi|air waybill|vận đơn hàng không)\b/gi, replace: "AWB" },
+    { pattern: /\b(i ti ây|e t a)\b/gi, replace: "ETA" },
+    { pattern: /\b(i ti đi|e t d)\b/gi, replace: "ETD" },
+    { pattern: /\b(lát mai|last mile)\b/gi, replace: "Last Mile" },
+    { pattern: /\b(miu răn|milk run)\b/gi, replace: "Milk Run" },
+    { pattern: /\b(pắc kinh lít|packing list)\b/gi, replace: "Packing List" },
+    { pattern: /\b(cơ tầm cờ lia rần|thông quan hải quan)\b/gi, replace: "Customs Clearance" }
   ],
 
   // Mentor theo cấp độ luyện tập của sinh viên (Tách biệt hoàn toàn hồ sơ Tiếng Việt, Tiếng Anh & Tiếng Trung)

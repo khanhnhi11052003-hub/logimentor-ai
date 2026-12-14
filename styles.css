@@ -6117,3 +6117,118 @@ a.contact-info-card:hover,
     font-size: 0.7rem;
   }
 }
+
+
+/* ============================================================================
+   WEEK 3 UPGRADES: VOICE DELIVERY (WPM / FILLERS) & SCORE JOURNEY CHART
+   ============================================================================ */
+.report-analytics-row {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 1.1rem;
+  margin-bottom: 1.15rem;
+}
+
+@media (max-width: 860px) {
+  .report-analytics-row {
+    grid-template-columns: 1fr;
+  }
+}
+
+.voice-metrics-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0.7rem;
+  margin-top: 0.75rem;
+}
+
+@media (max-width: 560px) {
+  .voice-metrics-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+.voice-metric-box {
+  background: #F2F6FC;
+  border: 1px solid #DBEAFE;
+  border-radius: 12px;
+  padding: 0.75rem 0.85rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+}
+
+.voice-metric-label {
+  font-size: 0.73rem;
+  font-weight: 700;
+  color: #64748B;
+}
+
+.voice-metric-val {
+  font-size: 1.32rem;
+  font-weight: 800;
+  color: #142B4A;
+}
+
+.voice-metric-badge {
+  display: inline-flex;
+  align-self: flex-start;
+  font-size: 0.7rem;
+  font-weight: 700;
+  padding: 0.16rem 0.48rem;
+  border-radius: 999px;
+}
+
+.voice-metric-badge.good {
+  background: #ECFDF5;
+  color: #047857;
+}
+
+.voice-metric-badge.warn {
+  background: #FFFBEB;
+  color: #B45309;
+}
+
+.voice-delivery-tip {
+  margin-top: 0.75rem;
+  font-size: 0.8rem;
+  color: #334155;
+  background: #F8FAFC;
+  border-left: 3px solid #2877C7;
+  padding: 0.55rem 0.75rem;
+  border-radius: 0 8px 8px 0;
+  line-height: 1.45;
+}
+
+.score-journey-svg-wrap {
+  margin-top: 0.5rem;
+  width: 100%;
+  overflow-x: auto;
+}
+
+.q-eval-footer-actions {
+  display: flex;
+  align-items: center;
+  gap: 0.55rem;
+  flex-wrap: wrap;
+}
+
+.btn-retry-room-live {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  padding: 0.45rem 0.82rem;
+  border-radius: 9px;
+  border: 1px solid #2877C7;
+  background: #F2F6FC;
+  color: #142B4A;
+  font-size: 0.78rem;
+  font-weight: 700;
+  cursor: pointer;
+  transition: all 0.15s ease;
+}
+
+.btn-retry-room-live:hover {
+  background: #2877C7;
+  color: #FFFFFF;
+}

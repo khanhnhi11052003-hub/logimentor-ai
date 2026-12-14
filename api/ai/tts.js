@@ -35,10 +35,10 @@ function pickElevenLabsVoiceId(level = "Junior", requestedVoiceId = "") {
   if (process.env.ELEVENLABS_VOICE_ID && process.env.ELEVENLABS_VOICE_ID.trim()) {
     return process.env.ELEVENLABS_VOICE_ID.trim();
   }
-  // Prebuilt ElevenLabs voices hỗ trợ đa ngôn ngữ tốt với model eleven_flash_v2_5
+  // Prebuilt premade ElevenLabs voices (hoạt động cả gói Free lẫn Paid với model eleven_flash_v2_5)
   if (level === "Intern/Fresher") return "EXAVITQu4vr4xnSDxMaL"; // Sarah — ấm áp, thân thiện
-  if (level === "Senior") return "pNInz6obpgDQGcFmaJgB"; // Adam — trầm ấm, chững chạc
-  return "21m00Tcm4TlvDq8ikWAM"; // Rachel — tự nhiên, rõ ràng
+  if (level === "Senior") return "JBFqnCBsd6RMkjVDRZzb"; // George — trầm ấm, chững chạc
+  return "cjVigY5qzO86Huf0OWal"; // Eric — tự nhiên, rõ ràng, đáng tin cậy
 }
 
 function buildStyleDirectorPrefix(lang = "vi", level = "Junior") {

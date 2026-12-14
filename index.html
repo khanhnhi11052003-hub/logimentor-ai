@@ -851,9 +851,9 @@
                   <span>Nghe lại</span>
                 </button>
 
-                <button type="button" class="btn-stage-ctrl btn-live-voice-pill" id="btnToggleLiveVoice" title="Bật/Tắt chế độ Đàm thoại trực tiếp thời gian thực Gemini 4 Live (< 1 giây)">
+                <button type="button" class="btn-stage-ctrl btn-live-voice-pill" id="btnToggleLiveVoice" title="Đàm thoại trực tiếp thời gian thực (< 1 giây)">
                   <span class="live-pulse-dot"></span>
-                  <span id="liveVoiceBtnLabel">⚡ Gemini 4 Live</span>
+                  <span id="liveVoiceBtnLabel">⚡ Live (&lt; 1s)</span>
                 </button>
 
                 <button type="button" class="btn-stage-ctrl" id="btnOpenDeviceCheck" title="Kiểm tra Micro và Loa (5 giây)">
@@ -1089,7 +1089,7 @@
         </button>
         <div class="report-topbar-actions">
           <span class="session-id-pill tabular-nums" id="reportSessionIdBadge">/report/sess-01</span>
-          <button type="button" class="btn-outline-sm" id="btnToggleScoreJson">{ } JSON Schema</button>
+          <button type="button" class="btn-outline-sm" id="btnToggleScoreJson" style="display:none;">{ } JSON Schema</button>
           <button type="button" class="btn-outline-sm" id="btnPrintReport">Xuất PDF</button>
         </div>
       </div>
@@ -1569,8 +1569,8 @@
     <div class="modal-dialog">
       <div class="modal-head">
         <div>
-          <h3 class="modal-title">Cấu Hình Gemini 2.5 Studio Voice-to-Voice</h3>
-          <p class="section-sub">Giọng đọc cảm xúc tự nhiên như HR thật, nghe hiểu song ngữ &amp; đối thoại mượt mà.</p>
+          <h3 class="modal-title">Cài Đặt Giọng Nói &amp; Âm Thanh</h3>
+          <p class="section-sub">Chọn giọng đọc AI Mentor tự nhiên và kiểm tra âm thanh trước khi luyện tập.</p>
         </div>
         <button type="button" class="modal-close-btn" id="btnCloseApiModal">✕</button>
       </div>
@@ -1621,47 +1621,48 @@
           </select>
         </div>
 
-        <!-- Cấu hình khóa Gemini -->
-        <div class="qs-section-card" id="geminiKeyFieldWrap">
-          <div class="qs-section-title">Khóa Google Gemini API Key (Từ Google AI Studio)</div>
-          <input type="password" id="geminiApiKeyInput" class="clean-input" placeholder="AQ.... hoặc AIzaSy... (Để trống nếu đã cài GEMINI_API_KEY trên Vercel)" autocomplete="off" />
-          <div style="font-size:0.73rem; color:#64748B; margin-top:0.35rem;">
-            Lấy khóa tại <strong>aistudio.google.com/apikey</strong>. Nếu cài biến <code>GEMINI_API_KEY</code> trên Vercel thì toàn bộ sinh viên vào web đều dùng được tự động!
+        <details class="advanced-config-drawer" style="margin-top:0.35rem; border:1px dashed #CBD5E1; border-radius:10px; padding:0.55rem 0.75rem; background:#F8FAFC;">
+          <summary style="cursor:pointer; font-size:0.78rem; font-weight:700; color:#475569; user-select:none;">
+            ⚙️ Cấu hình kỹ thuật nâng cao (Dành cho Giảng viên / Quản trị viên)
+          </summary>
+          <div style="display:flex; flex-direction:column; gap:0.65rem; margin-top:0.7rem;">
+            <!-- Cấu hình khóa Gemini -->
+            <div class="qs-section-card" id="geminiKeyFieldWrap">
+              <div class="qs-section-title">Khóa Google Gemini API Key</div>
+              <input type="password" id="geminiApiKeyInput" class="clean-input" placeholder="AIzaSy... (Mặc định dùng khóa hệ thống)" autocomplete="off" />
+            </div>
+
+            <!-- Cấu hình khóa ElevenLabs (tùy chọn) -->
+            <div class="qs-section-card" id="elevenLabsKeyFieldWrap">
+              <div class="qs-section-title">Khóa ElevenLabs API Key (Tùy chọn)</div>
+              <input type="password" id="elevenLabsApiKeyInput" class="clean-input" placeholder="sk_... (Mặc định dùng khóa hệ thống)" autocomplete="off" />
+            </div>
+
+            <!-- Cấu hình Coze Bot API -->
+            <div class="qs-section-card" id="cozeConfigFieldWrap" style="display:none;">
+              <div class="qs-section-title">Cấu hình Coze Bot</div>
+              <input type="text" id="cozeBotIdInput" class="clean-input" placeholder="Coze Bot ID" style="margin-bottom:0.45rem;" autocomplete="off" />
+              <input type="password" id="cozeApiTokenInput" class="clean-input" placeholder="Coze Personal Access Token" autocomplete="off" />
+            </div>
+
+            <!-- Tầng 3: Cloud Database (Supabase) -->
+            <div class="qs-section-card">
+              <div class="qs-section-title">Cloud Database (Supabase)</div>
+              <input type="text" id="supabaseUrlInput" class="clean-input" placeholder="https://xxxx.supabase.co" style="margin-bottom:0.4rem;" autocomplete="off" />
+              <input type="password" id="supabaseAnonKeyInput" class="clean-input" placeholder="Supabase Anon Key" autocomplete="off" />
+            </div>
           </div>
-        </div>
-
-        <!-- Cấu hình khóa ElevenLabs (tùy chọn) -->
-        <div class="qs-section-card" id="elevenLabsKeyFieldWrap">
-          <div class="qs-section-title">Khóa ElevenLabs API Key (Tùy chọn — Chế độ Giọng Siêu Mượt)</div>
-          <input type="password" id="elevenLabsApiKeyInput" class="clean-input" placeholder="sk_... (Để trống nếu đã cài ELEVENLABS_API_KEY trên Vercel)" autocomplete="off" />
-          <div style="font-size:0.73rem; color:#64748B; margin-top:0.35rem;">
-            Dùng cho model <strong>eleven_flash_v2_5</strong> (hỗ trợ Tiếng Việt/Anh/Trung). Khi cài trên Vercel sẽ tự động cứu nguy nếu Gemini TTS bị quá tải 429.
-          </div>
-        </div>
-
-        <!-- Cấu hình Coze Bot API -->
-        <div class="qs-section-card" id="cozeConfigFieldWrap" style="display:none;">
-          <div class="qs-section-title">Cấu hình Coze Bot (coze.com)</div>
-          <input type="text" id="cozeBotIdInput" class="clean-input" placeholder="Coze Bot ID (73xxxxxxxxx)" style="margin-bottom:0.45rem;" autocomplete="off" />
-          <input type="password" id="cozeApiTokenInput" class="clean-input" placeholder="Coze Personal Access Token (pat_...)" autocomplete="off" />
-        </div>
-
-        <!-- Tầng 3: Cloud Database (Supabase) -->
-        <div class="qs-section-card">
-          <div class="qs-section-title">4. Cloud Database (Supabase — Đã kết nối mặc định)</div>
-          <input type="text" id="supabaseUrlInput" class="clean-input" placeholder="https://xxxx.supabase.co" style="margin-bottom:0.4rem;" autocomplete="off" />
-          <input type="password" id="supabaseAnonKeyInput" class="clean-input" placeholder="Supabase Publishable / Anon Key" autocomplete="off" />
-        </div>
+        </details>
 
         <label class="remember-key-row" style="display:flex; align-items:center; gap:0.45rem; font-size:0.78rem; color:#475569; padding:0.15rem 0.2rem;">
           <input type="checkbox" id="chkRememberGeminiKey" checked />
-          <span>Lưu cấu hình trên trình duyệt này</span>
+          <span>Lưu lựa chọn giọng nói trên trình duyệt này</span>
         </label>
       </div>
 
       <div class="modal-footer">
         <button type="button" class="btn-ghost-sm" id="btnCancelApiModal">Đóng</button>
-        <button type="button" class="btn-primary-cta" id="btnSaveApiModal">Lưu &amp; Kích hoạt Studio Voice</button>
+        <button type="button" class="btn-primary-cta" id="btnSaveApiModal">Lưu cài đặt</button>
       </div>
     </div>
   </div>

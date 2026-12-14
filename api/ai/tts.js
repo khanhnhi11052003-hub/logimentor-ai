@@ -377,7 +377,11 @@ export default async function handler(req, res) {
     const fullPrompt = `Say in a ${stylePrefix}: ${rawText}`;
 
     const cacheProviderKey = requestedProvider === "elevenlabs" && elevenKey ? "elevenlabs" : "gemini";
-    const cacheKey = `${cacheProviderKey}|${lang}|${level}|${voiceName}|${rawText}`;
+    const cacheVoiceKey =
+      cacheProviderKey === "elevenlabs"
+        ? requestedElevenVoice || pickElevenLabsVoiceId(level)
+        : voiceName;
+    const cacheKey = `${cacheProviderKey}|${lang}|${level}|${cacheVoiceKey}|${rawText}`;
     const cachedHit = WARM_TTS_CACHE.get(cacheKey);
     if (cachedHit) {
       res.setHeader("Content-Type", cachedHit.contentType);

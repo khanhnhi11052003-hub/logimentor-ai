@@ -914,7 +914,7 @@
   }
 
   function prefetchInitialQuestionFromModal() {
-    if (state.ttsEngine !== "gemini_studio" || !hasGeminiCapability()) return;
+    if ((state.ttsEngine !== "gemini_studio" && state.ttsEngine !== "elevenlabs_pro") || !hasStudioTtsCapability()) return;
     const track = getActiveTrack();
     if (!track || !track.questions || !track.questions.length) return;
     const caseIdx = track.questions.findIndex(q => Boolean(q.case_study_board));
@@ -1747,7 +1747,7 @@
   }
 
   function prefetchNextQuestionStudioAudio(nextIdx) {
-    if (state.ttsEngine !== "gemini_studio" || !hasGeminiCapability()) return;
+    if ((state.ttsEngine !== "gemini_studio" && state.ttsEngine !== "elevenlabs_pro") || !hasStudioTtsCapability()) return;
     const nextQ = state.questionsPlan[nextIdx];
     if (!nextQ) return;
     const isEn = state.selectedLang === "en";
@@ -2867,6 +2867,9 @@ Hãy đóng vai Quản lý Vận hành phỏng vấn: nhận xét ngắn gọn 1
 
     renderQuestionStepperPills();
     updateCaseStudyPanelForQuestion(q);
+    if (typeof window.__syncLiveQuestionContext === "function") {
+      window.__syncLiveQuestionContext();
+    }
 
     if (el.keywordHintPanel) el.keywordHintPanel.style.display = "none";
     if (el.answerTranscriptInput) {
@@ -4934,7 +4937,11 @@ QUY TẮC:
       const needGemini =
         ttsVal === "gemini_studio" || providerVal === "gemini" || sttVal === "gemini_audio";
       if (el.studioVoicePickerRow) {
-        el.studioVoicePickerRow.style.display = ttsVal === "gemini_studio" ? "flex" : "none";
+        const showVoiceRow = ttsVal === "gemini_studio" || ttsVal === "elevenlabs_pro";
+        el.studioVoicePickerRow.style.display = showVoiceRow ? "flex" : "none";
+      }
+      if (el.studioVoiceSelect) {
+        el.studioVoiceSelect.style.display = ttsVal === "gemini_studio" ? "block" : "none";
       }
       if (el.geminiKeyFieldWrap) {
         el.geminiKeyFieldWrap.style.display = needGemini ? "block" : "none";
@@ -4982,13 +4989,27 @@ QUY TẮC:
     if (el.btnTestStudioVoice) {
       el.btnTestStudioVoice.addEventListener("click", async () => {
         unlockAudioPlayback();
-        const tempKey = el.geminiApiKeyInput ? el.geminiApiKeyInput.value.trim() : state.geminiApiKey;
-        if (tempKey) state.geminiApiKey = tempKey;
+        const prevEngine = state.ttsEngine;
+        const prevProvider = state.ttsProvider;
+        const prevGeminiKey = state.geminiApiKey;
+        const prevElevenKey = state.elevenLabsApiKey;
+
+        const chosenEngine = el.ttsEngineSelect ? el.ttsEngineSelect.value : state.ttsEngine;
+        const tempGeminiKey = el.geminiApiKeyInput ? el.geminiApiKeyInput.value.trim() : state.geminiApiKey;
+        const tempElevenKey = el.elevenLabsApiKeyInput ? el.elevenLabsApiKeyInput.value.trim() : state.elevenLabsApiKey;
+
+        state.ttsEngine = chosenEngine;
+        state.ttsProvider = chosenEngine === "elevenlabs_pro" ? "elevenlabs" : "auto";
+        if (tempGeminiKey) state.geminiApiKey = tempGeminiKey;
+        if (tempElevenKey) state.elevenLabsApiKey = tempElevenKey;
         const chosenVoice = el.studioVoiceSelect ? el.studioVoiceSelect.value : state.studioVoice;
 
-        if (!hasGeminiCapability()) {
-          if (el.geminiApiKeyInput) el.geminiApiKeyInput.focus();
-          alert("Vui lòng dán Google Gemini API Key vào ô bên dưới (hoặc cài GEMINI_API_KEY trên Vercel) để nghe thử giọng Studio!");
+        if (!hasStudioTtsCapability()) {
+          state.ttsEngine = prevEngine;
+          state.ttsProvider = prevProvider;
+          state.geminiApiKey = prevGeminiKey;
+          state.elevenLabsApiKey = prevElevenKey;
+          alert("Hệ thống chưa có khóa giọng đọc. Vui lòng kiểm tra cấu hình nâng cao hoặc liên hệ Giảng viên.");
           return;
         }
 
@@ -5955,12 +5976,16 @@ QUY TẮC:
       const track = (window.LOGISTICS_TRACKS || []).find(t => t.id === state.selectedTrackId);
       const isEn = state.selectedLang === "en";
       const isZh = state.selectedLang === "zh";
-      const qTitle = isEn ? q.title_en || q.title_vi : isZh ? q.title_zh || q.title_vi : q.title_vi || "";
-      const qPrompt = isEn
-        ? q.question_text_en || q.question_text_vi
+      const qTitle = isEn
+        ? q.title_en || q.title || q.category || ""
         : isZh
-        ? q.question_text_zh || q.question_text_vi
-        : q.question_text_vi || "";
+        ? q.title_zh || q.title_en || q.title || q.category || ""
+        : q.title || q.category || "";
+      const qPrompt = isEn
+        ? q.question_text_en || q.question_text || ""
+        : isZh
+        ? q.question_text_zh || q.question_text_en || q.question_text || ""
+        : q.spoken_vi || q.question_text || "";
 
       let caseContext = "";
       if (q.case_study) {
@@ -5973,7 +5998,7 @@ QUY TẮC:
         lang: state.selectedLang || "vi",
         level: state.selectedLevel || "Junior",
         voice: resolveStudioVoiceName(state.selectedLevel, state.studioVoice),
-        roleTitle: track ? track.title_vi || track.name || state.selectedTrackId : "Logistics & Supply Chain",
+        roleTitle: track ? track.name || track.nameEn || state.selectedTrackId : "Logistics & Supply Chain",
         mentorName: el.mentorNameLabel ? el.mentorNameLabel.textContent.trim() : "AI Mentor LogiMentor",
         questionTitle: qTitle,
         questionPrompt: qPrompt,
@@ -5983,11 +6008,33 @@ QUY TẮC:
       };
     }
 
+    window.__syncLiveQuestionContext = async () => {
+      if (!liveEngine || !liveEngine.isConnected) return;
+      try {
+        const ctx = buildLiveQuestionContext();
+        const headers = { "Content-Type": "application/json" };
+        if (ctx.apiKey) headers["x-gemini-api-key"] = ctx.apiKey;
+        const resp = await fetch("/api/ai/live-token", {
+          method: "POST",
+          headers,
+          body: JSON.stringify(ctx)
+        });
+        const data = await resp.json();
+        if (data?.ok && data?.systemInstruction && liveEngine && liveEngine.isConnected) {
+          liveEngine.sendContextUpdate(data.systemInstruction);
+        }
+      } catch (_) {}
+    };
+
+    if (el.btnToggleScoreJson && window.location.search.includes("debug=1")) {
+      el.btnToggleScoreJson.style.display = "inline-flex";
+    }
+
     function setLiveButtonUI(active, labelText) {
       if (!btnToggleLive) return;
       btnToggleLive.classList.toggle("live-active", Boolean(active));
       if (liveVoiceBtnLabel) {
-        liveVoiceBtnLabel.textContent = labelText || (active ? "🟢 Đang Live (< 1s)" : "⚡ Gemini 4 Live");
+        liveVoiceBtnLabel.textContent = labelText || (active ? "🟢 Đang Live (< 1s)" : "⚡ Live (< 1s)");
       }
     }
 
@@ -6043,6 +6090,7 @@ QUY TẮC:
           },
           onUserTranscript: fullText => {
             if (el.answerTranscriptInput && fullText) {
+              if (!state.firstTypedOrSpokenAt) state.firstTypedOrSpokenAt = Date.now();
               const fixed =
                 state.selectedLang === "vi" ? applyPhoneticVietlishFix(fullText) : fullText;
               el.answerTranscriptInput.value = fixed;
@@ -6050,6 +6098,9 @@ QUY TẮC:
             }
           },
           onTurnComplete: ({ aiText }) => {
+            if (aiText) {
+              state.lastAiSpokenText = aiText;
+            }
             if (aiText && el.chatStream) {
               const bubble = document.createElement("div");
               bubble.className = "chat-msg msg-ai";

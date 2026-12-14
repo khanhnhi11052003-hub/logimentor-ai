@@ -7,7 +7,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;600;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="styles.css?v=20261214" />
+  <link rel="stylesheet" href="styles.css?v=20261214b" />
 </head>
 <body>
 
@@ -114,6 +114,33 @@
           </button>
         </div>
       </div>
+
+      <!-- ========================================================================
+           0. 3D DATA-FLOW PARTICLE HERO STAGE ("LOGIMENTOR" — 10.000 PARTICLES)
+           ======================================================================== -->
+      <section class="hero-particle-stage" id="heroParticleStage" aria-label="Hiệu ứng 3D Dòng chảy dữ liệu LOGIMENTOR">
+        <div class="hero-particle-grid-bg" aria-hidden="true"></div>
+        <div class="hero-particle-radial-glow" aria-hidden="true"></div>
+
+        <div class="hero-particle-topbar">
+          <div class="hero-particle-tag">
+            <span class="particle-live-dot"></span>
+            <span>DÒNG CHẢY DỮ LIỆU AI • 10.000 HẠT 3D</span>
+          </div>
+          <button type="button" class="btn-replay-particles" id="btnReplayParticles" title="Xem lại hiệu ứng hạt tách ra và hội tụ thành chữ LOGIMENTOR">
+            <span>↻ Tái hội tụ 3D</span>
+          </button>
+        </div>
+
+        <div class="hero-particle-canvas-wrap" id="heroParticleCanvasWrap">
+          <canvas id="heroParticleCanvas"></canvas>
+          <div class="hero-particle-fallback-title" id="heroParticleFallback" aria-hidden="true">LOGIMENTOR</div>
+        </div>
+
+        <div class="hero-particle-caption">
+          <span>Di chuyển chuột hoặc cuộn trang để tương tác với dòng chảy dữ liệu Logistics &amp; AI</span>
+        </div>
+      </section>
 
       <!-- ========================================================================
            1. HERO BANNER: 2-COLUMN WITH 3D AI MENTOR & LOGISTICS VISUAL
@@ -1894,8 +1921,15 @@
     </div>
   </div>
 
-  <script src="data.js?v=20261214"></script>
-  <script src="live-voice.js?v=20261214"></script>
-  <script src="app.js?v=20261214"></script>
+  <!-- 3D Particles (Three.js) + Scroll Animations (GSAP + ScrollTrigger) + Smooth Scroll (Lenis) -->
+  <script src="https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.min.js" defer></script>
+  <script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/gsap.min.js" defer></script>
+  <script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/ScrollTrigger.min.js" defer></script>
+  <script src="https://cdn.jsdelivr.net/npm/lenis@1.1.18/dist/lenis.min.js" defer></script>
+
+  <script src="data.js?v=20261214b"></script>
+  <script src="live-voice.js?v=20261214b"></script>
+  <script src="app.js?v=20261214b"></script>
+  <script src="hero-particles.js?v=20261214b" defer></script>
 </body>
 </html>

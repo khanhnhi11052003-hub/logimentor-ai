@@ -84,17 +84,20 @@ export default async function handler(req, res) {
     const isZh = lang === "zh";
     const parts = [];
 
+    let hasAudioPart = false;
     if (audioDataUrl && audioDataUrl.includes(",")) {
       const [meta, base64Data] = audioDataUrl.split(",");
       const mimeMatch = meta.match(/data:([^;]+)/);
       const cleanMime = mimeMatch ? mimeMatch[1] : "audio/webm";
-      if (base64Data && base64Data.length > 64) {
+      // Chỉ gửi inlineData audio khi dung lượng thực tế đủ lớn (> 2400 ký tự base64) để tránh lỗi 400 file rỗng/hỏng
+      if (base64Data && base64Data.length > 2400) {
         parts.push({
           inlineData: {
             mimeType: cleanMime,
             data: base64Data
           }
         });
+        hasAudioPart = true;
       }
     }
 
@@ -185,6 +188,14 @@ NHIỆM VỤ:
         if (!resp.ok) {
           lastStatus = resp.status;
           lastErr = await resp.text();
+          // Nếu file audio từ mic trình duyệt bị rỗng/lỗi (400) mà có sẵn draftText, gỡ audio để chấm tiếp bằng text sạch
+          if (resp.status === 400 && hasAudioPart && String(draftText || "").trim()) {
+            const textOnlyParts = parts.filter(p => !p.inlineData);
+            parts.length = 0;
+            textOnlyParts.forEach(p => parts.push(p));
+            hasAudioPart = false;
+            continue;
+          }
           if (resp.status === 401 || resp.status === 403) break;
           continue;
         }

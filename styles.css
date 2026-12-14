@@ -6232,3 +6232,29 @@ a.contact-info-card:hover,
   background: #2877C7;
   color: #FFFFFF;
 }
+
+
+/* QA Polish: Flex icon alignment for report cards + mobile header breathing room */
+.card-heading-icon-row {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.45rem;
+}
+
+.card-heading-icon-row h3 {
+  margin: 0;
+  line-height: 1.3;
+}
+
+.card-heading-emoji {
+  flex-shrink: 0;
+  font-size: 1.05rem;
+  line-height: 1.3;
+}
+
+@media (max-width: 640px) {
+  .topbar-inner,
+  .nav-inner {
+    padding-right: 0.9rem !important;
+  }
+}

@@ -340,7 +340,7 @@
     const sbKey = state.supabaseAnonKey || "";
     if (sbUrl && sbKey) {
       try {
-        const resp = await fetch(`${sbUrl}/rest/v1/interview_sessions`, {
+        const resp = await fetch(`${sbUrl}/rest/v1/interview_sessions?on_conflict=session_id`, {
           method: "POST",
           headers: {
             apikey: sbKey,
@@ -3464,6 +3464,14 @@ Hãy đóng vai Quản lý Vận hành phỏng vấn: nhận xét ngắn gọn 1
           )
         : 3.5;
 
+    const hasValidRecordedAudio = Boolean(
+      recorded &&
+        recorded.audioDataUrl &&
+        recorded.audioDataUrl.length > 3200
+    );
+    const safeAudioUrl = hasValidRecordedAudio ? recorded.audioUrl : "";
+    const safeAudioDataUrl = hasValidRecordedAudio ? recorded.audioDataUrl : "";
+
     appendChatBubble(
       "user",
       cleanAnswer,
@@ -3473,7 +3481,7 @@ Hãy đóng vai Quản lý Vận hành phỏng vấn: nhận xét ngắn gọn 1
         ? `${wordCount} 字 · 反应 ${latencySec}s`
         : `${wordCount} từ · Phản xạ ${latencySec}s`,
       false,
-      recorded.audioUrl
+      safeAudioUrl
     );
 
     if (el.answerTranscriptInput) el.answerTranscriptInput.value = "";
@@ -3492,8 +3500,8 @@ Hãy đóng vai Quản lý Vận hành phỏng vấn: nhận xét ngắn gọn 1
       state.hasAskedFollowUpByQ[qIdx] = true;
       state.primaryDraftByQ[qIdx] = {
         text: cleanAnswer,
-        audioUrl: recorded.audioUrl,
-        audioDataUrl: recorded.audioDataUrl,
+        audioUrl: safeAudioUrl,
+        audioDataUrl: safeAudioDataUrl,
         latencySec
       };
 
@@ -3564,8 +3572,8 @@ Hãy đóng vai Quản lý Vận hành phỏng vấn: nhận xét ngắn gọn 1
 
     state.qaAnswersByQ[qIdx] = {
       userAnswer: finalCombinedText,
-      audioUrl: recorded.audioUrl || prevDraft?.audioUrl || "",
-      audioDataUrl: recorded.audioDataUrl || prevDraft?.audioDataUrl || "",
+      audioUrl: safeAudioUrl || prevDraft?.audioUrl || "",
+      audioDataUrl: safeAudioDataUrl || prevDraft?.audioDataUrl || "",
       latencySec: prevDraft?.latencySec || latencySec,
       wordCount: finalCombinedText.split(/\s+/).filter(Boolean).length
     };
@@ -4035,15 +4043,37 @@ QUY TẮC:
     stopElapsedTimer();
 
     const pendingInput = el.answerTranscriptInput ? el.answerTranscriptInput.value.trim() : "";
-    if (pendingInput && !state.qaAnswersByQ[state.currentQIndex]) {
-      state.qaAnswersByQ[state.currentQIndex] = {
-        userAnswer: state.selectedLang === "vi" ? applyPhoneticVietlishFix(pendingInput) : pendingInput,
-        audioUrl: "",
-        audioDataUrl: "",
-        latencySec: 3.0,
-        wordCount: pendingInput.split(/\s+/).filter(Boolean).length
-      };
-    }
+
+    // Bảo toàn toàn bộ câu trả lời Tầng 1 (primaryDraftByQ) nếu sinh viên bấm Chấm điểm sớm trước khi trả lời Tầng 2
+    (state.questionsPlan || []).forEach((_, idx) => {
+      if (state.qaAnswersByQ[idx]) return;
+      const draft = state.primaryDraftByQ[idx];
+      const extraText =
+        idx === state.currentQIndex && pendingInput
+          ? state.selectedLang === "vi"
+            ? applyPhoneticVietlishFix(pendingInput)
+            : pendingInput
+          : "";
+
+      if (draft && draft.text) {
+        const merged = extraText ? `${draft.text}\n[Bổ sung]: ${extraText}` : draft.text;
+        state.qaAnswersByQ[idx] = {
+          userAnswer: merged,
+          audioUrl: draft.audioUrl || "",
+          audioDataUrl: draft.audioDataUrl || "",
+          latencySec: draft.latencySec || 3.0,
+          wordCount: merged.split(/\s+/).filter(Boolean).length
+        };
+      } else if (extraText) {
+        state.qaAnswersByQ[idx] = {
+          userAnswer: extraText,
+          audioUrl: "",
+          audioDataUrl: "",
+          latencySec: 3.0,
+          wordCount: extraText.split(/\s+/).filter(Boolean).length
+        };
+      }
+    });
 
     state.isAnalyzing = true;
     setMentorStageVisual("ai_analyzing", "AI Mentor đang chấm điểm 4 trục và tổng hợp sửa bài...", false);
@@ -4233,10 +4263,11 @@ QUY TẮC:
 
   function computeVoiceDeliveryMetrics(sessionObj) {
     const answers = sessionObj.answers || [];
-    const combinedText = answers.map(a => a?.userAnswer || "").join(" ").trim();
+    const answered = answers.filter(a => (a?.userAnswer || "").trim().length > 0);
+    const combinedText = answered.map(a => a.userAnswer).join(" ").trim();
     const totalWords = combinedText ? combinedText.split(/\s+/).filter(Boolean).length : 0;
 
-    let totalLatencySec = answers.reduce((acc, a) => acc + (Number(a?.latencySec) || 0), 0);
+    let totalLatencySec = answered.reduce((acc, a) => acc + (Number(a?.latencySec) || 0), 0);
     if (!totalLatencySec && sessionObj.durationSec) {
       totalLatencySec = Math.max(15, Number(sessionObj.durationSec) * 0.55);
     }
@@ -4265,7 +4296,7 @@ QUY TẮC:
 
     const fillerLabel = fillerCount <= 2 ? "Trôi chảy" : fillerCount <= 6 ? "Khá ổn" : "Cần giảm từ đệm";
     const fillerClass = fillerCount <= 2 ? "good" : "warn";
-    const avgWordsPerQ = answers.length > 0 ? Math.round(totalWords / answers.length) : totalWords;
+    const avgWordsPerQ = answered.length > 0 ? Math.round(totalWords / answered.length) : 0;
 
     let coachingTip =
       "Hãy giữ nhịp nói ổn định 110–145 từ/phút, nhấn mạnh con số KPI và hạn chế ngắt quãng giữa các ý S-T-A-R.";
@@ -4297,7 +4328,7 @@ QUY TẮC:
 
     const w = 440;
     const h = 175;
-    const padL = 36;
+    const padL = 44;
     const padR = 24;
     const padT = 24;
     const padB = 34;
@@ -4494,7 +4525,11 @@ QUY TẮC:
 
             <div class="q-eval-footer no-print">
               <span style="font-size:0.77rem; color:var(--text-muted);">
-                Bổ sung các thẻ từ khóa còn thiếu hoặc quay lại Phòng Live để luyện nói lại câu này.
+                ${
+                  (ev.missing_keywords || []).length > 0
+                    ? "Bổ sung các thẻ từ khóa còn thiếu hoặc quay lại Phòng Live để luyện nói lại câu này."
+                    : "Bạn đã đạt đủ từ khóa trọng tâm! Có thể luyện nói lại để cải thiện nhịp nói &amp; sự trôi chảy."
+                }
               </span>
               <div class="q-eval-footer-actions">
                 <button type="button" class="btn-retry-room-live" data-jump-room-retry="${idx}">

@@ -105,7 +105,7 @@ export default async function handler(req, res) {
         feedback: String(body.feedback || "").slice(0, 1000)
       };
 
-      const resp = await fetch(baseEndpoint, {
+      const resp = await fetch(`${baseEndpoint}?on_conflict=session_id`, {
         method: "POST",
         headers: {
           ...headers,

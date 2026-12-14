@@ -6359,7 +6359,29 @@ QUY TẮC:
     if (btnFinishEarly) btnFinishEarly.addEventListener("click", () => stopLiveVoice(true));
   }
 
+  function initThemeToggle() {
+    const htmlEl = document.documentElement;
+    const btn = document.getElementById("btnThemeToggle");
+    const savedTheme = localStorage.getItem("logimentor_theme") || "light";
+
+    function applyTheme(theme) {
+      const isDark = theme === "dark";
+      htmlEl.setAttribute("data-theme", isDark ? "dark" : "light");
+      if (btn) btn.setAttribute("aria-checked", isDark ? "true" : "false");
+    }
+
+    applyTheme(savedTheme);
+    if (btn) {
+      btn.addEventListener("click", () => {
+        const next = htmlEl.getAttribute("data-theme") === "dark" ? "light" : "dark";
+        localStorage.setItem("logimentor_theme", next);
+        applyTheme(next);
+      });
+    }
+  }
+
   document.addEventListener("DOMContentLoaded", () => {
+    initThemeToggle();
     initDOM();
     hydrateCustomTeacherCases();
     ensureVoicesLoaded();

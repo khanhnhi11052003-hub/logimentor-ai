@@ -6563,3 +6563,584 @@ html.lenis body {
     font-size: 0.68rem !important;
   }
 }
+
+
+/* ============================================================================
+   SKEUOMORPHIC DAY/NIGHT TOGGLE + DARK/LIGHT MODE THEME SYSTEM
+   ============================================================================ */
+.skeuo-theme-toggle {
+  border: none;
+  background: transparent;
+  padding: 0;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  flex-shrink: 0;
+}
+
+.skeuo-toggle-track {
+  position: relative;
+  width: 64px;
+  height: 32px;
+  border-radius: 999px;
+  background: linear-gradient(180deg, #5BB6F5 0%, #87D0FA 100%);
+  box-shadow:
+    inset 0 2px 5px rgba(15, 35, 66, 0.32),
+    inset 0 -2px 3px rgba(255, 255, 255, 0.45),
+    0 2px 8px rgba(40, 119, 199, 0.22);
+  border: 1.5px solid rgba(255, 255, 255, 0.72);
+  transition: all 0.4s cubic-bezier(0.22, 1, 0.36, 1);
+  overflow: hidden;
+  display: block;
+}
+
+.skeuo-sky-clouds {
+  position: absolute;
+  right: 9px;
+  top: 9px;
+  width: 18px;
+  height: 8px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.85);
+  box-shadow: -6px 4px 0 -1px rgba(255, 255, 255, 0.7), 4px 3px 0 -2px rgba(255, 255, 255, 0.65);
+  transition: opacity 0.35s ease, transform 0.35s ease;
+}
+
+.skeuo-sky-stars {
+  position: absolute;
+  left: 9px;
+  top: 7px;
+  font-size: 9px;
+  letter-spacing: 1px;
+  color: #E0F7FA;
+  opacity: 0;
+  transform: translateY(-6px);
+  transition: opacity 0.35s ease, transform 0.35s ease;
+  text-shadow: 0 0 6px #49B9D5;
+}
+
+.skeuo-toggle-thumb {
+  position: absolute;
+  top: 2.5px;
+  left: 3px;
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  background: radial-gradient(circle at 32% 30%, #FFFDE7 0%, #FDE047 55%, #F59E0B 100%);
+  box-shadow:
+    0 2px 6px rgba(15, 23, 42, 0.35),
+    inset 0 2px 3px rgba(255, 255, 255, 0.9),
+    0 0 12px rgba(253, 224, 71, 0.65);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: transform 0.42s cubic-bezier(0.34, 1.45, 0.64, 1), background 0.35s ease, box-shadow 0.35s ease;
+}
+
+.skeuo-sun-icon,
+.skeuo-moon-icon {
+  position: absolute;
+  font-size: 12px;
+  line-height: 1;
+  transition: opacity 0.25s ease, transform 0.3s ease;
+}
+
+.skeuo-sun-icon {
+  color: #B45309;
+  opacity: 1;
+}
+
+.skeuo-moon-icon {
+  color: #142B4A;
+  opacity: 0;
+  transform: rotate(-45deg) scale(0.7);
+}
+
+/* Dark state of toggle */
+html[data-theme="dark"] .skeuo-toggle-track {
+  background: linear-gradient(180deg, #091528 0%, #142B4A 100%);
+  border-color: rgba(73, 185, 213, 0.45);
+  box-shadow:
+    inset 0 3px 6px rgba(0, 0, 0, 0.65),
+    0 0 12px rgba(73, 185, 213, 0.25);
+}
+
+html[data-theme="dark"] .skeuo-sky-clouds {
+  opacity: 0;
+  transform: translateY(8px);
+}
+
+html[data-theme="dark"] .skeuo-sky-stars {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+html[data-theme="dark"] .skeuo-toggle-thumb {
+  transform: translateX(31px);
+  background: radial-gradient(circle at 35% 30%, #FFFFFF 0%, #E2E8F0 60%, #94A3B8 100%);
+  box-shadow:
+    0 2px 8px rgba(0, 0, 0, 0.5),
+    inset -2px -2px 4px rgba(15, 23, 42, 0.25),
+    0 0 12px rgba(73, 185, 213, 0.45);
+}
+
+html[data-theme="dark"] .skeuo-sun-icon {
+  opacity: 0;
+  transform: rotate(45deg) scale(0.7);
+}
+
+html[data-theme="dark"] .skeuo-moon-icon {
+  opacity: 1;
+  transform: rotate(0deg) scale(1);
+}
+
+@media (max-width: 640px) {
+  .skeuo-toggle-track {
+    width: 50px;
+    height: 26px;
+  }
+  .skeuo-toggle-thumb {
+    width: 19px;
+    height: 19px;
+    top: 2px;
+    left: 2.5px;
+  }
+  html[data-theme="dark"] .skeuo-toggle-thumb {
+    transform: translateX(23px);
+  }
+  .skeuo-sky-clouds,
+  .skeuo-sky-stars {
+    display: none;
+  }
+}
+
+/* ==================== DARK MODE SURFACE & BRAND PALETTE ==================== */
+html[data-theme="dark"] {
+  --bg-canvas: #071326;
+  --bg-card: #0D203B;
+  --bg-subtle: #11294B;
+  --bg-muted: #16335B;
+  --soft-blue: #102544;
+
+  --border-hairline: rgba(73, 185, 213, 0.14);
+  --border-subtle: rgba(73, 185, 213, 0.22);
+  --border-strong: rgba(73, 185, 213, 0.36);
+
+  --text-primary: #F2F6FC;
+  --text-secondary: #CBD5E1;
+  --text-muted: #94A3B8;
+  --text-light: #64748B;
+
+  --shadow-card: 0 10px 30px rgba(0, 0, 0, 0.35), inset 0 1px 0 rgba(255, 255, 255, 0.05);
+  --shadow-card-hover: 0 18px 40px rgba(40, 119, 199, 0.28), inset 0 1px 0 rgba(73, 185, 213, 0.25);
+}
+
+html[data-theme="dark"] body {
+  background: #071326;
+  color: #F2F6FC;
+}
+
+html[data-theme="dark"] .top-navbar {
+  background: rgba(7, 19, 38, 0.88);
+  border-bottom-color: rgba(73, 185, 213, 0.18);
+}
+
+html[data-theme="dark"] .brand-name,
+html[data-theme="dark"] .nav-menu-link,
+html[data-theme="dark"] .hero-main-title,
+html[data-theme="dark"] .section-title-lg,
+html[data-theme="dark"] .feature-title-text,
+html[data-theme="dark"] .benefit-card-modern h3,
+html[data-theme="dark"] .step-card-modern h3,
+html[data-theme="dark"] .domain-card-title {
+  color: #F2F6FC;
+}
+
+html[data-theme="dark"] .hero-lead-text,
+html[data-theme="dark"] .section-desc-sub,
+html[data-theme="dark"] .feature-body-p,
+html[data-theme="dark"] .benefit-card-modern p,
+html[data-theme="dark"] .step-card-modern p {
+  color: #CBD5E1;
+}
+
+html[data-theme="dark"] .hero-section-modern,
+html[data-theme="dark"] .domains-section-surface,
+html[data-theme="dark"] .benefit-card-modern,
+html[data-theme="dark"] .feature-card-modern,
+html[data-theme="dark"] .domain-card,
+html[data-theme="dark"] .step-card-modern,
+html[data-theme="dark"] .student-utility-bar,
+html[data-theme="dark"] .contact-card-modern,
+html[data-theme="dark"] .hero-illustration-board {
+  background: linear-gradient(160deg, rgba(16, 38, 70, 0.92) 0%, rgba(11, 27, 50, 0.96) 100%) !important;
+  border-color: rgba(73, 185, 213, 0.22) !important;
+  box-shadow: var(--shadow-card) !important;
+}
+
+html[data-theme="dark"] .stat-pill,
+html[data-theme="dark"] .nav-btn-pill,
+html[data-theme="dark"] .nav-btn-icon,
+html[data-theme="dark"] .btn-nav-login,
+html[data-theme="dark"] .btn-hero-secondary,
+html[data-theme="dark"] .hero-chip-item,
+html[data-theme="dark"] .floating-metric-chip,
+html[data-theme="dark"] .hero-dialogue-preview,
+html[data-theme="dark"] .feature-tag-pill {
+  background: rgba(20, 43, 74, 0.85) !important;
+  border-color: rgba(73, 185, 213, 0.3) !important;
+  color: #E2E8F0 !important;
+}
+
+html[data-theme="dark"] .hero-dialogue-text,
+html[data-theme="dark"] .floating-metric-chip div {
+  color: #E2E8F0 !important;
+}
+
+html[data-theme="dark"] .mobile-nav-drawer {
+  background: #0D203B;
+  border-color: rgba(73, 185, 213, 0.25);
+}
+
+/* Modern Redesigned Hero Artwork Frame */
+.hero-art-showcase {
+  position: relative;
+  width: 100%;
+  border-radius: 20px;
+  overflow: hidden;
+  border: 1px solid rgba(40, 119, 199, 0.16);
+  background: linear-gradient(145deg, #EEF5FC 0%, #FFFFFF 100%);
+  box-shadow: 0 18px 40px rgba(20, 43, 74, 0.1);
+}
+
+html[data-theme="dark"] .hero-art-showcase {
+  background: linear-gradient(145deg, #11294B 0%, #0A1B33 100%);
+  border-color: rgba(73, 185, 213, 0.3);
+  box-shadow: 0 22px 48px rgba(0, 0, 0, 0.45);
+}
+
+.hero-art-img {
+  width: 100%;
+  height: auto;
+  display: block;
+  object-fit: cover;
+  max-height: 310px;
+}
+
+
+/* ==================== DARK MODE FULL-APP CONTRAST FIX (MODALS, FORMS, ROOM, REPORT) ==================== */
+html[data-theme="dark"] .modal-dialog {
+  background: #0D203B !important;
+  border: 1px solid rgba(73, 185, 213, 0.3) !important;
+  color: #F2F6FC !important;
+}
+
+html[data-theme="dark"] .modal-head,
+html[data-theme="dark"] .modal-footer {
+  background: #0D203B !important;
+  border-color: rgba(73, 185, 213, 0.18) !important;
+}
+
+html[data-theme="dark"] .modal-title,
+html[data-theme="dark"] .qs-section-title,
+html[data-theme="dark"] .modal-head strong,
+html[data-theme="dark"] .modal-head h3 {
+  color: #F2F6FC !important;
+}
+
+html[data-theme="dark"] .modal-close-btn {
+  background: #16335B !important;
+  color: #E2E8F0 !important;
+  border-color: rgba(73, 185, 213, 0.25) !important;
+}
+
+html[data-theme="dark"] .qs-section-card,
+html[data-theme="dark"] .device-check-card {
+  background: #11294B !important;
+  border-color: rgba(73, 185, 213, 0.22) !important;
+  color: #E2E8F0 !important;
+}
+
+html[data-theme="dark"] .segmented-pills button,
+html[data-theme="dark"] .seg-pill-btn {
+  background: #16335B !important;
+  color: #E2E8F0 !important;
+  border-color: rgba(73, 185, 213, 0.28) !important;
+}
+
+html[data-theme="dark"] .segmented-pills button.active,
+html[data-theme="dark"] .seg-pill-btn.active {
+  background: linear-gradient(135deg, #2877C7 0%, #1E62A8 100%) !important;
+  color: #FFFFFF !important;
+  border-color: #49B9D5 !important;
+  box-shadow: 0 0 0 2px rgba(73, 185, 213, 0.25) !important;
+}
+
+html[data-theme="dark"] .clean-input,
+html[data-theme="dark"] input.clean-input,
+html[data-theme="dark"] select.clean-input,
+html[data-theme="dark"] textarea.clean-input,
+html[data-theme="dark"] .contact-section input,
+html[data-theme="dark"] .contact-section textarea,
+html[data-theme="dark"] .contact-section select,
+html[data-theme="dark"] #answerTranscriptInput {
+  background: #09172B !important;
+  color: #F2F6FC !important;
+  border-color: rgba(73, 185, 213, 0.32) !important;
+}
+
+html[data-theme="dark"] .clean-input::placeholder,
+html[data-theme="dark"] input::placeholder,
+html[data-theme="dark"] textarea::placeholder {
+  color: #94A3B8 !important;
+}
+
+html[data-theme="dark"] .btn-ghost-sm,
+html[data-theme="dark"] .btn-outline-sm,
+html[data-theme="dark"] .btn-back-pill {
+  background: #16335B !important;
+  color: #E2E8F0 !important;
+  border-color: rgba(73, 185, 213, 0.3) !important;
+}
+
+html[data-theme="dark"] .advanced-config-drawer {
+  background: #0B1B33 !important;
+  border-color: rgba(73, 185, 213, 0.28) !important;
+}
+
+html[data-theme="dark"] .advanced-config-drawer summary {
+  color: #93C5FD !important;
+}
+
+html[data-theme="dark"] .contact-section .contact-grid > div,
+html[data-theme="dark"] .contact-info-card,
+html[data-theme="dark"] .contact-form-card,
+html[data-theme="dark"] .surface-legend,
+html[data-theme="dark"] .domain-status-pill {
+  background: #0D203B !important;
+  border-color: rgba(73, 185, 213, 0.24) !important;
+  color: #E2E8F0 !important;
+}
+
+html[data-theme="dark"] .contact-section h2,
+html[data-theme="dark"] .contact-section h3,
+html[data-theme="dark"] .contact-section label,
+html[data-theme="dark"] .contact-section strong {
+  color: #F2F6FC !important;
+}
+
+html[data-theme="dark"] .contact-section p,
+html[data-theme="dark"] .contact-section span {
+  color: #CBD5E1 !important;
+}
+
+/* Interview Room & Report Cards in Dark Mode */
+html[data-theme="dark"] .room-subheader,
+html[data-theme="dark"] .room-progress-bar-wrap,
+html[data-theme="dark"] .composer-card,
+html[data-theme="dark"] .case-study-aside,
+html[data-theme="dark"] .report-card,
+html[data-theme="dark"] .q-eval-card,
+html[data-theme="dark"] .ai-advice-item-card,
+html[data-theme="dark"] .voice-metric-box {
+  background: #0D203B !important;
+  border-color: rgba(73, 185, 213, 0.24) !important;
+  color: #F2F6FC !important;
+}
+
+html[data-theme="dark"] .chat-stream,
+html[data-theme="dark"] .ans-pane,
+html[data-theme="dark"] .q-prompt-box,
+html[data-theme="dark"] .q-feedback-banner,
+html[data-theme="dark"] .voice-delivery-tip {
+  background: #11294B !important;
+  border-color: rgba(73, 185, 213, 0.22) !important;
+  color: #E2E8F0 !important;
+}
+
+html[data-theme="dark"] .chat-msg.msg-ai {
+  background: #16335B !important;
+  border-color: rgba(73, 185, 213, 0.3) !important;
+  color: #F2F6FC !important;
+}
+
+html[data-theme="dark"] .voice-metric-val,
+html[data-theme="dark"] .q-eval-title-wrap strong,
+html[data-theme="dark"] .card-head-compact h3 {
+  color: #F2F6FC !important;
+}
+
+
+/* ============================================================================
+   UI/UX LUMINOUS GLOW SYSTEM — HOVER & TOUCH FEEDBACK FOR ALL BUTTONS & CARDS
+   ============================================================================ */
+.btn-hero-primary,
+.btn-nav-cta,
+.btn-primary-cta,
+.btn-finish-room,
+.btn-hero-secondary,
+.btn-nav-login,
+.btn-ghost-sm,
+.btn-outline-sm,
+.btn-test-voice,
+.btn-stage-ctrl,
+.btn-mic,
+.btn-retry-inline,
+.btn-retry-room-live,
+.segmented-pills button,
+.mode-switch-btn,
+.nav-btn-pill,
+.nav-btn-icon,
+.btn-replay-particles {
+  transition:
+    transform 0.22s cubic-bezier(0.22, 1, 0.36, 1),
+    box-shadow 0.25s cubic-bezier(0.22, 1, 0.36, 1),
+    border-color 0.22s ease,
+    background-color 0.22s ease,
+    filter 0.22s ease !important;
+}
+
+/* Primary Buttons: Deep Cyan-Blue Halo Glow on Hover / Touch */
+.btn-hero-primary:hover,
+.btn-nav-cta:hover,
+.btn-primary-cta:hover,
+.btn-finish-room:hover,
+.btn-submit-answer:hover {
+  transform: translateY(-2px);
+  box-shadow:
+    0 0 22px rgba(73, 185, 213, 0.58),
+    0 8px 26px rgba(40, 119, 199, 0.42) !important;
+  filter: brightness(1.06);
+}
+
+.btn-hero-primary:active,
+.btn-nav-cta:active,
+.btn-primary-cta:active,
+.btn-finish-room:active,
+.btn-submit-answer:active {
+  transform: scale(0.98);
+  box-shadow:
+    0 0 28px rgba(73, 185, 213, 0.78),
+    0 4px 16px rgba(40, 119, 199, 0.55) !important;
+}
+
+/* Secondary / Pill / Segmented Buttons: Crisp Neon Cyan Rim Glow */
+.btn-hero-secondary:hover,
+.btn-nav-login:hover,
+.btn-ghost-sm:hover,
+.btn-outline-sm:hover,
+.btn-test-voice:hover,
+.btn-stage-ctrl:hover,
+.btn-retry-inline:hover,
+.btn-retry-room-live:hover,
+.segmented-pills button:hover,
+.mode-switch-btn:hover,
+.nav-btn-pill:hover,
+.nav-btn-icon:hover {
+  transform: translateY(-1.5px);
+  border-color: #49B9D5 !important;
+  box-shadow:
+    0 0 18px rgba(73, 185, 213, 0.42),
+    0 4px 14px rgba(40, 119, 199, 0.18) !important;
+}
+
+.btn-hero-secondary:active,
+.btn-nav-login:active,
+.btn-ghost-sm:active,
+.btn-outline-sm:active,
+.btn-test-voice:active,
+.btn-stage-ctrl:active,
+.btn-retry-inline:active,
+.btn-retry-room-live:active,
+.segmented-pills button:active,
+.mode-switch-btn:active,
+.nav-btn-pill:active,
+.nav-btn-icon:active {
+  transform: scale(0.97);
+  box-shadow: 0 0 24px rgba(73, 185, 213, 0.65) !important;
+}
+
+/* Mic & Live Voice Buttons: Emerald-Cyan Energy Glow */
+.btn-mic:hover,
+.btn-live-voice-pill:hover {
+  transform: translateY(-1.5px);
+  box-shadow: 0 0 22px rgba(73, 185, 213, 0.6) !important;
+}
+
+/* Domain, Feature & Benefit Cards: Elevated Cyan Border Aura on Hover */
+.domain-card:hover,
+.feature-card-modern:hover,
+.benefit-card-modern:hover,
+.step-card-modern:hover {
+  border-color: rgba(73, 185, 213, 0.55) !important;
+  box-shadow:
+    0 0 26px rgba(73, 185, 213, 0.22),
+    0 16px 36px -8px rgba(40, 119, 199, 0.22) !important;
+}
+
+/* Dark Mode: Intensify Luminous Cyan Aura */
+html[data-theme="dark"] .btn-hero-primary:hover,
+html[data-theme="dark"] .btn-nav-cta:hover,
+html[data-theme="dark"] .btn-primary-cta:hover {
+  box-shadow:
+    0 0 28px rgba(73, 185, 213, 0.72),
+    0 8px 28px rgba(40, 119, 199, 0.55) !important;
+}
+
+html[data-theme="dark"] .domain-card:hover,
+html[data-theme="dark"] .feature-card-modern:hover,
+html[data-theme="dark"] .benefit-card-modern:hover {
+  border-color: #49B9D5 !important;
+  box-shadow:
+    0 0 30px rgba(73, 185, 213, 0.34),
+    0 16px 40px rgba(0, 0, 0, 0.5) !important;
+}
+
+
+/* Final Dark Mode Contrast Polish: Case Preview Banner, Active Pills, Contact Links */
+html[data-theme="dark"] #qsCasePreviewText,
+html[data-theme="dark"] .qs-case-preview,
+html[data-theme="dark"] .domain-case-pill,
+html[data-theme="dark"] .domain-card .case-badge,
+html[data-theme="dark"] .domain-card-badge {
+  background: #16335B !important;
+  color: #E0F7FA !important;
+  border-color: rgba(73, 185, 213, 0.35) !important;
+}
+
+html[data-theme="dark"] .segmented-pills button.active,
+html[data-theme="dark"] .segmented-pills button.active *,
+html[data-theme="dark"] .seg-pill-btn.active,
+html[data-theme="dark"] .seg-pill-btn.active * {
+  color: #FFFFFF !important;
+}
+
+html[data-theme="dark"] .contact-section a,
+html[data-theme="dark"] .contact-section button:not([type="submit"]),
+html[data-theme="dark"] .contact-info-val,
+html[data-theme="dark"] .contact-info-card div,
+html[data-theme="dark"] .contact-info-card a {
+  color: #7DD3FC !important;
+}
+
+
+/* Teacher Portal & History Cards Dark Mode Safety */
+html[data-theme="dark"] .teacher-kpi-card,
+html[data-theme="dark"] .teacher-panel-card,
+html[data-theme="dark"] .teacher-table-card,
+html[data-theme="dark"] .history-session-item {
+  background: #0D203B !important;
+  border-color: rgba(73, 185, 213, 0.24) !important;
+  color: #F2F6FC !important;
+}
+
+html[data-theme="dark"] .teacher-table th {
+  background: #11294B !important;
+  color: #E2E8F0 !important;
+  border-color: rgba(73, 185, 213, 0.22) !important;
+}
+
+html[data-theme="dark"] .teacher-table td {
+  color: #E2E8F0 !important;
+  border-color: rgba(73, 185, 213, 0.14) !important;
+}

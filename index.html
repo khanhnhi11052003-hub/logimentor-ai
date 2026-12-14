@@ -7,7 +7,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;600;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="styles.css?v=20261214d" />
+  <link rel="stylesheet" href="styles.css?v=20261214e" />
 </head>
 <body>
 
@@ -77,6 +77,18 @@
         </nav>
 
         <div style="display:flex; align-items:center; gap:0.65rem;">
+          <!-- Skeuomorphic Day/Night Toggle (Inspired by ThreeUI) -->
+          <button type="button" class="skeuo-theme-toggle" id="btnThemeToggle" role="switch" aria-checked="false" aria-label="Chuyển chế độ Sáng / Tối" title="Chuyển chế độ Sáng / Tối">
+            <span class="skeuo-toggle-track">
+              <span class="skeuo-sky-clouds" aria-hidden="true"></span>
+              <span class="skeuo-sky-stars" aria-hidden="true">✦ ✧ ·</span>
+              <span class="skeuo-toggle-thumb">
+                <span class="skeuo-sun-icon" aria-hidden="true">☀</span>
+                <span class="skeuo-moon-icon" aria-hidden="true">☾</span>
+              </span>
+            </span>
+          </button>
+
           <!-- Nút Đăng nhập -->
           <button type="button" class="btn-nav-login" id="btnNavLogin" title="Đăng nhập tài khoản Sinh viên / Giảng viên">
             Đăng nhập
@@ -215,117 +227,9 @@
               </div>
             </div>
 
-            <!-- 3D-Styled Vector Composition: AI Robot Mentor + Laptop + Logistics Containers -->
-            <div class="hero-scene-art">
-              <svg viewBox="0 0 480 310" width="100%" height="100%" fill="none" xmlns="http://www.w3.org/2000/svg">
-                <defs>
-                  <linearGradient id="robotBody" x1="0" y1="0" x2="1" y2="1">
-                    <stop offset="0%" stop-color="#3E8EE0"/>
-                    <stop offset="55%" stop-color="#2877C7"/>
-                    <stop offset="100%" stop-color="#142B4A"/>
-                  </linearGradient>
-                  <linearGradient id="robotFace" x1="0" y1="0" x2="0" y2="1">
-                    <stop offset="0%" stop-color="#0C1A2E"/>
-                    <stop offset="100%" stop-color="#1B3860"/>
-                  </linearGradient>
-                  <linearGradient id="laptopScreen" x1="0" y1="0" x2="1" y2="1">
-                    <stop offset="0%" stop-color="#EEF5FC"/>
-                    <stop offset="100%" stop-color="#D8E7FA"/>
-                  </linearGradient>
-                  <linearGradient id="laptopBase" x1="0" y1="0" x2="1" y2="0">
-                    <stop offset="0%" stop-color="#142B4A"/>
-                    <stop offset="100%" stop-color="#2877C7"/>
-                  </linearGradient>
-                  <linearGradient id="haloGrad" x1="0" y1="0" x2="1" y2="1">
-                    <stop offset="0%" stop-color="#49B9D5" stop-opacity="0.35"/>
-                    <stop offset="100%" stop-color="#2877C7" stop-opacity="0.05"/>
-                  </linearGradient>
-                </defs>
-
-                <!-- Soft floor shadow -->
-                <ellipse cx="255" cy="285" rx="175" ry="16" fill="#142B4A" opacity="0.1"/>
-
-                <!-- Halo Ring behind AI Robot -->
-                <circle cx="335" cy="74" r="56" fill="url(#haloGrad)"/>
-                <circle cx="335" cy="74" r="46" stroke="#49B9D5" stroke-width="1.5" stroke-dasharray="6 5" opacity="0.5"/>
-
-                <!-- 3D AI MENTOR ROBOT (Inspired by FocusFlow) -->
-                <!-- Headphones -->
-                <rect x="282" y="68" width="14" height="32" rx="7" fill="#142B4A"/>
-                <rect x="374" y="68" width="14" height="32" rx="7" fill="#142B4A"/>
-                <path d="M290 74 C 290 36, 380 36, 380 74" stroke="#142B4A" stroke-width="6" stroke-linecap="round"/>
-
-                <!-- Robot Head -->
-                <rect x="292" y="48" width="86" height="68" rx="28" fill="url(#robotBody)" filter="drop-shadow(0 8px 18px rgba(40,119,199,0.3))"/>
-                <!-- Face Visor -->
-                <rect x="303" y="62" width="64" height="38" rx="16" fill="url(#robotFace)"/>
-                <!-- Glowing Cyan Eyes & Smile -->
-                <circle cx="322" cy="79" r="5.5" fill="#49B9D5"/>
-                <circle cx="348" cy="79" r="5.5" fill="#49B9D5"/>
-                <circle cx="323.5" cy="77.5" r="1.8" fill="#FFFFFF"/>
-                <circle cx="349.5" cy="77.5" r="1.8" fill="#FFFFFF"/>
-                <path d="M328 89 Q 335 95 342 89" stroke="#49B9D5" stroke-width="2.5" stroke-linecap="round"/>
-                <!-- Robot Shoulders -->
-                <path d="M298 122 C 298 112, 372 112, 372 122 L 382 145 L 288 145 Z" fill="url(#robotBody)"/>
-
-                <!-- Floating Logistics Checklist Card (Left) -->
-                <g filter="drop-shadow(0 12px 24px rgba(20,43,74,0.12))">
-                  <rect x="28" y="102" width="96" height="122" rx="14" fill="#FFFFFF" stroke="#E2E8F0" stroke-width="1.5"/>
-                  <rect x="44" y="132" width="64" height="8" rx="4" fill="#CBD5E1"/>
-                  <rect x="44" y="150" width="52" height="8" rx="4" fill="#E2E8F0"/>
-                  <rect x="44" y="168" width="60" height="8" rx="4" fill="#E2E8F0"/>
-                  <rect x="44" y="186" width="40" height="8" rx="4" fill="#49B9D5" opacity="0.6"/>
-                  <!-- Checkmark Badge -->
-                  <rect x="60" y="84" width="34" height="34" rx="10" fill="#10B981"/>
-                  <path d="M70 101 L 75 106 L 84 96" stroke="#FFFFFF" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
-                </g>
-
-                <!-- Stylus Pen / Logistics Note -->
-                <g transform="rotate(-18 26 205)">
-                  <rect x="18" y="145" width="12" height="72" rx="6" fill="#2877C7"/>
-                  <polygon points="18,217 30,217 24,230" fill="#142B4A"/>
-                </g>
-
-                <!-- 3D ANGLED LAPTOP (Centerpiece) -->
-                <g filter="drop-shadow(0 18px 36px rgba(20,43,74,0.18))">
-                  <!-- Laptop Lid / Screen -->
-                  <rect x="148" y="105" width="224" height="142" rx="14" fill="#142B4A"/>
-                  <rect x="156" y="113" width="208" height="126" rx="8" fill="url(#laptopScreen)"/>
-
-                  <!-- Inside Laptop Screen: STAR Timer & Logistics Score Ring -->
-                  <circle cx="260" cy="166" r="40" fill="#FFFFFF" stroke="#CBD5E1" stroke-width="6"/>
-                  <path d="M260 126 A 40 40 0 1 1 224 184" stroke="#2877C7" stroke-width="7" stroke-linecap="round" fill="none"/>
-                  <path d="M224 184 A 40 40 0 0 1 232 138" stroke="#49B9D5" stroke-width="7" stroke-linecap="round" fill="none"/>
-                  <text x="260" y="164" text-anchor="middle" fill="#142B4A" font-size="16" font-weight="800" font-family="Inter, sans-serif">STAR</text>
-                  <text x="260" y="180" text-anchor="middle" fill="#2877C7" font-size="11" font-weight="700" font-family="Inter, sans-serif">92 / 100</text>
-
-                  <!-- Mini Port / Container Icon on Laptop Screen -->
-                  <rect x="225" y="213" width="70" height="18" rx="9" fill="#2877C7"/>
-                  <text x="260" y="225" text-anchor="middle" fill="#FFFFFF" font-size="9" font-weight="700" font-family="Inter, sans-serif">Phỏng vấn AI</text>
-
-                  <!-- Laptop Keyboard Base -->
-                  <polygon points="122,247 398,247 418,272 102,272" fill="url(#laptopBase)"/>
-                  <rect x="232" y="256" width="56" height="6" rx="3" fill="#49B9D5" opacity="0.6"/>
-                </g>
-
-                <!-- 3D Shipping Containers (Logistics Accent on Right) -->
-                <g filter="drop-shadow(0 8px 16px rgba(20,43,74,0.16))">
-                  <rect x="382" y="205" width="66" height="32" rx="4" fill="#2877C7" stroke="#FFFFFF" stroke-width="1.5"/>
-                  <line x1="396" y1="210" x2="396" y2="232" stroke="#142B4A" stroke-width="2" opacity="0.4"/>
-                  <line x1="410" y1="210" x2="410" y2="232" stroke="#142B4A" stroke-width="2" opacity="0.4"/>
-                  <line x1="424" y1="210" x2="424" y2="232" stroke="#142B4A" stroke-width="2" opacity="0.4"/>
-                  <line x1="436" y1="210" x2="436" y2="232" stroke="#142B4A" stroke-width="2" opacity="0.4"/>
-
-                  <rect x="394" y="175" width="52" height="28" rx="4" fill="#49B9D5" stroke="#FFFFFF" stroke-width="1.5"/>
-                  <line x1="408" y1="180" x2="408" y2="198" stroke="#142B4A" stroke-width="2" opacity="0.35"/>
-                  <line x1="422" y1="180" x2="422" y2="198" stroke="#142B4A" stroke-width="2" opacity="0.35"/>
-                  <line x1="434" y1="180" x2="434" y2="198" stroke="#142B4A" stroke-width="2" opacity="0.35"/>
-                </g>
-
-                <!-- Floating AI Sound / Music Note Accent -->
-                <circle cx="242" cy="54" r="16" fill="#EEF5FC" stroke="#49B9D5" stroke-width="1.5"/>
-                <path d="M236 54 H238 M242 48 V60 M246 51 V57 M250 54 H248" stroke="#2877C7" stroke-width="2.2" stroke-linecap="round"/>
-              </svg>
+            <!-- 3D Isometric AI Mentor & Logistics Ecosystem Illustration -->
+            <div class="hero-art-showcase">
+              <img src="assets/hero-logimentor-3d.jpg" alt="Minh họa AI Mentor Logistics 3D — LogiMentor AI" class="hero-art-img" />
             </div>
 
             <!-- Dialogue Preview Card with Live Animated Soundwave -->
@@ -1927,9 +1831,9 @@
   <script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/ScrollTrigger.min.js" defer></script>
   <script src="https://cdn.jsdelivr.net/npm/lenis@1.1.18/dist/lenis.min.js" defer></script>
 
-  <script src="data.js?v=20261214d"></script>
-  <script src="live-voice.js?v=20261214d"></script>
-  <script src="app.js?v=20261214d"></script>
-  <script src="hero-particles.js?v=20261214d" defer></script>
+  <script src="data.js?v=20261214e"></script>
+  <script src="live-voice.js?v=20261214e"></script>
+  <script src="app.js?v=20261214e"></script>
+  <script src="hero-particles.js?v=20261214e" defer></script>
 </body>
 </html>

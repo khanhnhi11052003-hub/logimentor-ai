@@ -28,17 +28,21 @@ function pickDefaultVoiceByLevel(level = "Junior", requestedVoice = "") {
   return "Charon";
 }
 
-function pickElevenLabsVoiceId(level = "Junior", requestedVoiceId = "") {
+function pickElevenLabsVoiceId(level = "Junior", requestedVoiceId = "", lang = "vi") {
   if (requestedVoiceId && /^[A-Za-z0-9_-]{10,64}$/.test(requestedVoiceId)) {
     return requestedVoiceId;
   }
   if (process.env.ELEVENLABS_VOICE_ID && process.env.ELEVENLABS_VOICE_ID.trim()) {
     return process.env.ELEVENLABS_VOICE_ID.trim();
   }
-  // Prebuilt premade ElevenLabs voices (hoạt động cả gói Free lẫn Paid với model eleven_flash_v2_5)
-  if (level === "Intern/Fresher") return "EXAVITQu4vr4xnSDxMaL"; // Sarah — ấm áp, thân thiện
-  if (level === "Senior") return "JBFqnCBsd6RMkjVDRZzb"; // George — trầm ấm, chững chạc
-  return "cjVigY5qzO86Huf0OWal"; // Eric — tự nhiên, rõ ràng, đáng tin cậy
+  // Với Tiếng Việt trên gói Free (chỉ mở nhóm premade gốc Anh), chọn giọng phát âm tròn vành rõ chữ nhất (Alice / River)
+  if (lang === "vi") {
+    if (level === "Senior") return "SAz9YHcvj6GT2YYXdXww"; // River — trung tính, rõ chữ, ít luyến giọng Mỹ
+    return "Xb7hH8MSUJpSbSDYk0k2"; // Alice — giọng giảng viên rõ ràng, giữ dấu thanh Tiếng Việt ổn định nhất trong nhóm premade
+  }
+  if (level === "Intern/Fresher") return "EXAVITQu4vr4xnSDxMaL"; // Sarah
+  if (level === "Senior") return "JBFqnCBsd6RMkjVDRZzb"; // George
+  return "cjVigY5qzO86Huf0OWal"; // Eric
 }
 
 function buildStyleDirectorPrefix(lang = "vi", level = "Junior") {
@@ -275,10 +279,26 @@ async function synthesizeGemini25Legacy({ apiKey, modelName, fullPrompt, voiceNa
 }
 
 async function synthesizeElevenLabs({ elevenKey, rawText, lang, level, requestedVoiceId }) {
-  const voiceId = pickElevenLabsVoiceId(level, requestedVoiceId);
+  const voiceId = pickElevenLabsVoiceId(level, requestedVoiceId, lang);
   const endpoint = `https://api.elevenlabs.io/v1/text-to-speech/${encodeURIComponent(
     voiceId
   )}?output_format=mp3_44100_128`;
+
+  // Với Tiếng Việt: tắt style=0.0 và nâng stability=0.84 để giọng premade không luyến ngữ điệu tiếng Anh làm sai dấu thanh
+  const isVi = lang !== "en" && lang !== "zh";
+  const voiceSettings = isVi
+    ? {
+        stability: 0.84,
+        similarity_boost: 0.8,
+        style: 0.0,
+        use_speaker_boost: true
+      }
+    : {
+        stability: 0.52,
+        similarity_boost: 0.78,
+        style: 0.2,
+        use_speaker_boost: true
+      };
 
   const resp = await fetch(endpoint, {
     method: "POST",
@@ -292,12 +312,8 @@ async function synthesizeElevenLabs({ elevenKey, rawText, lang, level, requested
       text: rawText,
       model_id: "eleven_flash_v2_5",
       language_code: lang === "en" ? "en" : lang === "zh" ? "zh" : "vi",
-      voice_settings: {
-        stability: 0.48,
-        similarity_boost: 0.78,
-        style: 0.25,
-        use_speaker_boost: true
-      }
+      apply_text_normalization: "on",
+      voice_settings: voiceSettings
     })
   });
 
@@ -379,7 +395,7 @@ export default async function handler(req, res) {
     const cacheProviderKey = requestedProvider === "elevenlabs" && elevenKey ? "elevenlabs" : "gemini";
     const cacheVoiceKey =
       cacheProviderKey === "elevenlabs"
-        ? requestedElevenVoice || pickElevenLabsVoiceId(level)
+        ? requestedElevenVoice || pickElevenLabsVoiceId(level, "", lang)
         : voiceName;
     const cacheKey = `${cacheProviderKey}|${lang}|${level}|${cacheVoiceKey}|${rawText}`;
     const cachedHit = WARM_TTS_CACHE.get(cacheKey);

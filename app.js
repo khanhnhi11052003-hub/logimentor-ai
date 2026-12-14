@@ -1264,6 +1264,22 @@
       [/\bFEFO\b/g, "nguyên tắc hết hạn trước xuất trước"],
       [/\bFIFO\b/g, "nguyên tắc nhập trước xuất trước"],
       [/\bOTIF\b/g, "tỷ lệ giao đúng giờ và đủ hàng"],
+      [/\bFOB\b/g, "giao hàng lên tàu"],
+      [/\bCIF\b/g, "tiền hàng bảo hiểm và cước phí"],
+      [/\bEXW\b/g, "giao tại xưởng"],
+      [/\bDDP\b/g, "giao hàng đã nộp thuế"],
+      [/\b3PL\b/gi, "nhà cung cấp dịch vụ hậu cần bên thứ ba"],
+      [/\b4PL\b/gi, "đơn vị điều phối chuỗi cung ứng bên thứ tư"],
+      [/\bTEU\b/g, "đơn vị công ten nơ hai mươi phít"],
+      [/\bFEU\b/g, "đơn vị công ten nơ bốn mươi phít"],
+      [/\bCross-docking\b/gi, "luân chuyển hàng trực tiếp qua kho"],
+      [/\bLast Mile\b/gi, "giao hàng chặng cuối"],
+      [/\bMilk Run\b/gi, "gom hàng theo tuyến vòng"],
+      [/\bLogiMentor AI\b/gi, "Lô gi Men tơ"],
+      [/\bLogiMentor\b/gi, "Lô gi Men tơ"],
+      [/\bAI Mentor\b/gi, "người hướng dẫn"],
+      [/\bMentor\b/gi, "người hướng dẫn"],
+      [/(\d+(?:[.,]\d+)?)\s*%/g, "$1 phần trăm"],
       [/\bSTAR\b/g, "bốn bước Tình huống, Nhiệm vụ, Hành động và Kết quả"]
     ];
 
@@ -5226,7 +5242,7 @@ QUY TẮC:
 
         try {
           const wavUrl = await fetchGeminiStudioAudioUrl(
-            sampleText,
+            prepareCleanSpokenScript(sampleText, state.selectedLang),
             state.selectedLang,
             state.selectedLevel,
             chosenVoice
@@ -6143,7 +6159,11 @@ QUY TẮC:
             ? "你好！我是物流 AI 面试官，语音测试正常。"
             : "Xin chào! Tôi là AI Mentor LogiMentor. Âm thanh đã sẵn sàng cho buổi phỏng vấn.";
         try {
-          const url = await fetchGeminiStudioAudioUrl(sampleText, state.selectedLang, state.selectedLevel);
+          const url = await fetchGeminiStudioAudioUrl(
+            prepareCleanSpokenScript(sampleText, state.selectedLang),
+            state.selectedLang,
+            state.selectedLevel
+          );
           if (url) {
             const audio = new Audio(url);
             audio.onended = () => {

@@ -340,13 +340,12 @@
     const sbKey = state.supabaseAnonKey || "";
     if (sbUrl && sbKey) {
       try {
-        const resp = await fetch(`${sbUrl}/rest/v1/interview_sessions?on_conflict=session_id`, {
+        const resp = await fetch(`${sbUrl}/rest/v1/interview_sessions`, {
           method: "POST",
           headers: {
             apikey: sbKey,
             Authorization: `Bearer ${sbKey}`,
-            "Content-Type": "application/json",
-            Prefer: "resolution=merge-duplicates"
+            "Content-Type": "application/json"
           },
           body: JSON.stringify(payload)
         });
@@ -4586,6 +4585,8 @@ QUY TẮC:
       btn.addEventListener("click", () => {
         const idx = parseInt(btn.getAttribute("data-jump-room-retry"), 10);
         if (!Number.isNaN(idx) && state.questionsPlan[idx]) {
+          const track = getActiveTrack();
+          state.activeSessionId = `sess-${track.id}-${Date.now().toString().slice(-6)}`;
           state.currentQIndex = idx;
           switchView("interview", "/interview");
           loadQuestionIntoRoom(idx, false);

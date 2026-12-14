@@ -64,7 +64,7 @@ export default async function handler(req, res) {
       if (classCode && classCode.toUpperCase() !== "ALL") {
         params.append("class_code", `eq.${classCode}`);
       } else {
-        params.append("class_code", "not.in.(__SYS_CONTENT__,__CONTACT__)");
+        params.append("class_code", "not.in.(__SYS_CONTENT__,__CONTACT__,__QA_TEST__)");
       }
 
       const resp = await fetch(`${baseEndpoint}?${params.toString()}`, {
@@ -105,14 +105,27 @@ export default async function handler(req, res) {
         feedback: String(body.feedback || "").slice(0, 1000)
       };
 
-      const resp = await fetch(`${baseEndpoint}?on_conflict=session_id`, {
+      let resp = await fetch(baseEndpoint, {
         method: "POST",
         headers: {
           ...headers,
-          Prefer: "resolution=merge-duplicates,return=representation"
+          Prefer: "return=representation"
         },
         body: JSON.stringify(payload)
       });
+
+      // Nếu trùng session_id khi sinh viên luyện lại (409 / 23505), tự động cấp mã lượt luyện mới để khớp RLS INSERT-only
+      if (resp.status === 409) {
+        payload.session_id = `${payload.session_id.slice(0, 68)}_r${Date.now().toString(36).slice(-4)}`;
+        resp = await fetch(baseEndpoint, {
+          method: "POST",
+          headers: {
+            ...headers,
+            Prefer: "return=representation"
+          },
+          body: JSON.stringify(payload)
+        });
+      }
 
       if (!resp.ok) {
         const errText = await resp.text();

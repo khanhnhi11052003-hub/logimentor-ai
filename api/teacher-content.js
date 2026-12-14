@@ -60,19 +60,19 @@ export default async function handler(req, res) {
       }
 
       const rows = await resp.json();
-      const deletedIds = new Set();
-      rows.forEach(r => {
-        if (r.mssv === "TOMBSTONE" && r.student_name) {
-          deletedIds.add(String(r.student_name).trim());
-        }
-      });
-
       const seenIds = new Set();
       const lessons = [];
       const cases = [];
       const gradeOverrides = [];
 
+      // Duyệt theo thứ tự created_at.desc (bản ghi mới nhất trước):
+      // Nếu gặp bản ghi mới hơn TOMBSTONE thì giữ lại; nếu gặp TOMBSTONE trước thì đánh dấu đã xóa mọi bản cũ hơn.
       rows.forEach(r => {
+        if (r.mssv === "TOMBSTONE") {
+          const deletedId = String(r.student_name || "").trim();
+          if (deletedId) seenIds.add(deletedId);
+          return;
+        }
         if (r.mssv !== "LESSON" && r.mssv !== "CASE" && r.mssv !== "GRADE_OVR") return;
         let parsed = null;
         try {
@@ -81,7 +81,7 @@ export default async function handler(req, res) {
           return;
         }
         const itemId = String(parsed.id || r.session_id || "").trim();
-        if (!itemId || deletedIds.has(itemId) || seenIds.has(itemId)) return;
+        if (!itemId || seenIds.has(itemId)) return;
         seenIds.add(itemId);
 
         if (r.mssv === "LESSON") {

@@ -2375,7 +2375,7 @@
   }
 
   /**
-   * Phiên âm dự phòng trực tiếp qua Gemini 2.5 Flash Multimodal khi mở file:// cục bộ
+   * Phiên âm dự phòng trực tiếp qua Gemini 3.8 Flash Multimodal khi mở file:// cục bộ
    */
   async function transcribeAudioWithGemini(audioDataUrl, track) {
     if (!audioDataUrl || !state.geminiApiKey) return "";
@@ -2412,13 +2412,19 @@
                 ]
               }
             ],
-            generationConfig: { temperature: 0.1 }
+            generationConfig: {
+              thinkingConfig: { thinkingLevel: "LOW" }
+            }
           })
         }
       );
       if (resp.ok) {
         const data = await resp.json();
-        return (data?.candidates?.[0]?.content?.parts?.[0]?.text || "").trim();
+        return (data?.candidates?.[0]?.content?.parts || [])
+          .filter(p => !p.thought)
+          .map(p => p.text || "")
+          .join("")
+          .trim();
       }
     } catch (_) {}
     return "";
@@ -4014,7 +4020,8 @@ QUY TẮC:
                 }
               ],
               generationConfig: {
-                temperature: 0.2,
+                maxOutputTokens: 8192,
+                thinkingConfig: { thinkingLevel: "LOW" },
                 responseMimeType: "application/json",
                 responseSchema: GEMINI_RESPONSE_SCHEMA
               }
@@ -4023,7 +4030,11 @@ QUY TẮC:
         );
         if (resp.ok) {
           const data = await resp.json();
-          const rawText = data?.candidates?.[0]?.content?.parts?.[0]?.text;
+          const rawText = (data?.candidates?.[0]?.content?.parts || [])
+            .filter(p => !p.thought)
+            .map(p => p.text || "")
+            .join("")
+            .trim();
           if (rawText) {
             const parsed = JSON.parse(rawText);
             parsed.cheating_risk_level = "Low";
@@ -4038,7 +4049,55 @@ QUY TẮC:
 
   async function rescoreSingleQuestionImmediately(qObj, newAnswerText) {
     const localEv = evaluateSingleQuestionLocally(qObj, newAnswerText);
-    if (state.aiProvider === "gemini" && state.geminiApiKey && newAnswerText.trim()) {
+    const trimmed = String(newAnswerText || "").trim();
+    if (!trimmed) return localEv;
+
+    // 1. Ưu tiên gọi cổng chấm điểm máy chủ Vercel (/api/ai/score-session) để mọi sinh viên đều dùng được Gemini 3.8 + Kiểm toán số liệu
+    if (window.location.protocol.startsWith("http") && state.aiProvider === "gemini") {
+      try {
+        const track = getActiveTrack();
+        const headers = { "Content-Type": "application/json" };
+        if (state.geminiApiKey) headers["x-gemini-api-key"] = state.geminiApiKey;
+        const resp = await fetch("/api/ai/score-session", {
+          method: "POST",
+          headers,
+          body: JSON.stringify({
+            job_title: track?.name || "Logistics Specialist",
+            level: state.selectedLevel || "Junior",
+            scoring_weights: { domain: 35, case_study: 35, communication: 30 },
+            proctoring_logs: { tab_switch_count: 0, fullscreen_exit_count: 0, paste_detected: false },
+            questions_and_answers: [
+              {
+                question_id: qObj.question_id,
+                title: qObj.title,
+                question_text: qObj.question_text,
+                case_study_board: qObj.case_study_board || undefined,
+                expected_keywords: qObj.expected_keywords,
+                candidate_answer: trimmed,
+                ideal_answer_reference: qObj.ideal_answer
+              }
+            ]
+          })
+        });
+        if (resp.ok) {
+          const reportJson = await resp.json();
+          const qEv = reportJson?.question_evaluations?.[0];
+          if (qEv) {
+            return {
+              ...localEv,
+              score: Number.isFinite(Number(qEv.score)) ? Number(qEv.score) : localEv.score,
+              matched_keywords: Array.isArray(qEv.matched_keywords) ? qEv.matched_keywords : localEv.matched_keywords,
+              missing_keywords: Array.isArray(qEv.missing_keywords) ? qEv.missing_keywords : localEv.missing_keywords,
+              feedback: qEv.feedback || localEv.feedback,
+              ideal_answer: qEv.ideal_answer || localEv.ideal_answer
+            };
+          }
+        }
+      } catch (_) {}
+    }
+
+    // 2. Fallback chạy file:// cục bộ có nhập khóa cá nhân (Gemini 3.8 Flash, không truyền temperature)
+    if (state.aiProvider === "gemini" && state.geminiApiKey) {
       try {
         const singleSchema = {
           type: "OBJECT",
@@ -4051,7 +4110,7 @@ QUY TẮC:
           }
         };
         const resp = await fetch(
-          "https://generativelanguage.googleapis.com/v1beta/models/gemini-2.0-flash:generateContent",
+          "https://generativelanguage.googleapis.com/v1beta/models/gemini-3.8-flash:generateContent",
           {
             method: "POST",
             headers: {
@@ -4077,14 +4136,15 @@ QUY TẮC:
                         case_study_board: qObj.case_study_board,
                         expected_keywords: qObj.expected_keywords,
                         ideal_answer: qObj.ideal_answer,
-                        student_retry_answer: newAnswerText
+                        student_retry_answer: trimmed
                       })
                     }
                   ]
                 }
               ],
               generationConfig: {
-                temperature: 0.2,
+                maxOutputTokens: 2048,
+                thinkingConfig: { thinkingLevel: "LOW" },
                 responseMimeType: "application/json",
                 responseSchema: singleSchema
               }
@@ -4093,7 +4153,11 @@ QUY TẮC:
         );
         if (resp.ok) {
           const data = await resp.json();
-          const txt = data?.candidates?.[0]?.content?.parts?.[0]?.text;
+          const txt = (data?.candidates?.[0]?.content?.parts || [])
+            .filter(p => !p.thought)
+            .map(p => p.text || "")
+            .join("")
+            .trim();
           if (txt) {
             const parsed = JSON.parse(txt);
             return {
@@ -4550,7 +4614,7 @@ QUY TẮC:
         const audioSrc = ans.audioUrl || ans.audioDataUrl || "";
         const audioBlock = audioSrc
           ? `<div class="audio-playback-bar" style="margin-top:0.55rem;">
-               <span style="font-size:0.72rem; font-weight:700; color:#4F46E5;">Bản thu âm:</span>
+               <span class="audio-rec-label" style="font-size:0.72rem; font-weight:700;">Bản thu âm:</span>
                <audio controls preload="metadata" src="${escapeHtml(audioSrc)}"></audio>
              </div>`
           : "";
@@ -4617,7 +4681,7 @@ QUY TẮC:
 
             <div class="inline-retry-studio no-print" id="retryStudio_${idx}">
               <div class="inline-retry-toolbar">
-                <strong style="font-size:0.84rem; color:#3730A3;">Luyện trả lời lại Câu ${idx + 1}</strong>
+                <strong class="inline-retry-heading" style="font-size:0.84rem;">Luyện trả lời lại Câu ${idx + 1}</strong>
                 <button type="button" class="btn-mic" data-retry-mic="${idx}">
                   Ghi âm giọng nói
                 </button>
@@ -5121,7 +5185,7 @@ QUY TẮC:
     }
     if (el.tsModalFeedbackBox) {
       const gvNoteHtml = student.teacherNote
-        ? `<div style="margin-top:0.4rem; color:#1D4ED8;"><strong>Nhận xét Giảng viên:</strong> ${escapeHtml(student.teacherNote)}</div>`
+        ? `<div class="ts-gv-note-line"><strong>Nhận xét Giảng viên:</strong> ${escapeHtml(student.teacherNote)}</div>`
         : "";
       el.tsModalFeedbackBox.innerHTML = `<strong>Nhận xét AI Mentor:</strong> ${escapeHtml(student.feedback || "")}${gvNoteHtml}`;
     }
@@ -6148,7 +6212,7 @@ QUY TẮC:
         }
         if (el.tsModalFeedbackBox) {
           const gvNoteHtml = note
-            ? `<div style="margin-top:0.4rem; color:#1D4ED8;"><strong>Nhận xét Giảng viên:</strong> ${escapeHtml(note)}</div>`
+            ? `<div class="ts-gv-note-line"><strong>Nhận xét Giảng viên:</strong> ${escapeHtml(note)}</div>`
             : "";
           el.tsModalFeedbackBox.innerHTML = `<strong>Nhận xét AI Mentor:</strong> ${escapeHtml(activeModalStudentRef.feedback || "")}${gvNoteHtml}`;
         }
@@ -6449,9 +6513,11 @@ QUY TẮC:
       });
     }
 
+    let liveAccumulatedTurnsText = "";
+
     function buildLiveQuestionContext() {
       const q = (state.questionsPlan || [])[state.currentQIndex] || {};
-      const track = (window.LOGISTICS_TRACKS || []).find(t => t.id === state.selectedTrackId);
+      const track = getActiveTrack();
       const isEn = state.selectedLang === "en";
       const isZh = state.selectedLang === "zh";
       const qTitle = isEn
@@ -6465,18 +6531,34 @@ QUY TẮC:
         ? q.question_text_zh || q.question_text_en || q.question_text || ""
         : q.spoken_vi || q.question_text || "";
 
-      let caseContext = "";
-      if (q.case_study) {
-        caseContext = JSON.stringify(q.case_study).slice(0, 3200);
-      } else if (q.expected_keywords) {
-        caseContext = `Key Logistics terms expected: ${q.expected_keywords.join(", ")}`;
+      const activeBoard = isEn
+        ? q.case_study_board_en || q.case_study_board
+        : isZh
+        ? q.case_study_board_zh || q.case_study_board_en || q.case_study_board
+        : q.case_study_board;
+
+      const ctxParts = [];
+      if (activeBoard) {
+        ctxParts.push(`CASE STUDY BOARD DATA:\n${JSON.stringify(activeBoard).slice(0, 2800)}`);
       }
+      if (Array.isArray(q.expected_keywords) && q.expected_keywords.length > 0) {
+        ctxParts.push(`KEY LOGISTICS TERMS EXPECTED: ${q.expected_keywords.join(", ")}`);
+      }
+      const caseContext = ctxParts.join("\n");
+
+      const roleTitle = track
+        ? isEn
+          ? track.nameEn || track.name
+          : isZh
+          ? track.nameZh || track.nameEn || track.name
+          : track.name
+        : "Logistics & Supply Chain";
 
       return {
         lang: state.selectedLang || "vi",
         level: state.selectedLevel || "Junior",
         voice: resolveStudioVoiceName(state.selectedLevel, state.studioVoice),
-        roleTitle: track ? track.name || track.nameEn || state.selectedTrackId : "Logistics & Supply Chain",
+        roleTitle,
         mentorName: el.mentorNameLabel ? el.mentorNameLabel.textContent.trim() : "AI Mentor LogiMentor",
         questionTitle: qTitle,
         questionPrompt: qPrompt,
@@ -6486,23 +6568,38 @@ QUY TẮC:
       };
     }
 
-    window.__syncLiveQuestionContext = async () => {
+    function buildClientLiveSystemUpdate(ctx) {
+      const isEn = ctx.lang === "en";
+      const isZh = ctx.lang === "zh";
+      const header = isEn
+        ? `You are ${ctx.mentorName}, interviewing a ${ctx.level} candidate for "${ctx.roleTitle}". Keep spoken replies concise (2-4 sentences).`
+        : isZh
+        ? `你是 ${ctx.mentorName}，正在面试 "${ctx.roleTitle}"（${ctx.level}）候选人。每次回复保持简练自然（2-4句）。`
+        : `Bạn là ${ctx.mentorName}, đang phỏng vấn trực tiếp Voice-to-Voice vị trí "${ctx.roleTitle}" (cấp độ ${ctx.level}). Mỗi lượt chỉ đối đáp tự nhiên 2-4 câu ngắn gọn.`;
+      return [
+        header,
+        `CURRENT INTERVIEW QUESTION:\nTitle: ${ctx.questionTitle}\nPrompt: ${ctx.questionPrompt}`,
+        ctx.caseContext || ""
+      ]
+        .filter(Boolean)
+        .join("\n\n");
+    }
+
+    window.__syncLiveQuestionContext = () => {
+      // Khởi tạo bộ tích lũy văn bản của câu hỏi hiện tại từ ô nhập (nếu có nháp trước đó)
+      liveAccumulatedTurnsText = el.answerTranscriptInput ? el.answerTranscriptInput.value.trim() : "";
       if (!liveEngine || !liveEngine.isConnected) return;
       try {
         const ctx = buildLiveQuestionContext();
-        const headers = { "Content-Type": "application/json" };
-        if (ctx.apiKey) headers["x-gemini-api-key"] = ctx.apiKey;
-        const resp = await fetch("/api/ai/live-token", {
-          method: "POST",
-          headers,
-          body: JSON.stringify(ctx)
-        });
-        const data = await resp.json();
-        if (data?.ok && data?.systemInstruction && liveEngine && liveEngine.isConnected) {
-          liveEngine.sendContextUpdate(data.systemInstruction);
-        }
+        liveEngine.sendContextUpdate(buildClientLiveSystemUpdate(ctx));
       } catch (_) {}
     };
+
+    if (el.btnClearTranscript) {
+      el.btnClearTranscript.addEventListener("click", () => {
+        liveAccumulatedTurnsText = "";
+      });
+    }
 
     if (el.btnToggleScoreJson && window.location.search.includes("debug=1")) {
       el.btnToggleScoreJson.style.display = "inline-flex";
@@ -6541,6 +6638,7 @@ QUY TẮC:
         if (state.isMicRecording) stopMicRecording();
         setLiveButtonUI(false, "⏳ Đang nối Live...");
 
+        liveAccumulatedTurnsText = el.answerTranscriptInput ? el.answerTranscriptInput.value.trim() : "";
         const ctx = buildLiveQuestionContext();
         liveEngine = new window.LogiMentorLiveEngine({
           onStateChange: (st, detail) => {
@@ -6569,13 +6667,28 @@ QUY TẮC:
           onUserTranscript: fullText => {
             if (el.answerTranscriptInput && fullText) {
               if (!state.firstTypedOrSpokenAt) state.firstTypedOrSpokenAt = Date.now();
-              const fixed =
+              const fixedTurn =
                 state.selectedLang === "vi" ? applyPhoneticVietlishFix(fullText) : fullText;
-              el.answerTranscriptInput.value = fixed;
-              updateStarBadges(fixed);
+              const combined = [liveAccumulatedTurnsText, fixedTurn].filter(Boolean).join(" ").trim();
+              el.answerTranscriptInput.value = combined;
+              updateStarBadges(combined);
+              saveCurrentQuestionDraft(combined);
             }
           },
-          onTurnComplete: ({ aiText }) => {
+          onTurnComplete: ({ userText, aiText }) => {
+            if (userText) {
+              const fixedUser =
+                state.selectedLang === "vi" ? applyPhoneticVietlishFix(userText) : userText;
+              liveAccumulatedTurnsText = [liveAccumulatedTurnsText, fixedUser]
+                .filter(Boolean)
+                .join(" ")
+                .trim();
+              if (el.answerTranscriptInput) {
+                el.answerTranscriptInput.value = liveAccumulatedTurnsText;
+                updateStarBadges(liveAccumulatedTurnsText);
+                saveCurrentQuestionDraft(liveAccumulatedTurnsText);
+              }
+            }
             if (aiText) {
               state.lastAiSpokenText = aiText;
             }

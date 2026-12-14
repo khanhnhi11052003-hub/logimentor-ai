@@ -7413,3 +7413,90 @@ html[data-theme="dark"] .t-gv-badge {
   background: rgba(73, 185, 213, 0.24);
   color: #7DD3FC;
 }
+
+.ts-gv-note-line {
+  margin-top: 0.42rem;
+  color: #1D4ED8;
+}
+
+html[data-theme="dark"] .ts-gv-note-line {
+  color: #7DD3FC !important;
+}
+
+.audio-rec-label {
+  color: #4F46E5;
+}
+
+html[data-theme="dark"] .audio-rec-label {
+  color: #93C5FD !important;
+}
+
+.inline-retry-heading {
+  color: #3730A3;
+}
+
+html[data-theme="dark"] .inline-retry-heading {
+  color: #E0F2FE !important;
+}
+
+/* Complete Dark Mode Parity for Case Study Sub-panels, Calculator, Modals & Inline Retry */
+html[data-theme="dark"] .interview-layout.has-case-study .case-study-aside-body,
+html[data-theme="dark"] .case-board-box,
+html[data-theme="dark"] .doc-viewer-box,
+html[data-theme="dark"] .doc-sheet-pane,
+html[data-theme="dark"] .utility-tabs-card,
+html[data-theme="dark"] .inline-retry-studio {
+  background: #0D203B !important;
+  border-color: rgba(73, 185, 213, 0.24) !important;
+  color: #F2F6FC !important;
+}
+
+html[data-theme="dark"] .case-unit-hint,
+html[data-theme="dark"] .doc-tabs-bar,
+html[data-theme="dark"] .doc-field-row,
+html[data-theme="dark"] .ts-score-banner,
+html[data-theme="dark"] .ts-feedback-box {
+  background: #11294B !important;
+  border-color: rgba(73, 185, 213, 0.22) !important;
+  color: #E2E8F0 !important;
+}
+
+html[data-theme="dark"] .case-board-title,
+html[data-theme="dark"] .doc-sheet-title,
+html[data-theme="dark"] .doc-field-val,
+html[data-theme="dark"] .ts-keywords-box h4,
+html[data-theme="dark"] .ts-score-banner strong,
+html[data-theme="dark"] .auth-choice-role-title {
+  color: #F2F6FC !important;
+}
+
+html[data-theme="dark"] .case-notes-list li,
+html[data-theme="dark"] .doc-sheet-sub,
+html[data-theme="dark"] .doc-field-label,
+html[data-theme="dark"] .remember-key-row {
+  color: #CBD5E1 !important;
+}
+
+html[data-theme="dark"] .doc-tab-btn,
+html[data-theme="dark"] .cs-ws-tab,
+html[data-theme="dark"] .utility-tab-btn,
+html[data-theme="dark"] .calc-key {
+  background: #16335B !important;
+  color: #E2E8F0 !important;
+  border-color: rgba(73, 185, 213, 0.25) !important;
+}
+
+html[data-theme="dark"] .doc-tab-btn.active,
+html[data-theme="dark"] .cs-ws-tab.active,
+html[data-theme="dark"] .utility-tab-btn.active {
+  background: linear-gradient(135deg, #2877C7 0%, #1E62A8 100%) !important;
+  color: #FFFFFF !important;
+  border-color: #49B9D5 !important;
+}
+
+html[data-theme="dark"] #scratchpadTextarea,
+html[data-theme="dark"] .inline-retry-textarea {
+  background: #09172B !important;
+  color: #F2F6FC !important;
+  border-color: rgba(73, 185, 213, 0.32) !important;
+}

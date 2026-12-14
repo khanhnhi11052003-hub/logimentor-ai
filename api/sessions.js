@@ -11,6 +11,7 @@
  */
 
 import { verifyTeacherToken } from "./teacher-auth.js";
+import { enforceRateLimit } from "./_rate-limit.js";
 
 function getSupabaseConfig() {
   const url = (process.env.SUPABASE_URL || "https://gcamnevqiwbdoqkfwexi.supabase.co").replace(/\/+$/, "");
@@ -82,11 +83,33 @@ export default async function handler(req, res) {
     }
 
     if (req.method === "POST") {
+      const allowed = await enforceRateLimit(req, res, {
+        namespace: "sessions-write",
+        maxRequests: 120,
+        windowMs: 10 * 60 * 1000,
+        scope: "ip"
+      });
+      if (!allowed) return;
+
       const body = typeof req.body === "string" ? JSON.parse(req.body) : req.body || {};
+      const cleanClassCode = String(body.class_code || "LOGI-K22A")
+        .trim()
+        .toUpperCase()
+        .slice(0, 32);
+
+      // Chặn tuyệt đối việc ghi trái phép vào phân vùng hệ thống của Giảng viên (__SYS_CONTENT__)
+      if (cleanClassCode === "__SYS_CONTENT__" || cleanClassCode.startsWith("__SYS_")) {
+        return res.status(403).json({
+          configured: true,
+          ok: false,
+          error: "FORBIDDEN_SYSTEM_PARTITION",
+          message: "Không được phép ghi trực tiếp vào phân vùng quản trị Giảng viên."
+        });
+      }
 
       const payload = {
         session_id: String(body.session_id || `sess_${Date.now()}`).slice(0, 80),
-        class_code: String(body.class_code || "LOGI-K22A").trim().toUpperCase().slice(0, 32),
+        class_code: cleanClassCode,
         mssv: String(body.mssv || "SV-DEMO").trim().slice(0, 32),
         student_name: String(body.student_name || "Sinh viên Logistics").trim().slice(0, 120),
         student_email: String(body.student_email || "").trim().slice(0, 120),

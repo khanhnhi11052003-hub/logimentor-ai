@@ -1,7 +1,7 @@
 /**
  * GET /api/ai/status
- * Kiểm tra trạng thái cấu hình GEMINI_API_KEY trên máy chủ Vercel (không bao giờ lộ khóa bí mật ra client).
- * Giúp toàn bộ sinh viên tự động được kích hoạt chế độ "Gemini 2.5 Studio Voice-to-Voice" ngay khi mở trang!
+ * Kiểm tra trạng thái cấu hình GEMINI_API_KEY & ELEVENLABS_API_KEY trên máy chủ Vercel (không bao giờ lộ khóa bí mật ra client).
+ * Giúp toàn bộ sinh viên tự động được kích hoạt chế độ "AI Voice Studio (Gemini 4 Live & 3.8)" ngay khi mở trang!
  */
 
 export default async function handler(req, res) {

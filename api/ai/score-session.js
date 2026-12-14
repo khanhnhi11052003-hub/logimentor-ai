@@ -254,16 +254,17 @@ export default async function handler(req, res) {
 
     const candidateConfigs = [
       { model: "gemini-3.8-flash", thinkingConfig: { thinkingLevel: "LOW" } },
-      { model: "gemini-2.5-flash" },
-      { model: "gemini-2.5-flash-lite" }
+      { model: "gemini-3.6-flash", thinkingConfig: { thinkingLevel: "LOW" } },
+      { model: "gemini-3.5-flash-lite", thinkingConfig: { thinkingLevel: "MINIMAL" } }
     ];
     let geminiResp = null;
+    let usedModel = "";
     let lastErrText = "";
 
     for (const cfg of candidateConfigs) {
       try {
         const genConfig = {
-          temperature: 0.2,
+          maxOutputTokens: 8192,
           responseMimeType: "application/json",
           responseSchema: SCORE_SESSION_RESPONSE_SCHEMA
         };
@@ -297,11 +298,14 @@ export default async function handler(req, res) {
           }
         );
 
-        if (geminiResp.ok) break;
-        lastErrText = await geminiResp.text();
+        if (geminiResp.ok) {
+          usedModel = cfg.model;
+          break;
+        }
+        lastErrText = `${cfg.model} (${geminiResp.status}): ${await geminiResp.text()}`;
         if (geminiResp.status === 401 || geminiResp.status === 403) break;
       } catch (e) {
-        lastErrText = e?.message || String(e);
+        lastErrText = `${cfg.model}: ${e?.message || String(e)}`;
       }
     }
 
@@ -322,6 +326,7 @@ export default async function handler(req, res) {
 
     // Đảm bảo quy tắc số 3 (cheating_risk_level) luôn chính xác tuyệt đối theo proctoring_logs
     parsedScoreReport.cheating_risk_level = enforcedCheatingRisk;
+    if (usedModel) res.setHeader("X-Score-Model", usedModel);
 
     return res.status(200).json(parsedScoreReport);
   } catch (err) {

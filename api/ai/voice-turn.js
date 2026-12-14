@@ -1,6 +1,6 @@
 /**
  * POST /api/ai/voice-turn
- * Xử lý trọn vẹn 1 lượt hội thoại Voice-to-Voice bằng Gemini 2.5 Flash Multimodal:
+ * Xử lý trọn vẹn 1 lượt hội thoại Voice-to-Voice bằng Gemini 3.6 / 3.8 Flash Multimodal:
  * 1. Nghe trực tiếp file ghi âm của ứng viên (hiểu cực chuẩn cả Tiếng Việt lẫn thuật ngữ Logistics tiếng Anh:
  *    FEFO, FIFO, WMS, TMS, OMS, Bill of Lading, C/O Form E, Safety Stock, ROP, Cost per Drop, Overselling...).
  * 2. Quyết định thông minh xem cần hỏi xoáy thêm 1 ý ngắn (Follow-up) hay ghi nhận tích cực để chuyển sang câu tiếp theo.
@@ -163,9 +163,9 @@ NHIỆM VỤ:
     const hardenedSystemPrompt = `${systemPrompt}\n${ANTI_PROMPT_INJECTION_CLAUSE}`;
 
     const candidateConfigs = [
-      { model: "gemini-3.6-flash", thinkingConfig: { thinkingLevel: "MINIMAL" } },
-      { model: "gemini-3.8-flash", thinkingConfig: { thinkingLevel: "LOW" } },
-      { model: "gemini-3.5-flash-lite", thinkingConfig: { thinkingLevel: "MINIMAL" } }
+      { model: "gemini-3.5-flash-lite", thinkingConfig: { thinkingLevel: "MINIMAL" } },
+      { model: "gemini-3.6-flash", thinkingConfig: { thinkingLevel: "LOW" } },
+      { model: "gemini-3.8-flash", thinkingConfig: { thinkingLevel: "LOW" } }
     ];
     let lastErr = "";
     let lastStatus = 500;
@@ -173,7 +173,6 @@ NHIỆM VỤ:
     for (const cfg of candidateConfigs) {
       try {
         const genConfig = {
-          temperature: 0.35,
           maxOutputTokens: 2048,
           responseMimeType: "application/json",
           responseSchema: VOICE_TURN_SCHEMA
@@ -228,6 +227,7 @@ NHIỆM VỤ:
         if (alreadyAskedFollowup) {
           parsed.needs_followup = false;
         }
+        res.setHeader("X-VoiceTurn-Model", cfg.model);
         return res.status(200).json(parsed);
       } catch (loopErr) {
         lastErr = loopErr?.message || String(loopErr);

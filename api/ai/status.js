@@ -21,10 +21,17 @@ export default async function handler(req, res) {
     process.env.ELEVENLABS_API_KEY && process.env.ELEVENLABS_API_KEY.trim()
   );
 
+  const hasCustomPasscode = Boolean(
+    (process.env.LECTURER_PASSCODE && process.env.LECTURER_PASSCODE.trim()) ||
+      (process.env.TEACHER_PASSCODE && process.env.TEACHER_PASSCODE.trim())
+  );
+
   return res.status(200).json({
     ok: true,
     geminiServerConfigured: hasServerKey,
     elevenLabsConfigured: hasElevenLabsKey,
+    rateLimitProtected: true,
+    customPasscodeConfigured: hasCustomPasscode,
     ttsModel: "gemini-3.8-flash-lite-tts",
     liveModel: "gemini-4-live",
     liveVoiceSupported: hasServerKey,

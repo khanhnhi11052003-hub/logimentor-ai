@@ -7,6 +7,12 @@
  * 3. Sinh lời đáp tự nhiên, ấm áp như Quản lý Nhân sự / Vận hành thật đang đối thoại trực tiếp (tách biệt sạch 100% Việt hoặc Anh).
  */
 
+import {
+  enforceRateLimit,
+  sanitizeUntrustedText,
+  ANTI_PROMPT_INJECTION_CLAUSE
+} from "../_rate-limit.js";
+
 const VOICE_TURN_SCHEMA = {
   type: "OBJECT",
   required: ["transcript", "needs_followup", "display_reply", "spoken_reply"],
@@ -46,6 +52,14 @@ export default async function handler(req, res) {
   if (req.method !== "POST") {
     return res.status(405).json({ error: "Method Not Allowed. Use POST /api/ai/voice-turn" });
   }
+
+  const allowed = await enforceRateLimit(req, res, {
+    namespace: "voice-turn",
+    maxRequests: 160,
+    windowMs: 10 * 60 * 1000,
+    scope: "ip"
+  });
+  if (!allowed) return;
 
   try {
     const body = typeof req.body === "string" ? JSON.parse(req.body) : req.body || {};
@@ -138,13 +152,15 @@ NHIỆM VỤ:
 
     parts.push({
       text: JSON.stringify({
-        current_question: questionText,
-        expected_keywords: expectedKeywords,
-        case_calculation_hint: caseHint,
+        current_question: sanitizeUntrustedText(questionText, 1800),
+        expected_keywords: Array.isArray(expectedKeywords) ? expectedKeywords.slice(0, 20) : [],
+        case_calculation_hint: sanitizeUntrustedText(caseHint, 1200),
         already_asked_followup: Boolean(alreadyAskedFollowup),
-        browser_draft_transcript_fallback: draftText || ""
+        browser_draft_transcript_fallback: sanitizeUntrustedText(draftText || "", 3500)
       })
     });
+
+    const hardenedSystemPrompt = `${systemPrompt}\n${ANTI_PROMPT_INJECTION_CLAUSE}`;
 
     const candidateConfigs = [
       { model: "gemini-3.6-flash", thinkingConfig: { thinkingLevel: "MINIMAL" } },
@@ -177,7 +193,7 @@ NHIỆM VỤ:
             },
             body: JSON.stringify({
               system_instruction: {
-                parts: [{ text: systemPrompt }]
+                parts: [{ text: hardenedSystemPrompt }]
               },
               contents: [{ role: "user", parts }],
               generationConfig: genConfig

@@ -2851,7 +2851,61 @@ Hãy đóng vai Quản lý Vận hành phỏng vấn: nhận xét ngắn gọn 1
     const newPos = start + inserted.length;
     textarea.focus();
     textarea.setSelectionRange(newPos, newPos);
-    if (textarea === el.answerTranscriptInput) updateStarBadges(textarea.value);
+    if (textarea === el.answerTranscriptInput) {
+      updateStarBadges(textarea.value);
+      saveCurrentQuestionDraft(textarea.value);
+    }
+  }
+
+  function getDraftStorageKey(qIdx = state.currentQIndex) {
+    const q = state.questionsPlan?.[qIdx];
+    const qId = q?.question_id || `idx_${qIdx}`;
+    return `logimentor_draft_${state.selectedTrackId || "tms"}_${qId}`;
+  }
+
+  function saveCurrentQuestionDraft(rawVal) {
+    try {
+      const key = getDraftStorageKey(state.currentQIndex);
+      const trimmed = String(rawVal || "");
+      const badge = document.getElementById("draftAutosaveStatus");
+      if (trimmed.trim().length > 0) {
+        sessionStorage.setItem(key, trimmed);
+        if (badge) badge.style.display = "inline-flex";
+      } else {
+        sessionStorage.removeItem(key);
+        if (badge) badge.style.display = "none";
+      }
+    } catch (_) {}
+  }
+
+  function readQuestionDraft(qIdx) {
+    try {
+      return sessionStorage.getItem(getDraftStorageKey(qIdx)) || "";
+    } catch (_) {
+      return "";
+    }
+  }
+
+  function clearQuestionDraft(qIdx) {
+    try {
+      sessionStorage.removeItem(getDraftStorageKey(qIdx));
+      const badge = document.getElementById("draftAutosaveStatus");
+      if (badge) badge.style.display = "none";
+    } catch (_) {}
+  }
+
+  function toggleCaseStudyLightbox(forceState) {
+    if (!el.caseStudyAside) return;
+    const nextOpen =
+      typeof forceState === "boolean"
+        ? forceState
+        : !el.caseStudyAside.classList.contains("case-lightbox-open");
+    el.caseStudyAside.classList.toggle("case-lightbox-open", nextOpen);
+    document.body.classList.toggle("case-lightbox-active", nextOpen);
+    const btn = document.getElementById("btnToggleCaseLightbox");
+    if (btn) {
+      btn.textContent = nextOpen ? "✕ Thu nhỏ" : "🔍 Phóng to";
+    }
   }
 
   function updateStarBadges(text) {
@@ -2888,9 +2942,11 @@ Hãy đóng vai Quản lý Vận hành phỏng vấn: nhận xét ngắn gọn 1
 
     if (el.keywordHintPanel) el.keywordHintPanel.style.display = "none";
     if (el.answerTranscriptInput) {
-      const prevSaved = state.qaAnswersByQ[qIdx]?.userAnswer || "";
+      const prevSaved = state.qaAnswersByQ[qIdx]?.userAnswer || readQuestionDraft(qIdx) || "";
       el.answerTranscriptInput.value = prevSaved;
       updateStarBadges(prevSaved);
+      const badge = document.getElementById("draftAutosaveStatus");
+      if (badge) badge.style.display = prevSaved.trim() ? "inline-flex" : "none";
     }
     state.committedSpeechPrefix = "";
     state.firstTypedOrSpokenAt = 0;
@@ -2983,6 +3039,7 @@ Hãy đóng vai Quản lý Vận hành phỏng vấn: nhận xét ngắn gọn 1
       el.caseStudyAside.classList.remove("sheet-open");
     }
     if (!hasBoard) {
+      toggleCaseStudyLightbox(false);
       if (el.caseBoardTableMount) el.caseBoardTableMount.innerHTML = "";
       if (el.caseNotesList) el.caseNotesList.innerHTML = "";
       return;
@@ -3139,6 +3196,7 @@ Hãy đóng vai Quản lý Vận hành phỏng vấn: nhận xét ngắn gọn 1
 
       el.caseBoardTableMount.querySelectorAll("tbody tr").forEach(tr => {
         tr.addEventListener("click", () => {
+          tr.classList.toggle("case-row-highlighted");
           const rIdx = parseInt(tr.getAttribute("data-ridx"), 10);
           const rData = (board.table_rows || [])[rIdx];
           if (!rData || !el.scratchpadTextarea) return;
@@ -3149,7 +3207,6 @@ Hãy đóng vai Quản lý Vận hành phỏng vấn: nhận xét ngắn gọn 1
               line;
           }
           switchUtilityTab("scratchpad");
-          switchCsWorkspaceTab("tools");
         });
       });
     }
@@ -3458,6 +3515,7 @@ Hãy đóng vai Quản lý Vận hành phỏng vấn: nhận xét ngắn gọn 1
 
     state.isAnalyzing = false;
     if (el.btnSubmitAnswer) el.btnSubmitAnswer.disabled = false;
+    clearQuestionDraft(qIdx);
 
     if (!rawInput) {
       if (el.answerTranscriptInput) el.answerTranscriptInput.focus();
@@ -4731,6 +4789,57 @@ QUY TẮC:
     "Root Cause Analysis": "Rèn tư duy 5-Why tìm nguyên nhân gốc thay vì chỉ xử lý bề mặt."
   };
 
+  const TEACHER_GRADE_OVERRIDES_KEY = "logimentor_grade_overrides_v1";
+
+  function makeTeacherOverrideId(mssv, trackId) {
+    const cleanMssv = String(mssv || "SV").trim().toUpperCase().replace(/[^A-Z0-9_-]/g, "");
+    const cleanTrack = String(trackId || "ALL").trim().toUpperCase().replace(/[^A-Z0-9_-]/g, "");
+    return `govr_${cleanMssv}_${cleanTrack}`;
+  }
+
+  function getSavedTeacherGradeOverrides() {
+    try {
+      const raw = localStorage.getItem(TEACHER_GRADE_OVERRIDES_KEY);
+      if (raw) {
+        const parsed = JSON.parse(raw);
+        if (parsed && typeof parsed === "object") return parsed;
+      }
+    } catch (_) {}
+    return {};
+  }
+
+  function saveTeacherGradeOverrides(mapObj) {
+    try {
+      localStorage.setItem(TEACHER_GRADE_OVERRIDES_KEY, JSON.stringify(mapObj || {}));
+    } catch (_) {}
+  }
+
+  function applyTeacherOverridesToRoster(list) {
+    const overrides = getSavedTeacherGradeOverrides();
+    return (list || []).map(st => {
+      const ovrId = makeTeacherOverrideId(st.mssv, st.trackId);
+      const ovr = overrides[ovrId];
+      const aiScore = Number(st.totalScore) || 0;
+      if (ovr && Number.isFinite(Number(ovr.overrideScore))) {
+        const finalScore = Math.max(0, Math.min(100, Math.round(Number(ovr.overrideScore))));
+        return {
+          ...st,
+          aiOriginalScore: aiScore,
+          totalScore: finalScore,
+          hasTeacherOverride: true,
+          teacherNote: String(ovr.teacherNote || "").trim(),
+          overrideUpdatedAt: ovr.updatedAt || ""
+        };
+      }
+      return {
+        ...st,
+        aiOriginalScore: aiScore,
+        hasTeacherOverride: false,
+        teacherNote: ""
+      };
+    });
+  }
+
   function getMergedTeacherRoster() {
     // 1. Nếu đã kết nối Supabase Cloud và có bài làm thật từ các máy sinh viên -> nhóm theo MSSV
     if (state.isCloudConnected && Array.isArray(state.cloudTeacherSessions) && state.cloudTeacherSessions.length > 0) {
@@ -4771,7 +4880,7 @@ QUY TẮC:
           });
         }
       });
-      return Array.from(grouped.values());
+      return applyTeacherOverridesToRoster(Array.from(grouped.values()));
     }
 
     // 2. Fallback khi chạy Local / Demo (chưa kết nối Cloud): gộp phiên vừa luyện cục bộ + danh sách mẫu
@@ -4812,7 +4921,7 @@ QUY TẮC:
       };
     });
 
-    return [...localMapped, ...baseRoster];
+    return applyTeacherOverridesToRoster([...localMapped, ...baseRoster]);
   }
 
   function getFilteredTeacherRoster() {
@@ -4891,6 +5000,9 @@ QUY TẮC:
             const liveBadge = st.isLiveSession
               ? `<span style="font-size:0.68rem; background:#DCFCE7; color:#15803D; padding:1px 5px; border-radius:4px; margin-left:4px;">Mới</span>`
               : "";
+            const gvBadge = st.hasTeacherOverride
+              ? `<span class="t-gv-badge" title="Điểm gốc AI: ${st.aiOriginalScore}/100 — Đã hiệu chỉnh bởi Giảng viên">GV</span>`
+              : "";
             return `
               <tr>
                 <td>
@@ -4903,7 +5015,7 @@ QUY TẮC:
                 </td>
                 <td style="text-align:center;" class="tabular-nums">${Number(st.sessionsCount) || 1}</td>
                 <td style="text-align:center;">
-                  <span class="t-score-pill ${scoreCls} tabular-nums">${score}</span>
+                  <span class="t-score-pill ${scoreCls} tabular-nums">${score}</span>${gvBadge}
                 </td>
                 <td class="t-radar-mini tabular-nums">
                   ${r.domain_knowledge || 0} · ${r.case_study_solving || 0} · ${r.kpi_data_thinking || 0} · ${r.communication_star || 0}
@@ -4974,15 +5086,22 @@ QUY TẮC:
     }
   }
 
+  let activeModalStudentRef = null;
+
   function openTeacherStudentModal(student) {
     if (!student || !el.teacherStudentModal) return;
+    activeModalStudentRef = student;
     if (el.tsModalMssvBadge) el.tsModalMssvBadge.textContent = student.mssv;
     if (el.tsModalTrackBadge) el.tsModalTrackBadge.textContent = `${student.trackId} • ${student.level}`;
     if (el.tsModalStudentName) el.tsModalStudentName.textContent = student.name;
     if (el.tsModalMetaSub) {
       el.tsModalMetaSub.textContent = `${student.email} • ${student.sessionsCount} buổi đã luyện • Gần nhất: ${student.lastDate}`;
     }
-    if (el.tsModalTotalScore) el.tsModalTotalScore.textContent = `${student.totalScore}/100`;
+    if (el.tsModalTotalScore) {
+      el.tsModalTotalScore.textContent = student.hasTeacherOverride
+        ? `${student.totalScore}/100 (AI: ${student.aiOriginalScore})`
+        : `${student.totalScore}/100`;
+    }
     if (el.tsModalRadarMount) el.tsModalRadarMount.innerHTML = buildFourAxisRadarSvg(student.radarScores);
     if (el.tsModalRadarBarsMount) el.tsModalRadarBarsMount.innerHTML = buildRadarBarsHtml(student.radarScores);
 
@@ -5001,8 +5120,21 @@ QUY TẮC:
           : `<span style="font-size:0.78rem; color:#059669;">Không thiếu từ khóa trọng tâm</span>`;
     }
     if (el.tsModalFeedbackBox) {
-      el.tsModalFeedbackBox.innerHTML = `<strong>Nhận xét AI Mentor:</strong> ${escapeHtml(student.feedback || "")}`;
+      const gvNoteHtml = student.teacherNote
+        ? `<div style="margin-top:0.4rem; color:#1D4ED8;"><strong>Nhận xét Giảng viên:</strong> ${escapeHtml(student.teacherNote)}</div>`
+        : "";
+      el.tsModalFeedbackBox.innerHTML = `<strong>Nhận xét AI Mentor:</strong> ${escapeHtml(student.feedback || "")}${gvNoteHtml}`;
     }
+
+    const scoreInput = document.getElementById("tsTeacherOverrideScore");
+    const noteInput = document.getElementById("tsTeacherOverrideNote");
+    const savedBadge = document.getElementById("tsOverrideSavedBadge");
+    const msgEl = document.getElementById("tsOverrideFeedbackMsg");
+    if (scoreInput) scoreInput.value = student.hasTeacherOverride ? String(student.totalScore) : String(student.aiOriginalScore ?? student.totalScore ?? "");
+    if (noteInput) noteInput.value = student.teacherNote || "";
+    if (savedBadge) savedBadge.style.display = student.hasTeacherOverride ? "inline-flex" : "none";
+    if (msgEl) msgEl.textContent = "";
+
     el.teacherStudentModal.classList.add("open");
   }
 
@@ -5016,7 +5148,9 @@ QUY TẮC:
       "Mang nganh",
       "Cap do",
       "So buoi da tap",
-      "Diem tong (0-100)",
+      "Diem AI goc (0-100)",
+      "Diem chot Hoc phan (0-100)",
+      "Nhan xet Giang vien",
       "Kien thuc nghiep vu",
       "Xu ly tinh huong",
       "Tu duy KPI/So lieu",
@@ -5041,7 +5175,9 @@ QUY TẮC:
         st.trackId,
         st.level,
         st.sessionsCount || 1,
+        st.aiOriginalScore ?? st.totalScore ?? 0,
         st.totalScore || 0,
+        st.teacherNote || "",
         r.domain_knowledge || 0,
         r.case_study_solving || 0,
         r.kpi_data_thinking || 0,
@@ -5368,6 +5504,7 @@ QUY TẮC:
           state.firstTypedOrSpokenAt = Date.now();
         }
         updateStarBadges(el.answerTranscriptInput.value);
+        saveCurrentQuestionDraft(el.answerTranscriptInput.value);
       });
     }
     if (el.scratchpadTextarea) {
@@ -5381,6 +5518,7 @@ QUY TẮC:
           el.answerTranscriptInput.value = "";
           state.committedSpeechPrefix = "";
           updateStarBadges("");
+          clearQuestionDraft(state.currentQIndex);
           el.answerTranscriptInput.focus();
         }
       });
@@ -5429,7 +5567,23 @@ QUY TẮC:
       });
     }
 
+    const btnZoomCase = document.getElementById("btnToggleCaseLightbox");
+    if (btnZoomCase) {
+      btnZoomCase.addEventListener("click", () => toggleCaseStudyLightbox());
+    }
+    if (el.caseStudyAside) {
+      el.caseStudyAside.addEventListener("click", e => {
+        if (e.target === el.caseStudyAside && el.caseStudyAside.classList.contains("case-lightbox-open")) {
+          toggleCaseStudyLightbox(false);
+        }
+      });
+    }
+
     document.addEventListener("keydown", e => {
+      if (e.key === "Escape" && el.caseStudyAside?.classList.contains("case-lightbox-open")) {
+        toggleCaseStudyLightbox(false);
+        return;
+      }
       if (state.currentView === "interview" && e.altKey && (e.key === "m" || e.key === "M")) {
         e.preventDefault();
         toggleMicForTextarea(el.answerTranscriptInput);
@@ -5698,6 +5852,19 @@ QUY TẮC:
         saveCustomCases(data.cases);
       }
 
+      if (Array.isArray(data.gradeOverrides)) {
+        const localMap = getSavedTeacherGradeOverrides();
+        data.gradeOverrides.forEach(ovr => {
+          if (ovr && ovr.id && Number.isFinite(Number(ovr.overrideScore))) {
+            localMap[ovr.id] = ovr;
+          }
+        });
+        saveTeacherGradeOverrides(localMap);
+        if (state.currentView === "teacher") {
+          renderTeacherPortal();
+        }
+      }
+
       hydrateCustomTeacherCases();
       renderDomainsGrid();
       renderTeacherLessonsList();
@@ -5935,6 +6102,96 @@ QUY TẮC:
             : "✓ Đã thêm Case Study vào chuyên ngành!";
           setTimeout(() => { fb.textContent = ""; }, 4000);
         }
+      });
+    }
+
+    const btnSaveOvr = document.getElementById("btnSaveTeacherOverride");
+    const btnClearOvr = document.getElementById("btnClearTeacherOverride");
+    if (btnSaveOvr) {
+      btnSaveOvr.addEventListener("click", async () => {
+        if (!activeModalStudentRef) return;
+        const scoreInput = document.getElementById("tsTeacherOverrideScore");
+        const noteInput = document.getElementById("tsTeacherOverrideNote");
+        const msgEl = document.getElementById("tsOverrideFeedbackMsg");
+        const savedBadge = document.getElementById("tsOverrideSavedBadge");
+
+        const parsedScore = Number(scoreInput?.value);
+        if (!Number.isFinite(parsedScore) || parsedScore < 0 || parsedScore > 100) {
+          if (msgEl) msgEl.textContent = "⚠ Vui lòng nhập điểm từ 0 đến 100.";
+          return;
+        }
+        const finalScore = Math.round(parsedScore);
+        const note = String(noteInput?.value || "").trim().slice(0, 320);
+        const ovrId = makeTeacherOverrideId(activeModalStudentRef.mssv, activeModalStudentRef.trackId);
+
+        const ovrItem = {
+          id: ovrId,
+          mssv: activeModalStudentRef.mssv,
+          studentName: activeModalStudentRef.name,
+          trackId: activeModalStudentRef.trackId,
+          level: activeModalStudentRef.level,
+          overrideScore: finalScore,
+          teacherNote: note,
+          updatedAt: new Date().toLocaleString("vi-VN")
+        };
+
+        const mapObj = getSavedTeacherGradeOverrides();
+        mapObj[ovrId] = ovrItem;
+        saveTeacherGradeOverrides(mapObj);
+
+        activeModalStudentRef.hasTeacherOverride = true;
+        activeModalStudentRef.totalScore = finalScore;
+        activeModalStudentRef.teacherNote = note;
+
+        if (el.tsModalTotalScore) {
+          el.tsModalTotalScore.textContent = `${finalScore}/100 (AI: ${activeModalStudentRef.aiOriginalScore})`;
+        }
+        if (el.tsModalFeedbackBox) {
+          const gvNoteHtml = note
+            ? `<div style="margin-top:0.4rem; color:#1D4ED8;"><strong>Nhận xét Giảng viên:</strong> ${escapeHtml(note)}</div>`
+            : "";
+          el.tsModalFeedbackBox.innerHTML = `<strong>Nhận xét AI Mentor:</strong> ${escapeHtml(activeModalStudentRef.feedback || "")}${gvNoteHtml}`;
+        }
+        if (savedBadge) savedBadge.style.display = "inline-flex";
+        renderTeacherPortal();
+
+        const synced = await pushTeacherContentToCloud("save_grade_override", ovrItem);
+        if (msgEl) {
+          msgEl.textContent = synced
+            ? "✓ Đã lưu & đồng bộ điểm GV lên Cloud!"
+            : "✓ Đã lưu điểm hiệu chỉnh!";
+        }
+      });
+    }
+
+    if (btnClearOvr) {
+      btnClearOvr.addEventListener("click", async () => {
+        if (!activeModalStudentRef) return;
+        const ovrId = makeTeacherOverrideId(activeModalStudentRef.mssv, activeModalStudentRef.trackId);
+        const mapObj = getSavedTeacherGradeOverrides();
+        delete mapObj[ovrId];
+        saveTeacherGradeOverrides(mapObj);
+
+        const restoredScore = activeModalStudentRef.aiOriginalScore ?? activeModalStudentRef.totalScore ?? 0;
+        activeModalStudentRef.hasTeacherOverride = false;
+        activeModalStudentRef.totalScore = restoredScore;
+        activeModalStudentRef.teacherNote = "";
+
+        const scoreInput = document.getElementById("tsTeacherOverrideScore");
+        const noteInput = document.getElementById("tsTeacherOverrideNote");
+        const savedBadge = document.getElementById("tsOverrideSavedBadge");
+        const msgEl = document.getElementById("tsOverrideFeedbackMsg");
+        if (scoreInput) scoreInput.value = String(restoredScore);
+        if (noteInput) noteInput.value = "";
+        if (savedBadge) savedBadge.style.display = "none";
+        if (el.tsModalTotalScore) el.tsModalTotalScore.textContent = `${restoredScore}/100`;
+        if (el.tsModalFeedbackBox) {
+          el.tsModalFeedbackBox.innerHTML = `<strong>Nhận xét AI Mentor:</strong> ${escapeHtml(activeModalStudentRef.feedback || "")}`;
+        }
+        renderTeacherPortal();
+
+        await pushTeacherContentToCloud("delete", { targetId: ovrId });
+        if (msgEl) msgEl.textContent = "↺ Đã khôi phục điểm gốc của AI.";
       });
     }
   }

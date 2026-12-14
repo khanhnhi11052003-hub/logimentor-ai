@@ -8,6 +8,8 @@
  *   3. Warm Serverless Cache (LRU 48 mục) giúp lớp 40+ sinh viên phát câu hỏi chuẩn tức thì (< 50ms, 0 quota).
  */
 
+import { enforceRateLimit } from "../_rate-limit.js";
+
 const ALLOWED_VOICES = new Set([
   "Aoede",
   "Charon",
@@ -408,6 +410,15 @@ export default async function handler(req, res) {
       res.setHeader("Cache-Control", "public, max-age=86400");
       return res.status(200).send(cachedHit.buffer);
     }
+
+    // Chỉ tính hạn mức Rate Limit khi CACHE MISS để 40+ sinh viên cùng lớp nghe câu hỏi chuẩn không tốn quota
+    const allowed = await enforceRateLimit(req, res, {
+      namespace: "tts-miss",
+      maxRequests: 140,
+      windowMs: 10 * 60 * 1000,
+      scope: "ip"
+    });
+    if (!allowed) return;
 
     let lastStatus = 500;
     let lastErrorText = "";

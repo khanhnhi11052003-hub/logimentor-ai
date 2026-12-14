@@ -7,7 +7,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;600;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="styles.css?v=20261214f" />
+  <link rel="stylesheet" href="styles.css?v=20261214g" />
 </head>
 <body>
 
@@ -887,6 +887,7 @@
             <div class="composer-footer">
               <div class="composer-meta-hint" id="micLiveNotice">
                 Không tự động ngắt câu khi im lặng — bạn hoàn toàn làm chủ lượt trả lời.
+                <span class="draft-autosave-pill" id="draftAutosaveStatus" style="display:none;">✓ Đã tự lưu nháp</span>
               </div>
               <div class="composer-actions">
                 <button type="button" class="btn-ghost-sm" id="btnClearTranscript">Xóa nháp</button>
@@ -922,6 +923,7 @@
                 <button type="button" class="cs-ws-tab active" data-cs-tab="board" id="csTabBtnBoard">📊 Bảng số liệu</button>
                 <button type="button" class="cs-ws-tab" data-cs-tab="docs" id="csTabBtnDocs" style="display:none;">📄 Chứng từ</button>
                 <button type="button" class="cs-ws-tab" data-cs-tab="tools" id="csTabBtnTools">🧮 Máy tính &amp; Nháp</button>
+                <button type="button" class="btn-case-zoom" id="btnToggleCaseLightbox" title="Phóng to toàn màn hình để soi chứng từ & bảng số liệu (Phím ESC để đóng)">🔍 Phóng to</button>
               </div>
             </div>
 
@@ -1660,6 +1662,28 @@
             <div class="kw-tags-row" id="tsModalMissingKws"></div>
           </div>
           <div class="ts-feedback-box" id="tsModalFeedbackBox"></div>
+
+          <div class="ts-override-card" id="tsOverrideCard">
+            <div class="ts-override-head">
+              <h4>✏️ Giảng viên Hiệu chỉnh Điểm &amp; Nhận xét Học phần</h4>
+              <span class="ts-override-badge" id="tsOverrideSavedBadge" style="display:none;">Đã hiệu chỉnh</span>
+            </div>
+            <div class="ts-override-form">
+              <div class="ts-override-score-field">
+                <label for="tsTeacherOverrideScore">Điểm GV chốt (0–100)</label>
+                <input type="number" id="tsTeacherOverrideScore" min="0" max="100" step="1" class="form-input tabular-nums" placeholder="VD: 85" />
+              </div>
+              <div class="ts-override-note-field">
+                <label for="tsTeacherOverrideNote">Nhận xét chuyên môn của Thầy/Cô</label>
+                <input type="text" id="tsTeacherOverrideNote" maxlength="320" class="form-input" placeholder="VD: Tính đúng DEM/DET, cần nói rõ điều kiện C/O Form E..." />
+              </div>
+            </div>
+            <div class="ts-override-actions">
+              <span class="ts-override-msg" id="tsOverrideFeedbackMsg"></span>
+              <button type="button" class="btn-ghost-sm" id="btnClearTeacherOverride">Khôi phục điểm AI</button>
+              <button type="button" class="btn-primary-cta btn-sm-cta" id="btnSaveTeacherOverride">Lưu điểm GV</button>
+            </div>
+          </div>
         </div>
       </div>
 
@@ -1832,9 +1856,9 @@
   <script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/ScrollTrigger.min.js" defer></script>
   <script src="https://cdn.jsdelivr.net/npm/lenis@1.1.18/dist/lenis.min.js" defer></script>
 
-  <script src="data.js?v=20261214f"></script>
-  <script src="live-voice.js?v=20261214f"></script>
-  <script src="app.js?v=20261214f"></script>
-  <script src="hero-particles.js?v=20261214f" defer></script>
+  <script src="data.js?v=20261214g"></script>
+  <script src="live-voice.js?v=20261214g"></script>
+  <script src="app.js?v=20261214g"></script>
+  <script src="hero-particles.js?v=20261214g" defer></script>
 </body>
 </html>

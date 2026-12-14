@@ -7,6 +7,7 @@
  */
 
 import crypto from "crypto";
+import { enforceRateLimit } from "./_rate-limit.js";
 
 function getTeacherPasscode() {
   return (
@@ -71,14 +72,24 @@ export default async function handler(req, res) {
   }
 
   if (req.method === "POST") {
+    const allowed = await enforceRateLimit(req, res, {
+      namespace: "teacher-auth",
+      maxRequests: 10,
+      windowMs: 15 * 60 * 1000,
+      scope: "ip-ua",
+      customMessage: "Quá nhiều lần thử mã Giảng viên. Vui lòng đợi vài phút rồi thử lại."
+    });
+    if (!allowed) return;
+
     try {
       const body = typeof req.body === "string" ? JSON.parse(req.body) : req.body || {};
       const inputPasscode = String(body.passcode || "").trim();
       const expected = getTeacherPasscode();
 
-      const a = Buffer.from(inputPasscode);
-      const b = Buffer.from(expected);
-      const matched = a.length === b.length && crypto.timingSafeEqual(a, b);
+      // So sánh SHA-256 constant-time để không lộ độ dài mật khẩu qua timing side-channel
+      const aHash = crypto.createHash("sha256").update(inputPasscode, "utf8").digest();
+      const bHash = crypto.createHash("sha256").update(expected, "utf8").digest();
+      const matched = inputPasscode.length > 0 && crypto.timingSafeEqual(aHash, bHash);
 
       if (!matched) {
         return res.status(401).json({

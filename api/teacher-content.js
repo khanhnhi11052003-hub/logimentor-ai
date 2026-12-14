@@ -70,9 +70,10 @@ export default async function handler(req, res) {
       const seenIds = new Set();
       const lessons = [];
       const cases = [];
+      const gradeOverrides = [];
 
       rows.forEach(r => {
-        if (r.mssv !== "LESSON" && r.mssv !== "CASE") return;
+        if (r.mssv !== "LESSON" && r.mssv !== "CASE" && r.mssv !== "GRADE_OVR") return;
         let parsed = null;
         try {
           parsed = JSON.parse(r.feedback || "{}");
@@ -87,13 +88,16 @@ export default async function handler(req, res) {
           lessons.push(parsed);
         } else if (r.mssv === "CASE") {
           cases.push(parsed);
+        } else if (r.mssv === "GRADE_OVR") {
+          gradeOverrides.push(parsed);
         }
       });
 
       return res.status(200).json({
         ok: true,
         lessons,
-        cases
+        cases,
+        gradeOverrides
       });
     }
 
@@ -143,22 +147,25 @@ export default async function handler(req, res) {
         return res.status(200).json({ ok: true, deletedId: targetId });
       }
 
-      if (action === "save_lesson" || action === "save_case") {
+      if (action === "save_lesson" || action === "save_case" || action === "save_grade_override") {
         const item = body.item || {};
         const isLesson = action === "save_lesson";
-        const itemId = String(item.id || `${isLesson ? "lesson" : "custom_case"}_${Date.now()}`).trim();
+        const isGradeOverride = action === "save_grade_override";
+        const itemId = String(
+          item.id || `${isLesson ? "lesson" : isGradeOverride ? "govr" : "custom_case"}_${Date.now()}`
+        ).trim();
         item.id = itemId;
 
         const rowPayload = {
-          session_id: `sys_${itemId}`.slice(0, 95),
+          session_id: (isGradeOverride ? `sys_${itemId}_${Date.now()}` : `sys_${itemId}`).slice(0, 95),
           class_code: SYS_CLASS_CODE,
-          mssv: isLesson ? "LESSON" : "CASE",
-          student_name: String(item.title || "Nội dung Giảng viên").slice(0, 120),
+          mssv: isLesson ? "LESSON" : isGradeOverride ? "GRADE_OVR" : "CASE",
+          student_name: String(item.title || item.studentName || "Nội dung Giảng viên").slice(0, 120),
           student_email: "",
           track_id: String(item.trackId || "tms").slice(0, 32),
           level: String(item.level || "Junior").slice(0, 32),
           language: "vi",
-          total_score: 100,
+          total_score: Number.isFinite(Number(item.overrideScore)) ? Number(item.overrideScore) : 100,
           feedback: JSON.stringify(item)
         };
 

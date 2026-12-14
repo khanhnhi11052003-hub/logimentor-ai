@@ -9,6 +9,12 @@
  *   có thời hạn mở phiên mới 2 phút (`newSessionExpireTime`) và hiệu lực tối đa 30 phút (`expireTime`).
  */
 
+import {
+  enforceRateLimit,
+  sanitizeUntrustedText,
+  ANTI_PROMPT_INJECTION_CLAUSE
+} from "../_rate-limit.js";
+
 const ALLOWED_VOICES = new Set([
   "Aoede",
   "Charon",
@@ -65,8 +71,9 @@ function buildLogisticsLiveSystemInstruction({
     );
   }
   if (caseContext) {
-    parts.push(`LECTURER CASE STUDY DATA & REFERENCE CONTEXT:\n${String(caseContext).slice(0, 3500)}`);
+    parts.push(`LECTURER CASE STUDY DATA & REFERENCE CONTEXT:\n${sanitizeUntrustedText(caseContext, 3500)}`);
   }
+  parts.push(ANTI_PROMPT_INJECTION_CLAUSE.trim());
   return parts.join("\n\n");
 }
 
@@ -143,6 +150,14 @@ export default async function handler(req, res) {
     return res.status(405).json({ error: "Method Not Allowed. Use POST /api/ai/live-token" });
   }
 
+  const allowed = await enforceRateLimit(req, res, {
+    namespace: "live-token",
+    maxRequests: 90,
+    windowMs: 10 * 60 * 1000,
+    scope: "ip"
+  });
+  if (!allowed) return;
+
   try {
     const body = typeof req.body === "string" ? JSON.parse(req.body) : req.body || {};
     const apiKey = (
@@ -169,11 +184,11 @@ export default async function handler(req, res) {
     const systemInstruction = buildLogisticsLiveSystemInstruction({
       lang,
       level,
-      roleTitle: String(body.roleTitle || "Logistics & Supply Chain"),
-      mentorName: String(body.mentorName || "AI Mentor LogiMentor"),
-      questionTitle: String(body.questionTitle || ""),
-      questionPrompt: String(body.questionPrompt || ""),
-      caseContext: String(body.caseContext || ""),
+      roleTitle: sanitizeUntrustedText(body.roleTitle || "Logistics & Supply Chain", 140),
+      mentorName: sanitizeUntrustedText(body.mentorName || "AI Mentor LogiMentor", 100),
+      questionTitle: sanitizeUntrustedText(body.questionTitle || "", 240),
+      questionPrompt: sanitizeUntrustedText(body.questionPrompt || "", 1800),
+      caseContext: sanitizeUntrustedText(body.caseContext || "", 3500),
       practiceMode: String(body.practiceMode || "practice")
     });
 

@@ -199,20 +199,20 @@
       const animState = { scatterMix: 0, convergeMix: 0, introRotationY: 0.6 };
       if (gsap) {
         const tl = gsap.timeline();
-        tl.to(animState, { scatterMix: 1, introRotationY: 0.25, duration: 0.68, ease: "power2.out" })
-          .to(animState, { convergeMix: 1, introRotationY: 0, duration: 1.65, ease: "power3.inOut" }, "-=0.1")
+        tl.to(animState, { scatterMix: 1, introRotationY: 0.25, duration: 0.95, ease: "power2.out" })
+          .to(animState, { convergeMix: 1, introRotationY: 0, duration: 2.05, ease: "power3.inOut" }, "-=0.15")
           .call(() => {
-            setTimeout(dismissSplash, 1150);
+            setTimeout(dismissSplash, 3500);
           });
       } else {
         setTimeout(() => {
           animState.scatterMix = 1;
-        }, 550);
+        }, 700);
         setTimeout(() => {
           animState.convergeMix = 1;
           animState.introRotationY = 0;
-        }, 1450);
-        setTimeout(dismissSplash, 3400);
+        }, 1800);
+        setTimeout(dismissSplash, 6500);
       }
 
       let targetMouseX = 0;

@@ -7156,3 +7156,17 @@ html[data-theme="dark"] .teacher-table td {
   background: radial-gradient(circle, rgba(73, 185, 213, 0.56) 0%, rgba(40, 119, 199, 0.3) 48%, transparent 74%);
   filter: blur(32px);
 }
+
+
+/* Auto-switch Hero 3D Artwork between Light Mode and Dark Mode */
+.hero-art-dark {
+  display: none !important;
+}
+
+html[data-theme="dark"] .hero-art-light {
+  display: none !important;
+}
+
+html[data-theme="dark"] .hero-art-dark {
+  display: block !important;
+}

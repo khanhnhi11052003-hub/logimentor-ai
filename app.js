@@ -490,7 +490,7 @@
     }
     if (el.apiStatusShortText) {
       el.apiStatusShortText.textContent = isGeminiReady
-        ? "✨ Gemini 2.5 Studio"
+        ? "✨ AI Voice Studio"
         : isCozeReady
         ? "Coze Bot Live"
         : "Cài đặt Voice AI";

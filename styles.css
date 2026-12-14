@@ -6429,3 +6429,26 @@ html.lenis body {
     padding-bottom: 0.55rem;
   }
 }
+
+
+/* Centered Full-Screen 3D Startup Intro Mode */
+.hero-particle-stage.splash-mode {
+  position: fixed;
+  inset: 0;
+  z-index: 9999;
+  width: 100vw;
+  height: 100vh;
+  height: 100dvh;
+  max-width: none;
+  margin: 0;
+  border-radius: 0;
+  border: none;
+  transition: opacity 0.75s cubic-bezier(0.22, 1, 0.36, 1), visibility 0.75s ease, transform 0.75s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.hero-particle-stage.splash-mode.splash-dismissed {
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+  transform: scale(1.03);
+}

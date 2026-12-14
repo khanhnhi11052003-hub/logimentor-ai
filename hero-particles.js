@@ -239,7 +239,7 @@
 
         const visibleHeight = 2 * Math.tan((camera.fov * Math.PI) / 360) * camera.position.z;
         const visibleWidth = visibleHeight * camera.aspect;
-        buildParticleArrays(Math.min(265, Math.max(105, visibleWidth * 0.72)));
+        buildParticleArrays(Math.min(265, Math.max(48, visibleWidth * (isMobile ? 0.84 : 0.72))));
         renderer.setSize(window.innerWidth, window.innerHeight, false);
 
         const geometry = new THREE.BufferGeometry();
@@ -309,7 +309,7 @@
         const ctx2d = canvas.getContext("2d");
         const w = (canvas.width = window.innerWidth);
         const h = (canvas.height = window.innerHeight);
-        buildParticleArrays(Math.min(250, Math.max(105, (w / Math.max(1, h)) * 130)));
+        buildParticleArrays(Math.min(250, Math.max(48, (w / Math.max(1, h)) * 115)));
 
         const startTime = performance.now();
         function tick2d(now) {
@@ -397,7 +397,7 @@
 
     function syncLenisState() {
       if (!lenis) return;
-      const homeVisible = viewHome ? viewHome.classList.contains("active-view") : true;
+      const homeVisible = viewHome ? viewHome.classList.contains("active") : true;
       const anyModalOpen = Boolean(document.querySelector(".modal-overlay.open"));
       if (homeVisible && !anyModalOpen && !isSplashActive) lenis.start();
       else lenis.stop();

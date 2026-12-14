@@ -6452,3 +6452,114 @@ html.lenis body {
   pointer-events: none;
   transform: scale(1.03);
 }
+
+
+/* ============================================================================
+   MOBILE RESPONSIVE HARDENING (360px - 640px - 768px)
+   ============================================================================ */
+.hero-particle-stage.splash-mode {
+  z-index: 99999 !important;
+}
+
+@media (max-width: 768px) {
+  .subheader-divider {
+    display: none !important;
+  }
+
+  .room-progress-meta {
+    flex-wrap: wrap;
+    gap: 0.2rem 0.6rem;
+  }
+
+  .room-progress-count {
+    white-space: nowrap;
+  }
+
+  .user-col-header {
+    flex-wrap: wrap;
+    gap: 0.35rem;
+  }
+
+  .user-col-badge {
+    flex: 1 1 auto;
+    white-space: nowrap;
+  }
+
+  #btnToggleMobileSheet {
+    padding: 0.6rem 0.85rem !important;
+    min-height: 46px;
+    font-size: 0.8rem !important;
+    line-height: 1.25 !important;
+  }
+
+  #mobileSheetToggleLabel {
+    white-space: nowrap !important;
+    flex-shrink: 0 !important;
+  }
+}
+
+@media (max-width: 640px) {
+  .top-navbar-inner {
+    padding: 0 0.65rem !important;
+    gap: 0.4rem !important;
+  }
+
+  .brand-logo {
+    gap: 0.45rem !important;
+    min-width: 0;
+  }
+
+  .brand-logo-mark {
+    width: 30px !important;
+    height: 30px !important;
+    flex-shrink: 0;
+  }
+
+  .brand-name {
+    font-size: 0.94rem !important;
+    white-space: nowrap;
+  }
+
+  .brand-ai-pill {
+    font-size: 0.62rem !important;
+    padding: 0.1rem 0.35rem !important;
+  }
+
+  .navbar-right-pills {
+    gap: 0.4rem !important;
+    flex-shrink: 0 !important;
+  }
+
+  .navbar-right-pills > div {
+    gap: 0.4rem !important;
+  }
+
+  #btnNavStartPractice {
+    padding: 0.36rem 0.62rem !important;
+    font-size: 0.72rem !important;
+    white-space: nowrap !important;
+  }
+
+  .mobile-nav-toggle {
+    width: 32px !important;
+    height: 32px !important;
+    flex-shrink: 0 !important;
+  }
+
+  .hero-badge-pill {
+    font-size: 0.64rem !important;
+    padding: 0.3rem 0.65rem !important;
+    white-space: nowrap !important;
+  }
+
+  .domains-section-surface {
+    padding: 1.15rem 0.75rem !important;
+  }
+}
+
+@media (max-width: 380px) {
+  #btnNavStartPractice {
+    padding: 0.32rem 0.5rem !important;
+    font-size: 0.68rem !important;
+  }
+}

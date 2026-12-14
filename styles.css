@@ -7144,3 +7144,15 @@ html[data-theme="dark"] .teacher-table td {
   color: #E2E8F0 !important;
   border-color: rgba(73, 185, 213, 0.14) !important;
 }
+
+
+/* Luminous Radial Bloom when 10,000 particles converge into "LOGIMENTOR" */
+.hero-particle-radial-glow {
+  transition: transform 0.7s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.6s ease, filter 0.7s ease;
+}
+
+.hero-particle-stage.converged-glow .hero-particle-radial-glow {
+  transform: translate(-50%, -50%) scale(1.32);
+  background: radial-gradient(circle, rgba(73, 185, 213, 0.56) 0%, rgba(40, 119, 199, 0.3) 48%, transparent 74%);
+  filter: blur(32px);
+}

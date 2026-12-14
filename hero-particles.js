@@ -196,13 +196,18 @@
         }
       }
 
-      const animState = { scatterMix: 0, convergeMix: 0, introRotationY: 0.6 };
+      const animState = { scatterMix: 0, convergeMix: 0, introRotationY: 0.6, glowPulse: 0 };
       if (gsap) {
         const tl = gsap.timeline();
         tl.to(animState, { scatterMix: 1, introRotationY: 0.25, duration: 0.75, ease: "power2.out" })
           .to(animState, { convergeMix: 1, introRotationY: 0, duration: 1.75, ease: "power3.inOut" }, "-=0.1")
           .call(() => {
-            setTimeout(dismissSplash, 2600);
+            stage.classList.add("converged-glow");
+          })
+          .to(animState, { glowPulse: 1, duration: 0.45, ease: "power2.out" }, "-=0.2")
+          .to(animState, { glowPulse: 0.6, duration: 0.85, ease: "sine.inOut" })
+          .call(() => {
+            setTimeout(dismissSplash, 1450);
           });
       } else {
         setTimeout(() => {
@@ -211,6 +216,8 @@
         setTimeout(() => {
           animState.convergeMix = 1;
           animState.introRotationY = 0;
+          animState.glowPulse = 0.85;
+          stage.classList.add("converged-glow");
         }, 1500);
         setTimeout(dismissSplash, 5000);
       }
@@ -297,6 +304,11 @@
           }
           posAttr.needsUpdate = true;
 
+          const baseSize = isMobile ? 2.75 : 3.1;
+          const glowBoost = animState.glowPulse * (1.25 + 0.35 * Math.sin(elapsed * 4.5));
+          material.size = baseSize + glowBoost;
+          material.opacity = Math.min(1, 0.86 + animState.glowPulse * 0.14);
+
           rootGroup.rotation.y = animState.introRotationY + Math.sin(elapsed * 0.4) * 0.12 + smoothMouseX * 0.16;
           rootGroup.rotation.x = Math.cos(elapsed * 0.3) * 0.04 - smoothMouseY * 0.1;
           rootGroup.position.x = smoothMouseX * -5;
@@ -336,11 +348,11 @@
             const perspective = fov / Math.max(40, fov - z);
             const sx = w / 2 + x * scaleFactor * perspective;
             const sy = h / 2 - y * scaleFactor * perspective;
-            const r = Math.max(1, 1.8 * perspective);
-            const cr = Math.round(colors[i3] * 255);
-            const cg = Math.round(colors[i3 + 1] * 255);
-            const cb = Math.round(colors[i3 + 2] * 255);
-            ctx2d.fillStyle = `rgba(${cr},${cg},${cb},0.85)`;
+            const r = Math.max(1, (1.8 + animState.glowPulse * 0.9) * perspective);
+            const cr = Math.min(255, Math.round((colors[i3] + animState.glowPulse * 0.22) * 255));
+            const cg = Math.min(255, Math.round((colors[i3 + 1] + animState.glowPulse * 0.2) * 255));
+            const cb = Math.min(255, Math.round((colors[i3 + 2] + animState.glowPulse * 0.15) * 255));
+            ctx2d.fillStyle = `rgba(${cr},${cg},${cb},${Math.min(1, 0.82 + animState.glowPulse * 0.18)})`;
             ctx2d.fillRect(sx, sy, r, r);
           }
         }

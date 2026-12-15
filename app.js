@@ -1269,15 +1269,34 @@
       [/\bDDP\b/g, "giao hàng đã nộp thuế"],
       [/\b3PL\b/gi, "nhà cung cấp dịch vụ hậu cần bên thứ ba"],
       [/\b4PL\b/gi, "đơn vị điều phối chuỗi cung ứng bên thứ tư"],
-      [/\bTEU\b/g, "đơn vị công ten nơ hai mươi phít"],
-      [/\bFEU\b/g, "đơn vị công ten nơ bốn mươi phít"],
+      [/\bTEU\b/g, "đơn vị công ten nơ hai mươi feet"],
+      [/\bFEU\b/g, "đơn vị công ten nơ bốn mươi feet"],
       [/\bCross-docking\b/gi, "luân chuyển hàng trực tiếp qua kho"],
       [/\bLast Mile\b/gi, "giao hàng chặng cuối"],
       [/\bMilk Run\b/gi, "gom hàng theo tuyến vòng"],
-      [/\bLogiMentor AI\b/gi, "Lô gi Men tơ"],
-      [/\bLogiMentor\b/gi, "Lô gi Men tơ"],
+      [/\bLogiMentor AI\b/gi, "LogiMentor"],
       [/\bAI Mentor\b/gi, "người hướng dẫn"],
       [/\bMentor\b/gi, "người hướng dẫn"],
+      [/\bSupply Chain\b/gi, "chuỗi cung ứng"],
+      [/\bE-commerce\b/gi, "thương mại điện tử"],
+      [/\bLogistics\b/gi, "hậu cần"],
+      [/\bWarehouse\b/gi, "kho hàng"],
+      [/\bInventory\b/gi, "tồn kho"],
+      [/\bDelivery\b/gi, "giao hàng"],
+      [/\bFeedback\b/gi, "nhận xét"],
+      [/\bDashboard\b/gi, "bảng điều khiển"],
+      [/\bDeadline\b/gi, "hạn chót"],
+      [/\bDelay\b/gi, "trễ hẹn"],
+      [/\bTarget\b/gi, "mục tiêu"],
+      [/\bAction\b/gi, "hành động"],
+      [/\bResult\b/gi, "kết quả"],
+      [/\bSituation\b/gi, "tình huống"],
+      [/\bTask\b/gi, "nhiệm vụ"],
+      [/\b24\/7\b/g, "hai mươi bốn trên bảy"],
+      [/\b1-1\b/g, "một kèm một"],
+      [/(\d+(?:[.,]\d+)?)\s*đ\b/gi, "$1 đồng"],
+      [/(\d+(?:[.,]\d+)?)\s*kg\b/gi, "$1 ki lô gam"],
+      [/(\d+(?:[.,]\d+)?)\s*km\b/gi, "$1 ki lô mét"],
       [/(\d+(?:[.,]\d+)?)\s*%/g, "$1 phần trăm"],
       [/\bSTAR\b/g, "bốn bước Tình huống, Nhiệm vụ, Hành động và Kết quả"]
     ];
@@ -1840,6 +1859,11 @@
         false
       );
 
+      if (typeof options.onComplete === "function") {
+        options.onComplete();
+        return;
+      }
+
       // Tự động mở Mic đàm thoại rảnh tay (Hands-Free Voice-to-Voice) sau khi qua EchoGate cooldown (480ms)
       if (
         !options.skipAutoListen &&
@@ -1874,8 +1898,9 @@
         true
       );
 
+      const providerTag = state.ttsEngine === "elevenlabs_pro" ? "elevenlabs" : "auto";
       const voiceName = resolveStudioVoiceName(state.selectedLevel, state.studioVoice);
-      const fullCacheKey = `${lang}|${voiceName}|${preparedScript}`;
+      const fullCacheKey = `${providerTag}|${lang}|${voiceName}|${preparedScript}`;
       const isAlreadyCached = geminiTtsBlobCache.has(fullCacheKey);
 
       // Chỉ tách câu khi đoạn văn rất dài (> 650 ký tự) để tránh gọi 2 request song song gây 429 và ngắt mạch cảm xúc
@@ -2311,8 +2336,13 @@
     const anyRemainingIdx = state.questionsPlan.findIndex((_, i) => i !== qIdx && !state.qaAnswersByQ[i]);
     const targetNextIdx = nextUnansweredIdx !== -1 ? nextUnansweredIdx : anyRemainingIdx;
 
+    // Tối ưu độ trễ: nếu đã có draftText rõ ràng (>= 6 từ) từ nhận diện giọng nói/gõ phím,
+    // không cần tải file audio base64 nặng lên /api/ai/voice-turn (rút ngắn ngay 1.5 - 2.5 giây mỗi lượt!).
+    const draftWordCount = String(draftText || "").trim().split(/\s+/).filter(Boolean).length;
+    const shouldAttachAudio = Boolean(audioDataUrl) && draftWordCount < 6;
+
     const payload = {
-      audioDataUrl: audioDataUrl || "",
+      audioDataUrl: shouldAttachAudio ? audioDataUrl : "",
       draftText: draftText || "",
       lang: state.selectedLang,
       level: state.selectedLevel,
@@ -3035,14 +3065,41 @@ Hãy đóng vai Quản lý Vận hành phỏng vấn: nhận xét ngắn gọn 1
     }
 
     const adaptedDisplay = adaptMentorToneByRegion(displayMsg);
-    const adaptedSpoken = adaptMentorToneByRegion(spokenMsg);
     appendChatBubble(
       "ai",
       adaptedDisplay,
       isEn ? `Question ${qIdx + 1}` : isZh ? `第 ${qIdx + 1} 题` : `Câu ${qIdx + 1}`,
       false
     );
-    speakMentorText(adaptedSpoken);
+
+    // Tối ưu tốc độ phản hồi (0ms Cache Hit cho Câu hỏi tiếp theo):
+    // Nếu có lời khen/chuyển ý (leadInSpoken), phát riêng câu ngắn đó (~1 giây) rồi nối ngay câu hỏi đã prefetch sẵn!
+    const cleanLeadSpoken = !isInitialGreeting ? (leadInSpoken || "").trim() : "";
+    if (cleanLeadSpoken) {
+      const baseNextSpoken = isEn
+        ? `Let's move on to Question ${qIdx + 1}. ${qPrompt}`
+        : isZh
+        ? `接下来进入第 ${qIdx + 1} 题：${qPrompt}`
+        : `Tiếp theo là câu hỏi số ${qIdx + 1}: ${q.spoken_vi || qPrompt}`;
+      const adaptedLead = adaptMentorToneByRegion(cleanLeadSpoken);
+      const adaptedBaseNext = adaptMentorToneByRegion(baseNextSpoken);
+      // Kích hoạt tải sẵn câu hỏi tiếp theo song song trong lúc câu khen ngắn đang phát
+      fetchGeminiStudioAudioUrl(
+        prepareCleanSpokenScript(adaptedBaseNext, state.selectedLang),
+        state.selectedLang,
+        state.selectedLevel,
+        state.studioVoice
+      ).catch(() => {});
+      speakMentorText(adaptedLead, {
+        skipAutoListen: true,
+        onComplete: () => {
+          speakMentorText(adaptedBaseNext);
+        }
+      });
+    } else {
+      const adaptedSpoken = adaptMentorToneByRegion(spokenMsg);
+      speakMentorText(adaptedSpoken);
+    }
     prefetchNextQuestionStudioAudio(qIdx + 1);
   }
 

@@ -32,12 +32,12 @@ export default async function handler(req, res) {
     elevenLabsConfigured: hasElevenLabsKey,
     rateLimitProtected: true,
     customPasscodeConfigured: hasCustomPasscode,
-    ttsModel: "gemini-3.8-flash-lite-tts",
+    ttsModel: "gemini-3.8-flash-tts",
     liveModel: "gemini-4-live",
     liveVoiceSupported: hasServerKey,
     ttsFallbackChain: hasElevenLabsKey
-      ? ["gemini-3.8-flash-lite-tts", "gemini-3.8-flash-tts", "gemini-2.5-flash-preview-tts", "eleven_flash_v2_5"]
-      : ["gemini-3.8-flash-lite-tts", "gemini-3.8-flash-tts", "gemini-2.5-flash-preview-tts"],
+      ? ["gemini-3.8-flash-tts", "gemini-3.8-flash-lite-tts", "gemini-2.5-flash-preview-tts", "eleven_multilingual_v2"]
+      : ["gemini-3.8-flash-tts", "gemini-3.8-flash-lite-tts", "gemini-2.5-flash-preview-tts"],
     brainModel: "gemini-3.8-flash",
     voices: ["Aoede", "Charon", "Orus", "Kore", "Puck", "Leda"]
   });

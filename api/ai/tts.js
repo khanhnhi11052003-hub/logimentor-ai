@@ -69,12 +69,12 @@ function buildStyleDirectorPrefix(lang = "vi", level = "Junior") {
   }
 
   if (level === "Intern/Fresher") {
-    return "Warm, gentle, friendly Vietnamese mentor voice, speaking smoothly and conversationally like chatting in person";
+    return "Warm, friendly, expressive native Vietnamese mentor voice, speaking naturally like a real person with clear pronunciation of all Vietnamese tones and gentle pauses at commas and periods";
   }
   if (level === "Senior") {
-    return "Calm, confident, natural Vietnamese executive voice with smooth conversational pacing";
+    return "Calm, poised, expressive native Vietnamese executive interviewer voice with natural intonation, clear articulation of all Vietnamese tones, and smooth conversational pacing";
   }
-  return "Warm, natural, conversational Vietnamese interviewer voice with smooth pacing and human intonation";
+  return "Warm, natural, expressive native Vietnamese interviewer voice with lifelike conversational intonation, clear pronunciation of all Vietnamese tones, and natural breathing pauses";
 }
 
 function pcm16ToWavBuffer(pcmBuffer, sampleRate = 24000, numChannels = 1) {
@@ -286,58 +286,93 @@ async function synthesizeElevenLabs({ elevenKey, rawText, lang, level, requested
     voiceId
   )}?output_format=mp3_44100_128`;
 
-  // Với Tiếng Việt: tắt style=0.0 và nâng stability=0.84 để giọng premade không luyến ngữ điệu tiếng Anh làm sai dấu thanh
+  // Với Tiếng Việt: ưu tiên eleven_multilingual_v2 (phát âm 6 thanh điệu & ngữ điệu tự nhiên hơn hẳn flash_v2_5),
+  // điều chỉnh stability=0.48 + style=0.30 để giọng có ngữ điệu lên xuống tự nhiên, không bị đọc ngang đều đều.
   const isVi = lang !== "en" && lang !== "zh";
-  const voiceSettings = isVi
-    ? {
-        stability: 0.84,
-        similarity_boost: 0.8,
-        style: 0.0,
-        use_speaker_boost: true
-      }
-    : {
-        stability: 0.52,
-        similarity_boost: 0.78,
-        style: 0.2,
-        use_speaker_boost: true
-      };
+  const modelPlan = isVi
+    ? [
+        {
+          model_id: "eleven_multilingual_v2",
+          voice_settings: {
+            stability: 0.48,
+            similarity_boost: 0.78,
+            style: 0.3,
+            use_speaker_boost: true
+          }
+        },
+        {
+          model_id: "eleven_flash_v2_5",
+          language_code: "vi",
+          voice_settings: {
+            stability: 0.55,
+            similarity_boost: 0.78,
+            style: 0.22,
+            use_speaker_boost: true
+          }
+        }
+      ]
+    : [
+        {
+          model_id: "eleven_flash_v2_5",
+          language_code: lang === "en" ? "en" : "zh",
+          voice_settings: {
+            stability: 0.48,
+            similarity_boost: 0.78,
+            style: 0.25,
+            use_speaker_boost: true
+          }
+        }
+      ];
 
-  const resp = await fetch(endpoint, {
-    method: "POST",
-    signal: AbortSignal.timeout(12000),
-    headers: {
-      "Content-Type": "application/json",
-      Accept: "audio/mpeg",
-      "xi-api-key": elevenKey
-    },
-    body: JSON.stringify({
+  let lastStatus = 500;
+  let lastErr = "";
+
+  for (const cfg of modelPlan) {
+    const reqBody = {
       text: rawText,
-      model_id: "eleven_flash_v2_5",
-      language_code: lang === "en" ? "en" : lang === "zh" ? "zh" : "vi",
+      model_id: cfg.model_id,
       apply_text_normalization: "on",
-      voice_settings: voiceSettings
-    })
-  });
+      voice_settings: cfg.voice_settings
+    };
+    if (cfg.language_code) reqBody.language_code = cfg.language_code;
 
-  if (!resp.ok) {
-    const errText = await resp.text();
-    return { ok: false, status: resp.status, error: errText };
+    const resp = await fetch(endpoint, {
+      method: "POST",
+      signal: AbortSignal.timeout(14000),
+      headers: {
+        "Content-Type": "application/json",
+        Accept: "audio/mpeg",
+        "xi-api-key": elevenKey
+      },
+      body: JSON.stringify(reqBody)
+    });
+
+    if (!resp.ok) {
+      lastStatus = resp.status;
+      lastErr = await resp.text();
+      if (resp.status === 401 || resp.status === 402 || resp.status === 403) break;
+      continue;
+    }
+
+    const arrayBuf = await resp.arrayBuffer();
+    const buffer = Buffer.from(arrayBuf);
+    if (!buffer.length) {
+      lastStatus = 502;
+      lastErr = "ElevenLabs returned empty audio buffer";
+      continue;
+    }
+
+    return {
+      ok: true,
+      buffer,
+      contentType: "audio/mpeg",
+      model: cfg.model_id,
+      provider: "elevenlabs",
+      voiceLabel: voiceId
+    };
   }
 
-  const arrayBuf = await resp.arrayBuffer();
-  const buffer = Buffer.from(arrayBuf);
-  if (!buffer.length) {
-    return { ok: false, status: 502, error: "ElevenLabs returned empty audio buffer" };
-  }
-
-  return {
-    ok: true,
-    buffer,
-    contentType: "audio/mpeg",
-    model: "eleven_flash_v2_5",
-    provider: "elevenlabs",
-    voiceLabel: voiceId
-  };
+  return { ok: false, status: lastStatus, error: lastErr };
 }
 
 export default async function handler(req, res) {
@@ -458,11 +493,11 @@ export default async function handler(req, res) {
       }
     }
 
-    // Nhánh 2: Chuỗi Gemini TTS chính (3.8 Flash-Lite GA -> 3.8 Flash GA -> 2.5 Preview Legacy)
+    // Nhánh 2: Chuỗi Gemini TTS chính (Ưu tiên bản đầy đủ 3.8 Flash TTS phát âm chuẩn 6 thanh điệu tiếng Việt -> 3.8 Flash-Lite TTS -> 2.5 Preview)
     if (apiKey) {
       const geminiPlan = [
-        { type: "interactions", model: "gemini-3.8-flash-lite-tts" },
         { type: "interactions", model: "gemini-3.8-flash-tts" },
+        { type: "interactions", model: "gemini-3.8-flash-lite-tts" },
         { type: "legacy", model: "gemini-2.5-flash-preview-tts" }
       ];
 

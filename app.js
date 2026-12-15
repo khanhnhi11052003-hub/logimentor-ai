@@ -2731,6 +2731,118 @@ Hãy đóng vai Quản lý Vận hành phỏng vấn: nhận xét ngắn gọn 1
     }
   }
 
+  // ==================== SMART QUESTION POOL (XOAY VÒNG ĐỀ KHÔNG TRÙNG LẶP) ====================
+  const SEEN_QUESTIONS_STORAGE_KEY = "logimentor_seen_questions_v1";
+
+  function readSeenQuestionsStore() {
+    try {
+      const raw = localStorage.getItem(SEEN_QUESTIONS_STORAGE_KEY);
+      if (raw) {
+        const parsed = JSON.parse(raw);
+        if (parsed && typeof parsed === "object") return parsed;
+      }
+    } catch (_) {}
+    return {};
+  }
+
+  function writeSeenQuestionsStore(store) {
+    try {
+      localStorage.setItem(SEEN_QUESTIONS_STORAGE_KEY, JSON.stringify(store || {}));
+    } catch (_) {}
+  }
+
+  function shuffleArrayCopy(arr) {
+    const out = [...arr];
+    for (let i = out.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      const tmp = out[i];
+      out[i] = out[j];
+      out[j] = tmp;
+    }
+    return out;
+  }
+
+  function buildRotatedSessionQuestions(track, targetCount = 3) {
+    const allPool = JSON.parse(JSON.stringify(track?.questions || []));
+    if (allPool.length <= 1) return allPool;
+
+    const trackKey = String(track?.id || "default");
+    const store = readSeenQuestionsStore();
+    const trackRecord = store[trackKey] && typeof store[trackKey] === "object"
+      ? store[trackKey]
+      : { seenIds: [], lastFirstId: "" };
+
+    let seenSet = new Set(Array.isArray(trackRecord.seenIds) ? trackRecord.seenIds : []);
+    const lastFirstId = String(trackRecord.lastFirstId || "");
+
+    // Lấy điểm lịch sử từng câu của sinh viên để ưu tiên ôn câu còn yếu (< 75 điểm) khi quay vòng
+    const bestScoreByQid = {};
+    getSavedSessions()
+      .filter(s => s.trackId === trackKey)
+      .forEach(s => {
+        const qEvals = s.reportJson?.question_evaluations || s.evaluation?.question_evaluations || [];
+        qEvals.forEach(ev => {
+          if (!ev?.question_id) return;
+          const sc = Number(ev.score) || 0;
+          if (bestScoreByQid[ev.question_id] === undefined || sc > bestScoreByQid[ev.question_id]) {
+            bestScoreByQid[ev.question_id] = sc;
+          }
+        });
+      });
+
+    // Nếu đã làm hết 1 vòng ngân hàng câu hỏi của ngành -> tự động mở vòng mới
+    let unseen = allPool.filter(q => !seenSet.has(q.question_id));
+    if (unseen.length === 0) {
+      seenSet = new Set();
+      unseen = [...allPool];
+    }
+
+    // Ưu tiên Case Study mới của Giảng viên trong nhóm chưa làm, sau đó xáo trộn ngẫu nhiên
+    const unseenCustom = shuffleArrayCopy(unseen.filter(q => q.isCustomTeacherCase));
+    const unseenCore = shuffleArrayCopy(unseen.filter(q => !q.isCustomTeacherCase));
+    const seenWeak = shuffleArrayCopy(
+      allPool.filter(q => seenSet.has(q.question_id) && (bestScoreByQid[q.question_id] ?? 0) < 75)
+    );
+    const seenMastered = shuffleArrayCopy(
+      allPool.filter(q => seenSet.has(q.question_id) && (bestScoreByQid[q.question_id] ?? 0) >= 75)
+    );
+
+    const orderedCandidates = [...unseenCustom, ...unseenCore, ...seenWeak, ...seenMastered];
+    const desiredLen = Math.min(targetCount, allPool.length);
+    const selected = orderedCandidates.slice(0, desiredLen);
+
+    // Đảm bảo trong mỗi buổi luôn có ít nhất 1 câu Case Study nếu chuyên ngành có bảng số liệu
+    const hasCaseInSelected = selected.some(q => Boolean(q.case_study_board));
+    if (!hasCaseInSelected) {
+      const candidateCase = orderedCandidates.slice(desiredLen).find(q => Boolean(q.case_study_board));
+      if (candidateCase && selected.length > 0) {
+        selected[selected.length - 1] = candidateCase;
+      }
+    }
+
+    // Tránh lặp lại đúng câu mở màn của phiên liền trước nếu có từ 2 câu trở lên
+    if (selected.length > 1 && lastFirstId && selected[0].question_id === lastFirstId) {
+      const swapIdx = selected.findIndex((q, idx) => idx > 0 && q.question_id !== lastFirstId);
+      if (swapIdx > 0) {
+        const tmp = selected[0];
+        selected[0] = selected[swapIdx];
+        selected[swapIdx] = tmp;
+      }
+    }
+
+    // Cập nhật bộ nhớ câu hỏi đã gặp cho lần đăng nhập tiếp theo
+    selected.forEach(q => {
+      if (q?.question_id) seenSet.add(q.question_id);
+    });
+    store[trackKey] = {
+      seenIds: Array.from(seenSet).slice(-120),
+      lastFirstId: selected[0]?.question_id || ""
+    };
+    writeSeenQuestionsStore(store);
+
+    return selected;
+  }
+
   // ==================== INTERVIEW ROOM EXECUTION ====================
   function startNewPracticeSession() {
     const track = getActiveTrack();
@@ -2739,7 +2851,7 @@ Hãy đóng vai Quản lý Vận hành phỏng vấn: nhận xét ngắn gọn 1
     const isZh = state.selectedLang === "zh";
 
     state.activeSessionId = `sess-${track.id}-${Date.now().toString().slice(-6)}`;
-    state.questionsPlan = JSON.parse(JSON.stringify(track.questions || []));
+    state.questionsPlan = buildRotatedSessionQuestions(track, 3);
     const caseIdx = state.questionsPlan.findIndex(q => Boolean(q.case_study_board));
     state.currentQIndex = state.startMode === "case_first" && caseIdx !== -1 ? caseIdx : 0;
 

@@ -2900,12 +2900,29 @@ Hãy đóng vai Quản lý Vận hành phỏng vấn: nhận xét ngắn gọn 1
     } catch (_) {}
   }
 
+  let caseStudyPlaceholderNode = null;
+
   function toggleCaseStudyLightbox(forceState) {
     if (!el.caseStudyAside) return;
     const nextOpen =
       typeof forceState === "boolean"
         ? forceState
         : !el.caseStudyAside.classList.contains("case-lightbox-open");
+
+    if (nextOpen) {
+      if (el.caseStudyAside.parentNode && el.caseStudyAside.parentNode !== document.body) {
+        if (!caseStudyPlaceholderNode) {
+          caseStudyPlaceholderNode = document.createComment("case-study-aside-placeholder");
+        }
+        el.caseStudyAside.parentNode.insertBefore(caseStudyPlaceholderNode, el.caseStudyAside);
+        document.body.appendChild(el.caseStudyAside);
+      }
+    } else if (caseStudyPlaceholderNode && caseStudyPlaceholderNode.parentNode) {
+      caseStudyPlaceholderNode.parentNode.insertBefore(el.caseStudyAside, caseStudyPlaceholderNode);
+      caseStudyPlaceholderNode.parentNode.removeChild(caseStudyPlaceholderNode);
+      caseStudyPlaceholderNode = null;
+    }
+
     el.caseStudyAside.classList.toggle("case-lightbox-open", nextOpen);
     document.body.classList.toggle("case-lightbox-active", nextOpen);
     const btn = document.getElementById("btnToggleCaseLightbox");

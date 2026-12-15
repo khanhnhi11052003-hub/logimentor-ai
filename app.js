@@ -1008,19 +1008,25 @@
    * - Ưu tiên số 1: Giọng đa ngôn ngữ Azure Neural Online trên Edge ("Microsoft HoaiMy Online (Natural)", "Microsoft NamMinh Online (Natural)").
    * - Ưu tiên số 2: Cặp giọng song ngữ Chrome ("Google Tiếng Việt" cho mệnh đề Việt + "Google US English" cho thuật ngữ Anh).
    */
-  function pickBestVoices(voices) {
+  function pickBestVoices(voices, preferMale = false) {
     const isLegacyOfflineSapi = v =>
       /Microsoft\s+(An|David|Zira|Mark|Hazel|George)\b/i.test(v.name) && !/Online|Natural/i.test(v.name);
 
-    // 1. Tìm giọng Azure Multilingual Online Natural (đọc tốt cả Việt & Anh trong 1 hơi)
-    const azureViNatural = voices.find(
-      v => v.lang.toLowerCase().startsWith("vi") && /Online.*Natural|HoaiMy|NamMinh/i.test(v.name)
-    );
-    const azureEnNatural = voices.find(
-      v =>
-        v.lang.toLowerCase().startsWith("en") &&
-        /Online.*Natural|Aria|Jenny|Guy|Ava|Andrew/i.test(v.name)
-    );
+    // 1. Tìm giọng Azure Multilingual Online Natural khớp đúng giới tính Mentor (Nam -> NamMinh, Nữ -> HoaiMy)
+    const viGenderRegex = preferMale ? /NamMinh/i : /HoaiMy/i;
+    const azureViNatural =
+      voices.find(v => v.lang.toLowerCase().startsWith("vi") && viGenderRegex.test(v.name)) ||
+      voices.find(
+        v => v.lang.toLowerCase().startsWith("vi") && /Online.*Natural|HoaiMy|NamMinh/i.test(v.name)
+      );
+    const enGenderRegex = preferMale ? /Andrew|Guy/i : /Aria|Jenny|Ava/i;
+    const azureEnNatural =
+      voices.find(v => v.lang.toLowerCase().startsWith("en") && enGenderRegex.test(v.name)) ||
+      voices.find(
+        v =>
+          v.lang.toLowerCase().startsWith("en") &&
+          /Online.*Natural|Aria|Jenny|Guy|Ava|Andrew/i.test(v.name)
+      );
 
     // 2. Tìm giọng Google Neural (Chrome)
     const googleVi = voices.find(
@@ -1047,9 +1053,12 @@
       ? null
       : voices.find(v => v.lang.toLowerCase().startsWith("en"));
 
-    const azureZhNatural = voices.find(
-      v => v.lang.toLowerCase().startsWith("zh") && /Online.*Natural|Xiaoxiao|Yunxi|Yunjian/i.test(v.name)
-    );
+    const zhGenderRegex = preferMale ? /Yunxi|Yunjian/i : /Xiaoxiao/i;
+    const azureZhNatural =
+      voices.find(v => v.lang.toLowerCase().startsWith("zh") && zhGenderRegex.test(v.name)) ||
+      voices.find(
+        v => v.lang.toLowerCase().startsWith("zh") && /Online.*Natural|Xiaoxiao|Yunxi|Yunjian/i.test(v.name)
+      );
     const googleZh = voices.find(
       v => v.lang.toLowerCase().startsWith("zh") && /Google/i.test(v.name) && !isLegacyOfflineSapi(v)
     );
@@ -2050,7 +2059,9 @@
       try { synth.resume(); } catch (_) {}
     }
 
-    const { multilingualViVoice, viVoice, enVoice, zhVoice } = pickBestVoices(voices);
+    const resolvedVoiceForFallback = resolveStudioVoiceName(state.selectedLevel, state.studioVoice);
+    const preferMaleFallback = ["Charon", "Orus", "Puck", "Fenrir"].includes(resolvedVoiceForFallback);
+    const { multilingualViVoice, viVoice, enVoice, zhVoice } = pickBestVoices(voices, preferMaleFallback);
     const hasViVoice = Boolean(multilingualViVoice || viVoice);
     const hasEnVoice = Boolean(enVoice);
     const hasZhVoice = Boolean(zhVoice);

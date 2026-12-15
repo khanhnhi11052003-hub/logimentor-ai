@@ -21,6 +21,15 @@ const ALLOWED_VOICES = new Set([
   "Zephyr"
 ]);
 
+const FEMALE_GEMINI_VOICES = new Set(["Aoede", "Kore", "Leda", "Zephyr"]);
+const MALE_GEMINI_VOICES = new Set(["Charon", "Orus", "Puck", "Fenrir"]);
+
+function resolveVoiceGender(voiceName = "", level = "Junior") {
+  if (FEMALE_GEMINI_VOICES.has(voiceName)) return "female";
+  if (MALE_GEMINI_VOICES.has(voiceName)) return "male";
+  return level === "Intern/Fresher" ? "female" : "male";
+}
+
 function pickDefaultVoiceByLevel(level = "Junior", requestedVoice = "") {
   if (requestedVoice && ALLOWED_VOICES.has(requestedVoice)) {
     return requestedVoice;
@@ -30,51 +39,53 @@ function pickDefaultVoiceByLevel(level = "Junior", requestedVoice = "") {
   return "Charon";
 }
 
-function pickElevenLabsVoiceId(level = "Junior", requestedVoiceId = "", lang = "vi") {
+function pickElevenLabsVoiceId(level = "Junior", requestedVoiceId = "", lang = "vi", voiceName = "") {
   if (requestedVoiceId && /^[A-Za-z0-9_-]{10,64}$/.test(requestedVoiceId)) {
     return requestedVoiceId;
   }
   if (process.env.ELEVENLABS_VOICE_ID && process.env.ELEVENLABS_VOICE_ID.trim()) {
     return process.env.ELEVENLABS_VOICE_ID.trim();
   }
-  // Với Tiếng Việt trên gói Free (chỉ mở nhóm premade gốc Anh), chọn giọng phát âm tròn vành rõ chữ nhất (Alice / River)
-  if (lang === "vi") {
-    if (level === "Senior") return "SAz9YHcvj6GT2YYXdXww"; // River — trung tính, rõ chữ, ít luyến giọng Mỹ
-    return "Xb7hH8MSUJpSbSDYk0k2"; // Alice — giọng giảng viên rõ ràng, giữ dấu thanh Tiếng Việt ổn định nhất trong nhóm premade
+  const gender = resolveVoiceGender(voiceName, level);
+  // Khóa chặt giới tính giọng đọc đồng bộ với Mentor (Nam luôn là giọng Nam, Nữ luôn là giọng Nữ — tuyệt đối không nhảy giới tính khi fallback)
+  if (gender === "female") {
+    return lang === "vi"
+      ? "Xb7hH8MSUJpSbSDYk0k2" // Alice (Nữ — giữ dấu thanh Tiếng Việt rõ nhất trong nhóm premade)
+      : "EXAVITQu4vr4xnSDxMaL"; // Sarah (Nữ)
   }
-  if (level === "Intern/Fresher") return "EXAVITQu4vr4xnSDxMaL"; // Sarah
-  if (level === "Senior") return "JBFqnCBsd6RMkjVDRZzb"; // George
-  return "cjVigY5qzO86Huf0OWal"; // Eric
+  if (level === "Senior") return "JBFqnCBsd6RMkjVDRZzb"; // George (Nam trầm ấm — Quản lý cấp cao)
+  return "cjVigY5qzO86Huf0OWal"; // Eric (Nam tự nhiên — Anh Hoàng Nam)
 }
 
-function buildStyleDirectorPrefix(lang = "vi", level = "Junior") {
+function buildStyleDirectorPrefix(lang = "vi", level = "Junior", voiceName = "") {
+  const gender = resolveVoiceGender(voiceName, level);
   if (lang === "en") {
     if (level === "Intern/Fresher") {
-      return "Warm, friendly, encouraging mentor voice at a natural conversational pace";
+      return `Warm, friendly, encouraging ${gender} mentor voice at a natural conversational pace`;
     }
     if (level === "Senior") {
-      return "Calm, poised, executive director voice with natural conversational flow";
+      return `Calm, poised, executive ${gender} director voice with natural conversational flow`;
     }
-    return "Natural, engaging, conversational interviewer voice at a smooth pace";
+    return `Natural, engaging, conversational ${gender} interviewer voice at a smooth pace`;
   }
 
   if (lang === "zh") {
     if (level === "Intern/Fresher") {
-      return "Warm, friendly, encouraging standard Mandarin Chinese mentor voice at a natural conversational pace";
+      return `Warm, friendly, encouraging standard Mandarin Chinese ${gender} mentor voice at a natural conversational pace`;
     }
     if (level === "Senior") {
-      return "Calm, poised, executive standard Mandarin Chinese voice with natural conversational flow";
+      return `Calm, poised, executive standard Mandarin Chinese ${gender} voice with natural conversational flow`;
     }
-    return "Natural, engaging, conversational standard Mandarin Chinese interviewer voice at a smooth pace";
+    return `Natural, engaging, conversational standard Mandarin Chinese ${gender} interviewer voice at a smooth pace`;
   }
 
   if (level === "Intern/Fresher") {
-    return "Warm, friendly, expressive native Vietnamese mentor voice, speaking naturally like a real person with clear pronunciation of all Vietnamese tones and gentle pauses at commas and periods";
+    return `Warm, friendly, expressive native Vietnamese ${gender} mentor voice, speaking naturally like a real person with clear pronunciation of all Vietnamese tones and gentle pauses at commas and periods`;
   }
   if (level === "Senior") {
-    return "Calm, poised, expressive native Vietnamese executive interviewer voice with natural intonation, clear articulation of all Vietnamese tones, and smooth conversational pacing";
+    return `Calm, poised, expressive native Vietnamese ${gender} executive interviewer voice with natural intonation, clear articulation of all Vietnamese tones, and smooth conversational pacing`;
   }
-  return "Warm, natural, expressive native Vietnamese interviewer voice with lifelike conversational intonation, clear pronunciation of all Vietnamese tones, and natural breathing pauses";
+  return `Warm, natural, expressive native Vietnamese ${gender} interviewer voice with lifelike conversational intonation, clear pronunciation of all Vietnamese tones, and natural breathing pauses`;
 }
 
 function pcm16ToWavBuffer(pcmBuffer, sampleRate = 24000, numChannels = 1) {
@@ -280,8 +291,8 @@ async function synthesizeGemini25Legacy({ apiKey, modelName, fullPrompt, voiceNa
   };
 }
 
-async function synthesizeElevenLabs({ elevenKey, rawText, lang, level, requestedVoiceId }) {
-  const voiceId = pickElevenLabsVoiceId(level, requestedVoiceId, lang);
+async function synthesizeElevenLabs({ elevenKey, rawText, lang, level, requestedVoiceId, voiceName }) {
+  const voiceId = pickElevenLabsVoiceId(level, requestedVoiceId, lang, voiceName);
   const endpoint = `https://api.elevenlabs.io/v1/text-to-speech/${encodeURIComponent(
     voiceId
   )}?output_format=mp3_44100_128`;
@@ -375,18 +386,19 @@ async function synthesizeElevenLabs({ elevenKey, rawText, lang, level, requested
   return { ok: false, status: lastStatus, error: lastErr };
 }
 
-function pickFptAiVoice(level = "Junior", dialect = "neutral") {
+function pickFptAiVoice(level = "Junior", dialect = "neutral", voiceName = "") {
+  const gender = resolveVoiceGender(voiceName, level);
   if (dialect === "south") {
-    return level === "Intern/Fresher" ? "lannhi" : "minhquang";
+    return gender === "female" ? "lannhi" : "minhquang";
   }
   if (dialect === "central") {
-    return "myan";
+    return gender === "female" ? "myan" : "leminh";
   }
-  return level === "Intern/Fresher" ? "banmai" : "leminh";
+  return gender === "female" ? "banmai" : "leminh";
 }
 
-async function synthesizeFptAi({ fptKey, rawText, level, dialect }) {
-  const voice = pickFptAiVoice(level, dialect);
+async function synthesizeFptAi({ fptKey, rawText, level, dialect, voiceName }) {
+  const voice = pickFptAiVoice(level, dialect, voiceName);
   const resp = await fetch("https://api.fpt.ai/hmi/tts/v5", {
     method: "POST",
     signal: AbortSignal.timeout(10000),
@@ -496,8 +508,9 @@ export default async function handler(req, res) {
     const requestedProvider = String(body.provider || "auto").toLowerCase();
     const dialect = String(body.dialect || "neutral").toLowerCase();
     const voiceName = pickDefaultVoiceByLevel(level, String(body.voice || "").trim());
+    const voiceGender = resolveVoiceGender(voiceName, level);
     const requestedElevenVoice = String(body.elevenLabsVoiceId || "").trim();
-    const stylePrefix = buildStyleDirectorPrefix(lang, level);
+    const stylePrefix = buildStyleDirectorPrefix(lang, level, voiceName);
     const fullPrompt = `Say in a ${stylePrefix}: ${rawText}`;
 
     const useFptPrimary = requestedProvider === "fpt_ai" && lang === "vi" && Boolean(fptKey);
@@ -508,15 +521,16 @@ export default async function handler(req, res) {
       : "gemini";
     const cacheVoiceKey =
       cacheProviderKey === "fpt_ai"
-        ? pickFptAiVoice(level, dialect)
+        ? pickFptAiVoice(level, dialect, voiceName)
         : cacheProviderKey === "elevenlabs"
-        ? requestedElevenVoice || pickElevenLabsVoiceId(level, "", lang)
+        ? requestedElevenVoice || pickElevenLabsVoiceId(level, "", lang, voiceName)
         : voiceName;
     const cacheKey = `${cacheProviderKey}|${lang}|${level}|${cacheVoiceKey}|${rawText}`;
     const cachedHit = WARM_TTS_CACHE.get(cacheKey);
     if (cachedHit) {
       res.setHeader("Content-Type", cachedHit.contentType);
       res.setHeader("X-Gemini-Voice", cachedHit.voiceLabel || voiceName);
+      res.setHeader("X-TTS-Gender", voiceGender);
       res.setHeader("X-TTS-Provider", cachedHit.provider || cacheProviderKey);
       res.setHeader("X-TTS-Model", cachedHit.model || "cached");
       res.setHeader("X-TTS-Cache", "HIT");
@@ -546,6 +560,7 @@ export default async function handler(req, res) {
       });
       res.setHeader("Content-Type", result.contentType);
       res.setHeader("X-Gemini-Voice", result.voiceLabel || voiceName);
+      res.setHeader("X-TTS-Gender", voiceGender);
       res.setHeader("X-TTS-Provider", result.provider);
       res.setHeader("X-TTS-Model", result.model);
       res.setHeader("X-TTS-Cache", "MISS");
@@ -556,7 +571,7 @@ export default async function handler(req, res) {
     // Nhánh 0: Nếu chủ động chọn FPT.AI 3 miền bản địa (chỉ áp dụng Tiếng Việt khi có FPT_AI_API_KEY)
     if (useFptPrimary) {
       try {
-        const fptRes = await synthesizeFptAi({ fptKey, rawText, level, dialect });
+        const fptRes = await synthesizeFptAi({ fptKey, rawText, level, dialect, voiceName });
         if (fptRes.ok) return sendSuccess(fptRes);
         lastStatus = fptRes.status;
         lastErrorText = `FPT.AI: ${fptRes.error}`;
@@ -573,7 +588,8 @@ export default async function handler(req, res) {
           rawText,
           lang,
           level,
-          requestedVoiceId: requestedElevenVoice
+          requestedVoiceId: requestedElevenVoice,
+          voiceName
         });
         if (elRes.ok) return sendSuccess(elRes);
         lastStatus = elRes.status;
@@ -632,7 +648,7 @@ export default async function handler(req, res) {
       }
     }
 
-    // Nhánh 3: Auto-Fallback sang ElevenLabs Flash v2.5 nếu Gemini TTS quá tải/429 và server có ELEVENLABS_API_KEY
+    // Nhánh 3: Auto-Fallback sang ElevenLabs nếu Gemini TTS quá tải/429 và server có ELEVENLABS_API_KEY
     if (requestedProvider !== "elevenlabs" && elevenKey) {
       try {
         const elFallback = await synthesizeElevenLabs({
@@ -640,7 +656,8 @@ export default async function handler(req, res) {
           rawText,
           lang,
           level,
-          requestedVoiceId: requestedElevenVoice
+          requestedVoiceId: requestedElevenVoice,
+          voiceName
         });
         if (elFallback.ok) return sendSuccess(elFallback);
         lastStatus = elFallback.status;

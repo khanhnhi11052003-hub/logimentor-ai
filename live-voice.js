@@ -79,7 +79,20 @@
       this.captureCtx = null;
       this.captureStream = null;
       this.captureSource = null;
+      this.captureHighpass = null;
+      this.captureLowpass = null;
       this.captureProcessor = null;
+
+      // Smart Speech-Band VAD + Adaptive Noise Floor + Pre-roll Buffer (tiết kiệm 30-50% token Live & lọc ồn phòng học)
+      this.vadEnabled = true;
+      this.noiseFloorRms = 0.006;
+      this.vadSpeechActive = false;
+      this.vadLastSpeechAt = 0;
+      this.vadHangoverMs = 700;
+      this.vadPreRollFrames = [];
+      this.vadMaxPreRoll = 3;
+      this.vadFramesTotal = 0;
+      this.vadFramesSkipped = 0;
 
       this.playCtx = null;
       this.nextPlayTime = 0;
@@ -324,24 +337,28 @@
         await this.captureCtx.resume();
       }
       this.captureSource = this.captureCtx.createMediaStreamSource(stream);
+
+      // Lọc thông dải giọng nói người (120Hz – 3600Hz) loại bỏ tiếng ù quạt máy lạnh và tạp âm cao tần phòng học
+      this.captureHighpass = this.captureCtx.createBiquadFilter();
+      this.captureHighpass.type = "highpass";
+      this.captureHighpass.frequency.value = 120;
+      this.captureHighpass.Q.value = 0.7;
+
+      this.captureLowpass = this.captureCtx.createBiquadFilter();
+      this.captureLowpass.type = "lowpass";
+      this.captureLowpass.frequency.value = 3600;
+      this.captureLowpass.Q.value = 0.7;
+
       const bufferSize = 2048;
       this.captureProcessor = this.captureCtx.createScriptProcessor(bufferSize, 1, 1);
+      this.noiseFloorRms = 0.006;
+      this.vadSpeechActive = false;
+      this.vadLastSpeechAt = 0;
+      this.vadPreRollFrames = [];
+      this.vadFramesTotal = 0;
+      this.vadFramesSkipped = 0;
 
-      this.captureProcessor.onaudioprocess = evt => {
-        if (!this.isConnected || !this.isSetupComplete || this.isMuted) return;
-        if (!this.ws || this.ws.readyState !== WebSocket.OPEN) return;
-
-        const input = evt.inputBuffer.getChannelData(0);
-        // Tính mức âm lượng RMS cho thanh sóng âm trực quan
-        let sumSq = 0;
-        for (let i = 0; i < input.length; i++) sumSq += input[i] * input[i];
-        const rms = Math.sqrt(sumSq / input.length);
-        if (typeof this.cb.onMicLevel === "function") {
-          this.cb.onMicLevel(rms);
-        }
-
-        const pcm16 = downsampleTo16kInt16(input, this.captureCtx.sampleRate);
-        const base64 = int16ToBase64(pcm16);
+      const sendPcmBase64 = base64 => {
         try {
           this.ws.send(
             JSON.stringify({
@@ -356,7 +373,78 @@
         } catch (_) {}
       };
 
-      this.captureSource.connect(this.captureProcessor);
+      this.captureProcessor.onaudioprocess = evt => {
+        if (!this.isConnected || !this.isSetupComplete || this.isMuted) return;
+        if (!this.ws || this.ws.readyState !== WebSocket.OPEN) return;
+
+        const input = evt.inputBuffer.getChannelData(0);
+        // Tính mức âm lượng RMS sau lọc thông dải giọng nói
+        let sumSq = 0;
+        for (let i = 0; i < input.length; i++) sumSq += input[i] * input[i];
+        const rms = Math.sqrt(sumSq / input.length);
+        if (typeof this.cb.onMicLevel === "function") {
+          this.cb.onMicLevel(rms);
+        }
+
+        const pcm16 = downsampleTo16kInt16(input, this.captureCtx.sampleRate);
+        const base64 = int16ToBase64(pcm16);
+        this.vadFramesTotal += 1;
+
+        if (!this.vadEnabled) {
+          sendPcmBase64(base64);
+          return;
+        }
+
+        const now = Date.now();
+        const dynamicThreshold = Math.max(0.011, Math.min(0.055, this.noiseFloorRms * 2.5));
+        const isVoiceFrame = rms >= dynamicThreshold;
+
+        if (isVoiceFrame) {
+          this.vadLastSpeechAt = now;
+          if (!this.vadSpeechActive) {
+            this.vadSpeechActive = true;
+            // Xả Pre-roll buffer (~130-250ms) để không bao giờ bị nuốt âm tiết đầu câu
+            for (const preFrame of this.vadPreRollFrames) {
+              sendPcmBase64(preFrame);
+            }
+            this.vadPreRollFrames = [];
+            if (typeof this.cb.onVadState === "function") {
+              this.cb.onVadState(true);
+            }
+          }
+          sendPcmBase64(base64);
+          return;
+        }
+
+        // Hiệu chuẩn nền tiếng ồn khi không có giọng nói
+        this.noiseFloorRms = this.noiseFloorRms * 0.94 + rms * 0.06;
+
+        if (this.vadSpeechActive) {
+          if (now - this.vadLastSpeechAt <= this.vadHangoverMs) {
+            // Giữ đuôi câu 700ms để không cắt cụt âm cuối
+            sendPcmBase64(base64);
+            return;
+          }
+          // Đóng cổng VAD khi sinh viên im lặng (vd: đang bấm máy tính giải Case Study)
+          this.vadSpeechActive = false;
+          try {
+            this.ws.send(JSON.stringify({ realtimeInput: { audioStreamEnd: true } }));
+          } catch (_) {}
+          if (typeof this.cb.onVadState === "function") {
+            this.cb.onVadState(false);
+          }
+        }
+
+        this.vadFramesSkipped += 1;
+        this.vadPreRollFrames.push(base64);
+        if (this.vadPreRollFrames.length > this.vadMaxPreRoll) {
+          this.vadPreRollFrames.shift();
+        }
+      };
+
+      this.captureSource.connect(this.captureHighpass);
+      this.captureHighpass.connect(this.captureLowpass);
+      this.captureLowpass.connect(this.captureProcessor);
       // Kết nối qua GainNode 0 để tránh tự phát ngược ra loa gây vọng
       const silentGain = this.captureCtx.createGain();
       silentGain.gain.value = 0;
@@ -367,6 +455,8 @@
     _stopMicCapture() {
       try {
         if (this.captureProcessor) this.captureProcessor.disconnect();
+        if (this.captureLowpass) this.captureLowpass.disconnect();
+        if (this.captureHighpass) this.captureHighpass.disconnect();
         if (this.captureSource) this.captureSource.disconnect();
         if (this.captureStream) {
           this.captureStream.getTracks().forEach(t => t.stop());
@@ -376,9 +466,13 @@
         }
       } catch (_) {}
       this.captureProcessor = null;
+      this.captureLowpass = null;
+      this.captureHighpass = null;
       this.captureSource = null;
       this.captureStream = null;
       this.captureCtx = null;
+      this.vadPreRollFrames = [];
+      this.vadSpeechActive = false;
     }
 
     _enqueuePcm24k(base64Data) {

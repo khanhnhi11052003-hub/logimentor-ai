@@ -7,7 +7,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;600;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="styles.css?v=20261215f" />
+  <link rel="stylesheet" href="styles.css?v=20261215g" />
 </head>
 <body>
 
@@ -1637,8 +1637,9 @@
         <div class="qs-section-card">
           <div class="qs-section-title">1. Giọng nói HR Mentor (Text-to-Speech)</div>
           <select id="ttsEngineSelect" class="clean-input" style="margin-bottom:0.45rem;">
-            <option value="gemini_studio" selected>✨ Gemini 3.8 Neural Voice (Khuyên dùng cho Tiếng Việt — Chuẩn dấu bản địa)</option>
-            <option value="elevenlabs_pro">🎙️ ElevenLabs Flash v2.5 (Tối ưu cho Tiếng Anh / Dự phòng khi quá tải)</option>
+            <option value="gemini_studio" selected>✨ Gemini 3.8 Neural Voice (Khuyên dùng — Chuẩn 6 thanh điệu Việt–Anh–Trung)</option>
+            <option value="fpt_ai_vn">🇻🇳 FPT.AI Bản Địa 3 Miền (Giọng Việt Bắc–Trung–Nam, cần FPT_AI_API_KEY)</option>
+            <option value="elevenlabs_pro">🎙️ ElevenLabs Multilingual v2 (Giàu ngữ điệu / Dự phòng khi quá tải)</option>
             <option value="browser_standard">Giọng tiêu chuẩn trình duyệt / Cloud cơ bản (Dự phòng 0đ)</option>
           </select>
 
@@ -1689,6 +1690,12 @@
             <div class="qs-section-card" id="elevenLabsKeyFieldWrap">
               <div class="qs-section-title">Khóa ElevenLabs API Key (Tùy chọn)</div>
               <input type="password" id="elevenLabsApiKeyInput" class="clean-input" placeholder="sk_... (Mặc định dùng khóa hệ thống)" autocomplete="off" />
+            </div>
+
+            <!-- Cấu hình khóa FPT.AI TTS 3 miền (tùy chọn) -->
+            <div class="qs-section-card" id="fptKeyFieldWrap">
+              <div class="qs-section-title">Khóa FPT.AI API Key — Giọng Việt 3 miền (Tùy chọn)</div>
+              <input type="password" id="fptApiKeyInput" class="clean-input" placeholder="Nhập FPT.AI API Key (gói Free 100k ký tự/tháng)" autocomplete="off" />
             </div>
 
             <!-- Cấu hình Coze Bot API -->
@@ -1950,9 +1957,9 @@
   <script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/ScrollTrigger.min.js" defer></script>
   <script src="https://cdn.jsdelivr.net/npm/lenis@1.1.18/dist/lenis.min.js" defer></script>
 
-  <script src="data.js?v=20261215f"></script>
-  <script src="live-voice.js?v=20261215f"></script>
-  <script src="app.js?v=20261215f"></script>
-  <script src="hero-particles.js?v=20261215f" defer></script>
+  <script src="data.js?v=20261215g"></script>
+  <script src="live-voice.js?v=20261215g"></script>
+  <script src="app.js?v=20261215g"></script>
+  <script src="hero-particles.js?v=20261215g" defer></script>
 </body>
 </html>

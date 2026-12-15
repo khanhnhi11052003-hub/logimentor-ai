@@ -75,7 +75,7 @@
     isAiSpeaking: false,
     echoGateUntilMs: 0,
     lastAiSpokenNormalized: "",
-    ttsProvider: savedTtsEngine === "elevenlabs_pro" ? "elevenlabs" : "auto",
+    ttsProvider: savedTtsEngine === "elevenlabs_pro" ? "elevenlabs" : savedTtsEngine === "fpt_ai_vn" ? "fpt_ai" : "auto",
     isAnalyzing: false,
     isMicRecording: false,
     userStoppedMic: true,
@@ -98,8 +98,8 @@
     calcCurrentResult: "0",
     calcJustEvaluated: false,
 
-    // Gemini 2.5 Studio Voice-to-Voice Config
-    ttsEngine: savedTtsEngine, // 'gemini_studio' | 'elevenlabs_pro' | 'browser_standard'
+    // AI Voice Studio (Gemini 4 Live & 3.8 + FPT.AI 3 Miền + ElevenLabs) Config
+    ttsEngine: savedTtsEngine, // 'gemini_studio' | 'fpt_ai_vn' | 'elevenlabs_pro' | 'browser_standard'
     studioVoice: savedStudioVoice, // 'auto' | 'Aoede' | 'Kore' | 'Charon' | 'Orus' | 'Puck'
     sttEngine: savedSttEngine, // 'gemini_audio' | 'webspeech_hybrid'
     aiProvider: savedProvider, // 'gemini' | 'builtin' | 'coze'
@@ -107,6 +107,8 @@
     geminiServerConfigured: false,
     elevenLabsApiKey: savedElevenLabsKey,
     elevenLabsServerConfigured: false,
+    fptApiKey: sessionStorage.getItem("logimentor_fpt_key") || localStorage.getItem("logimentor_fpt_key") || "",
+    fptAiServerConfigured: false,
     cozeBotId: savedCozeBotId,
     cozeApiToken: savedCozeToken,
     supabaseUrl: localStorage.getItem("logimentor_supabase_url") || "https://gcamnevqiwbdoqkfwexi.supabase.co",
@@ -507,11 +509,28 @@
     return Boolean((state.elevenLabsApiKey && state.elevenLabsApiKey.trim()) || state.elevenLabsServerConfigured);
   }
 
+  function hasFptAiCapability() {
+    return Boolean((state.fptApiKey && state.fptApiKey.trim()) || state.fptAiServerConfigured);
+  }
+
+  function isStudioTtsEngine(engine = state.ttsEngine) {
+    return engine === "gemini_studio" || engine === "elevenlabs_pro" || engine === "fpt_ai_vn";
+  }
+
+  function mapEngineToTtsProvider(engine = state.ttsEngine) {
+    if (engine === "elevenlabs_pro") return "elevenlabs";
+    if (engine === "fpt_ai_vn") return "fpt_ai";
+    return "auto";
+  }
+
   function hasStudioTtsCapability() {
+    if (state.ttsEngine === "fpt_ai_vn") {
+      return hasFptAiCapability() || hasGeminiCapability() || hasElevenLabsCapability();
+    }
     if (state.ttsEngine === "elevenlabs_pro") {
       return hasElevenLabsCapability() || hasGeminiCapability();
     }
-    return hasGeminiCapability() || hasElevenLabsCapability();
+    return hasGeminiCapability() || hasElevenLabsCapability() || hasFptAiCapability();
   }
 
   async function detectServerGeminiStatus() {
@@ -532,6 +551,9 @@
         }
         if (data && data.elevenLabsConfigured) {
           state.elevenLabsServerConfigured = true;
+        }
+        if (data && data.fptAiConfigured) {
+          state.fptAiServerConfigured = true;
         }
       }
     } catch (_) {}
@@ -560,7 +582,9 @@
       }
     }
     if (el.roomVoiceEngineBadge) {
-      if (state.ttsEngine === "elevenlabs_pro" && (elReady || ready)) {
+      if (state.ttsEngine === "fpt_ai_vn" && (hasFptAiCapability() || ready)) {
+        el.roomVoiceEngineBadge.textContent = "🇻🇳 FPT.AI 3 Miền";
+      } else if (state.ttsEngine === "elevenlabs_pro" && (elReady || ready)) {
         el.roomVoiceEngineBadge.textContent = "🎙️ ElevenLabs Pro";
       } else if (ready && state.ttsEngine === "gemini_studio") {
         el.roomVoiceEngineBadge.textContent = "✨ Gemini 3.8 Studio";
@@ -913,7 +937,7 @@
   }
 
   function prefetchInitialQuestionFromModal() {
-    if ((state.ttsEngine !== "gemini_studio" && state.ttsEngine !== "elevenlabs_pro") || !hasStudioTtsCapability()) return;
+    if (!isStudioTtsEngine() || !hasStudioTtsCapability()) return;
     const track = getActiveTrack();
     if (!track || !track.questions || !track.questions.length) return;
     const caseIdx = track.questions.findIndex(q => Boolean(q.case_study_board));
@@ -1668,7 +1692,7 @@
 
   async function fetchGeminiStudioAudioUrl(cleanText, lang, level, voicePref) {
     if (!cleanText || !hasStudioTtsCapability()) return null;
-    const providerTag = state.ttsEngine === "elevenlabs_pro" ? "elevenlabs" : "auto";
+    const providerTag = mapEngineToTtsProvider();
     const voiceName = resolveStudioVoiceName(level, voicePref);
     const cacheKey = `${providerTag}|${lang}|${voiceName}|${cleanText}`;
 
@@ -1693,6 +1717,7 @@
             const headers = { "Content-Type": "application/json" };
             if (state.geminiApiKey) headers["x-gemini-api-key"] = state.geminiApiKey;
             if (state.elevenLabsApiKey) headers["x-elevenlabs-api-key"] = state.elevenLabsApiKey;
+            if (state.fptApiKey) headers["x-fpt-api-key"] = state.fptApiKey;
             const resp = await fetch("/api/ai/tts", {
               method: "POST",
               headers,
@@ -1701,6 +1726,7 @@
                 lang,
                 level,
                 voice: voiceName,
+                dialect: state.detectedDialect || "neutral",
                 provider: state.ttsProvider || "auto"
               })
             });
@@ -1781,7 +1807,7 @@
   }
 
   function prefetchNextQuestionStudioAudio(nextIdx) {
-    if ((state.ttsEngine !== "gemini_studio" && state.ttsEngine !== "elevenlabs_pro") || !hasStudioTtsCapability()) return;
+    if (!isStudioTtsEngine() || !hasStudioTtsCapability()) return;
     const nextQ = state.questionsPlan[nextIdx];
     if (!nextQ) return;
     const isEn = state.selectedLang === "en";
@@ -1886,8 +1912,8 @@
       }
     };
 
-    // ƯU TIÊN SỐ 1: STUDIO NEURAL TTS (Gemini 3.8 Flash-Lite TTS / ElevenLabs Flash v2.5)
-    if ((state.ttsEngine === "gemini_studio" || state.ttsEngine === "elevenlabs_pro") && hasStudioTtsCapability()) {
+    // ƯU TIÊN SỐ 1: STUDIO NEURAL TTS (Gemini 3.8 Flash TTS / FPT.AI 3 Miền / ElevenLabs Multilingual v2)
+    if (isStudioTtsEngine() && hasStudioTtsCapability()) {
       setMentorStageVisual(
         "ai_asking",
         lang === "en"
@@ -1898,7 +1924,7 @@
         true
       );
 
-      const providerTag = state.ttsEngine === "elevenlabs_pro" ? "elevenlabs" : "auto";
+      const providerTag = mapEngineToTtsProvider();
       const voiceName = resolveStudioVoiceName(state.selectedLevel, state.studioVoice);
       const fullCacheKey = `${providerTag}|${lang}|${voiceName}|${preparedScript}`;
       const isAlreadyCached = geminiTtsBlobCache.has(fullCacheKey);
@@ -5755,15 +5781,19 @@ QUY TẮC:
         const prevProvider = state.ttsProvider;
         const prevGeminiKey = state.geminiApiKey;
         const prevElevenKey = state.elevenLabsApiKey;
+        const prevFptKey = state.fptApiKey;
 
         const chosenEngine = el.ttsEngineSelect ? el.ttsEngineSelect.value : state.ttsEngine;
         const tempGeminiKey = el.geminiApiKeyInput ? el.geminiApiKeyInput.value.trim() : state.geminiApiKey;
         const tempElevenKey = el.elevenLabsApiKeyInput ? el.elevenLabsApiKeyInput.value.trim() : state.elevenLabsApiKey;
+        const fptInputEl = document.getElementById("fptApiKeyInput");
+        const tempFptKey = fptInputEl ? fptInputEl.value.trim() : state.fptApiKey;
 
         state.ttsEngine = chosenEngine;
-        state.ttsProvider = chosenEngine === "elevenlabs_pro" ? "elevenlabs" : "auto";
+        state.ttsProvider = mapEngineToTtsProvider(chosenEngine);
         if (tempGeminiKey) state.geminiApiKey = tempGeminiKey;
         if (tempElevenKey) state.elevenLabsApiKey = tempElevenKey;
+        if (tempFptKey) state.fptApiKey = tempFptKey;
         const chosenVoice = el.studioVoiceSelect ? el.studioVoiceSelect.value : state.studioVoice;
 
         if (!hasStudioTtsCapability()) {
@@ -5771,6 +5801,7 @@ QUY TẮC:
           state.ttsProvider = prevProvider;
           state.geminiApiKey = prevGeminiKey;
           state.elevenLabsApiKey = prevElevenKey;
+          state.fptApiKey = prevFptKey;
           alert("Hệ thống chưa có khóa giọng đọc. Vui lòng kiểm tra cấu hình nâng cao hoặc liên hệ Giảng viên.");
           return;
         }
@@ -5813,12 +5844,14 @@ QUY TẮC:
     if (el.btnSaveApiModal) {
       el.btnSaveApiModal.addEventListener("click", () => {
         state.ttsEngine = el.ttsEngineSelect ? el.ttsEngineSelect.value : "gemini_studio";
-        state.ttsProvider = state.ttsEngine === "elevenlabs_pro" ? "elevenlabs" : "auto";
+        state.ttsProvider = mapEngineToTtsProvider(state.ttsEngine);
         state.studioVoice = el.studioVoiceSelect ? el.studioVoiceSelect.value : "auto";
         state.sttEngine = el.sttEngineSelect ? el.sttEngineSelect.value : "gemini_audio";
         state.aiProvider = el.aiProviderSelect ? el.aiProviderSelect.value : "gemini";
         state.geminiApiKey = el.geminiApiKeyInput ? el.geminiApiKeyInput.value.trim() : "";
         state.elevenLabsApiKey = el.elevenLabsApiKeyInput ? el.elevenLabsApiKeyInput.value.trim() : "";
+        const fptInputEl = document.getElementById("fptApiKeyInput");
+        state.fptApiKey = fptInputEl ? fptInputEl.value.trim() : "";
         state.cozeBotId = el.cozeBotIdInput ? el.cozeBotIdInput.value.trim() : "";
         state.cozeApiToken = el.cozeApiTokenInput ? el.cozeApiTokenInput.value.trim() : "";
         state.supabaseUrl = el.supabaseUrlInput ? el.supabaseUrlInput.value.trim() : "";
@@ -5834,6 +5867,7 @@ QUY TẮC:
         sessionStorage.setItem("logimentor_provider", state.aiProvider);
         sessionStorage.setItem("logimentor_gemini_key", state.geminiApiKey);
         sessionStorage.setItem("logimentor_elevenlabs_key", state.elevenLabsApiKey);
+        sessionStorage.setItem("logimentor_fpt_key", state.fptApiKey);
         sessionStorage.setItem("logimentor_coze_bot_id", state.cozeBotId);
         sessionStorage.setItem("logimentor_coze_token", state.cozeApiToken);
 
@@ -5844,6 +5878,7 @@ QUY TẮC:
           localStorage.setItem("logimentor_provider", state.aiProvider);
           localStorage.setItem("logimentor_gemini_key", state.geminiApiKey);
           localStorage.setItem("logimentor_elevenlabs_key", state.elevenLabsApiKey);
+          localStorage.setItem("logimentor_fpt_key", state.fptApiKey);
           localStorage.setItem("logimentor_coze_bot_id", state.cozeBotId);
           localStorage.setItem("logimentor_coze_token", state.cozeApiToken);
         }

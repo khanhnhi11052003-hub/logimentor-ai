@@ -20,6 +20,9 @@ export default async function handler(req, res) {
   const hasElevenLabsKey = Boolean(
     process.env.ELEVENLABS_API_KEY && process.env.ELEVENLABS_API_KEY.trim()
   );
+  const hasFptAiKey = Boolean(
+    process.env.FPT_AI_API_KEY && process.env.FPT_AI_API_KEY.trim()
+  );
 
   const hasCustomPasscode = Boolean(
     (process.env.LECTURER_PASSCODE && process.env.LECTURER_PASSCODE.trim()) ||
@@ -30,6 +33,8 @@ export default async function handler(req, res) {
     ok: true,
     geminiServerConfigured: hasServerKey,
     elevenLabsConfigured: hasElevenLabsKey,
+    fptAiConfigured: hasFptAiKey,
+    smartVadEnabled: true,
     rateLimitProtected: true,
     customPasscodeConfigured: hasCustomPasscode,
     ttsModel: "gemini-3.8-flash-tts",

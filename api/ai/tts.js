@@ -375,12 +375,75 @@ async function synthesizeElevenLabs({ elevenKey, rawText, lang, level, requested
   return { ok: false, status: lastStatus, error: lastErr };
 }
 
+function pickFptAiVoice(level = "Junior", dialect = "neutral") {
+  if (dialect === "south") {
+    return level === "Intern/Fresher" ? "lannhi" : "minhquang";
+  }
+  if (dialect === "central") {
+    return "myan";
+  }
+  return level === "Intern/Fresher" ? "banmai" : "leminh";
+}
+
+async function synthesizeFptAi({ fptKey, rawText, level, dialect }) {
+  const voice = pickFptAiVoice(level, dialect);
+  const resp = await fetch("https://api.fpt.ai/hmi/tts/v5", {
+    method: "POST",
+    signal: AbortSignal.timeout(10000),
+    headers: {
+      "api-key": fptKey,
+      voice,
+      speed: "0",
+      format: "mp3"
+    },
+    body: rawText
+  });
+
+  if (!resp.ok) {
+    const errText = await resp.text();
+    return { ok: false, status: resp.status, error: errText };
+  }
+
+  const meta = await resp.json();
+  const asyncUrl = meta?.async;
+  if (!asyncUrl) {
+    return { ok: false, status: 502, error: meta?.message || "FPT.AI returned no async audio URL" };
+  }
+
+  // FPT.AI sinh file bất đồng bộ trong ~0.5 - 2.5s; poll nhẹ để lấy thẳng buffer MP3 về cache
+  for (let attempt = 0; attempt < 10; attempt++) {
+    await sleepMs(attempt === 0 ? 450 : 380);
+    try {
+      const audioResp = await fetch(asyncUrl, {
+        method: "GET",
+        signal: AbortSignal.timeout(5000)
+      });
+      if (audioResp.ok) {
+        const arr = await audioResp.arrayBuffer();
+        const buf = Buffer.from(arr);
+        if (buf.length > 512) {
+          return {
+            ok: true,
+            buffer: buf,
+            contentType: "audio/mpeg",
+            model: "fpt-tts-v5",
+            provider: "fpt_ai",
+            voiceLabel: voice
+          };
+        }
+      }
+    } catch (_) {}
+  }
+
+  return { ok: false, status: 504, error: "FPT.AI audio polling timeout" };
+}
+
 export default async function handler(req, res) {
   res.setHeader("Access-Control-Allow-Origin", "*");
   res.setHeader("Access-Control-Allow-Methods", "POST, OPTIONS");
   res.setHeader(
     "Access-Control-Allow-Headers",
-    "Content-Type, x-gemini-api-key, x-elevenlabs-api-key"
+    "Content-Type, x-gemini-api-key, x-elevenlabs-api-key, x-fpt-api-key"
   );
 
   if (req.method === "OPTIONS") {
@@ -408,10 +471,17 @@ export default async function handler(req, res) {
       ""
     ).trim();
 
-    if (!apiKey && !elevenKey) {
+    const fptKey = (
+      req.headers["x-fpt-api-key"] ||
+      body.fptApiKey ||
+      process.env.FPT_AI_API_KEY ||
+      ""
+    ).trim();
+
+    if (!apiKey && !elevenKey && !fptKey) {
       return res.status(400).json({
         error: "MISSING_TTS_KEYS",
-        message: "Chưa cấu hình GEMINI_API_KEY hoặc ELEVENLABS_API_KEY trên Vercel."
+        message: "Chưa cấu hình GEMINI_API_KEY, ELEVENLABS_API_KEY hoặc FPT_AI_API_KEY trên Vercel."
       });
     }
 
@@ -424,14 +494,22 @@ export default async function handler(req, res) {
     const lang = rawLang === "en" ? "en" : rawLang === "zh" ? "zh" : "vi";
     const level = String(body.level || "Junior");
     const requestedProvider = String(body.provider || "auto").toLowerCase();
+    const dialect = String(body.dialect || "neutral").toLowerCase();
     const voiceName = pickDefaultVoiceByLevel(level, String(body.voice || "").trim());
     const requestedElevenVoice = String(body.elevenLabsVoiceId || "").trim();
     const stylePrefix = buildStyleDirectorPrefix(lang, level);
     const fullPrompt = `Say in a ${stylePrefix}: ${rawText}`;
 
-    const cacheProviderKey = requestedProvider === "elevenlabs" && elevenKey ? "elevenlabs" : "gemini";
+    const useFptPrimary = requestedProvider === "fpt_ai" && lang === "vi" && Boolean(fptKey);
+    const cacheProviderKey = useFptPrimary
+      ? "fpt_ai"
+      : requestedProvider === "elevenlabs" && elevenKey
+      ? "elevenlabs"
+      : "gemini";
     const cacheVoiceKey =
-      cacheProviderKey === "elevenlabs"
+      cacheProviderKey === "fpt_ai"
+        ? pickFptAiVoice(level, dialect)
+        : cacheProviderKey === "elevenlabs"
         ? requestedElevenVoice || pickElevenLabsVoiceId(level, "", lang)
         : voiceName;
     const cacheKey = `${cacheProviderKey}|${lang}|${level}|${cacheVoiceKey}|${rawText}`;
@@ -474,6 +552,18 @@ export default async function handler(req, res) {
       res.setHeader("Cache-Control", "public, max-age=86400");
       return res.status(200).send(result.buffer);
     };
+
+    // Nhánh 0: Nếu chủ động chọn FPT.AI 3 miền bản địa (chỉ áp dụng Tiếng Việt khi có FPT_AI_API_KEY)
+    if (useFptPrimary) {
+      try {
+        const fptRes = await synthesizeFptAi({ fptKey, rawText, level, dialect });
+        if (fptRes.ok) return sendSuccess(fptRes);
+        lastStatus = fptRes.status;
+        lastErrorText = `FPT.AI: ${fptRes.error}`;
+      } catch (fptErr) {
+        lastErrorText = `FPT.AI: ${fptErr?.message || String(fptErr)}`;
+      }
+    }
 
     // Nhánh 1: Nếu chủ động chọn ElevenLabs Pro và có key -> gọi ElevenLabs trước
     if (requestedProvider === "elevenlabs" && elevenKey) {

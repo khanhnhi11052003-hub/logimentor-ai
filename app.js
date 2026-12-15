@@ -4546,6 +4546,16 @@ QUY TẮC:
       `;
     }
 
+    const printStudentEl = document.getElementById("printLmsStudentMeta");
+    const printSessEl = document.getElementById("printLmsSessionMeta");
+    const prof = state.studentProfile || {};
+    if (printStudentEl) {
+      printStudentEl.textContent = `Sinh viên: ${prof.name || "Chưa nhập"} • MSSV: ${prof.mssv || "--"} • Lớp: ${prof.classCode || "LOGI-K22A"}`;
+    }
+    if (printSessEl) {
+      printSessEl.textContent = `Ngành: ${sessionObj.trackShort || sessionObj.trackId} (${sessionObj.level || "Junior"}) • Mã phiên: ${sessionObj.sessionId} • ${sessionObj.createdAt || getTodayIsoDate()}`;
+    }
+
     const journeyMount = document.getElementById("reportScoreJourneyMount");
     if (journeyMount) {
       journeyMount.innerHTML = buildScoreJourneySvg(questions, qEvals);
@@ -4854,6 +4864,155 @@ QUY TẮC:
   };
 
   const TEACHER_GRADE_OVERRIDES_KEY = "logimentor_grade_overrides_v1";
+  const TEACHER_ASSIGNMENTS_KEY = "logimentor_assignments_v1";
+
+  function getSavedTeacherAssignments() {
+    try {
+      const raw = localStorage.getItem(TEACHER_ASSIGNMENTS_KEY);
+      if (raw) {
+        const parsed = JSON.parse(raw);
+        if (Array.isArray(parsed)) return parsed;
+      }
+    } catch (_) {}
+    return [];
+  }
+
+  function saveTeacherAssignments(list) {
+    try {
+      localStorage.setItem(TEACHER_ASSIGNMENTS_KEY, JSON.stringify(list || []));
+    } catch (_) {}
+  }
+
+  function renderTeacherAssignmentsList() {
+    const listEl = document.getElementById("teacherAssignmentsList");
+    const badgeEl = document.getElementById("teacherAssignmentCountBadge");
+    if (!listEl) return;
+    const list = getSavedTeacherAssignments();
+    if (badgeEl) badgeEl.textContent = `${list.length} mã bài tập`;
+
+    if (!list.length) {
+      listEl.innerHTML = `<div class="teacher-saved-empty">Chưa có mã bài tập nào. Tạo mã (VD: TUAN4-TMS) để giao bài nhanh cho cả lớp và đồng bộ lên Cloud.</div>`;
+      return;
+    }
+
+    listEl.innerHTML = list
+      .map(item => {
+        const track = getTrackById(item.trackId);
+        const modeLabel = item.practiceMode === "exam" ? "Thực chiến" : "Luyện tập";
+        const entryLabel = item.startMode === "case_first" ? "Vào thẳng Case Study" : "Trọn bộ 3 câu";
+        return `
+          <div class="teacher-saved-item">
+            <div class="teacher-saved-item-top">
+              <div>
+                <div class="teacher-saved-title">
+                  <span class="ts-pill-tag tabular-nums">${escapeHtml(item.code)}</span>
+                  ${escapeHtml(item.title)}
+                </div>
+                <div class="teacher-saved-meta">
+                  <span>${escapeHtml(track?.shortTitle || item.trackId)}</span>
+                  <span>· ${escapeHtml(item.level || "Junior")}</span>
+                  <span>· ${escapeHtml((item.lang || "vi").toUpperCase())}</span>
+                  <span>· ${modeLabel}</span>
+                  <span>· ${entryLabel}</span>
+                </div>
+              </div>
+              <div class="teacher-saved-item-actions">
+                <button type="button" class="btn-ts-mini" data-copy-asgn="${escapeHtml(item.code)}">Copy mã</button>
+                <button type="button" class="btn-ts-mini danger" data-del-asgn="${escapeHtml(item.id)}">Xóa</button>
+              </div>
+            </div>
+          </div>
+        `;
+      })
+      .join("");
+
+    listEl.querySelectorAll("[data-copy-asgn]").forEach(btn => {
+      btn.addEventListener("click", () => {
+        const code = btn.getAttribute("data-copy-asgn") || "";
+        if (navigator.clipboard && code) {
+          navigator.clipboard.writeText(code);
+          btn.textContent = "Đã Copy ✓";
+          setTimeout(() => {
+            btn.textContent = "Copy mã";
+          }, 1500);
+        }
+      });
+    });
+
+    listEl.querySelectorAll("[data-del-asgn]").forEach(btn => {
+      btn.addEventListener("click", async () => {
+        const id = btn.getAttribute("data-del-asgn");
+        const updated = getSavedTeacherAssignments().filter(x => x.id !== id);
+        saveTeacherAssignments(updated);
+        renderTeacherAssignmentsList();
+        await pushTeacherContentToCloud("delete", { targetId: id });
+      });
+    });
+  }
+
+  function applyAssignmentCodeInQuickStart(rawCode) {
+    const code = String(rawCode || "").trim().toUpperCase();
+    const statusEl = document.getElementById("qsAssignmentStatus");
+    if (!code) {
+      if (statusEl) {
+        statusEl.textContent = "Vui lòng nhập mã bài tập do Giảng viên cung cấp.";
+        statusEl.className = "qs-assignment-status err";
+      }
+      return false;
+    }
+
+    const found = getSavedTeacherAssignments().find(
+      a => String(a.code || "").trim().toUpperCase() === code
+    );
+    if (!found) {
+      if (statusEl) {
+        statusEl.textContent = `Không tìm thấy mã "${code}". Hãy kiểm tra lại hoặc bấm Đồng bộ mới nhất.`;
+        statusEl.className = "qs-assignment-status err";
+      }
+      return false;
+    }
+
+    // Chuyển đúng chuyên ngành, cấp độ, ngôn ngữ, chế độ & lộ trình
+    if (found.trackId && getTrackById(found.trackId)) {
+      openQuickStartModal(found.trackId);
+      const inputEl = document.getElementById("qsAssignmentCodeInput");
+      if (inputEl) inputEl.value = code;
+    }
+    state.selectedLevel = found.level || "Junior";
+    state.selectedLang = found.lang || "vi";
+    state.startMode = found.startMode === "case_first" ? "case_first" : "full";
+    state.practiceMode = found.practiceMode === "exam" ? "exam" : "practice";
+
+    const viewInterview = document.getElementById("view-interview");
+    const btnModePractice = document.getElementById("btnModePractice");
+    const btnModeExam = document.getElementById("btnModeExam");
+    if (viewInterview) viewInterview.classList.toggle("exam-mode-active", state.practiceMode === "exam");
+    if (btnModePractice) btnModePractice.classList.toggle("active", state.practiceMode === "practice");
+    if (btnModeExam) btnModeExam.classList.toggle("active", state.practiceMode === "exam");
+
+    if (el.qsLevelGroup) {
+      el.qsLevelGroup.querySelectorAll("[data-level]").forEach(b => {
+        b.classList.toggle("active", b.getAttribute("data-level") === state.selectedLevel);
+      });
+    }
+    if (el.qsLangGroup) {
+      el.qsLangGroup.querySelectorAll("[data-lang]").forEach(b => {
+        b.classList.toggle("active", b.getAttribute("data-lang") === state.selectedLang);
+      });
+    }
+    if (el.qsEntryGroup) {
+      el.qsEntryGroup.querySelectorAll("[data-entry]").forEach(b => {
+        b.classList.toggle("active", b.getAttribute("data-entry") === state.startMode);
+      });
+    }
+
+    if (statusEl) {
+      const modeLabel = state.practiceMode === "exam" ? "Thực chiến" : "Luyện tập";
+      statusEl.textContent = `✓ Đã nạp bài "${found.title}" (${found.level} · ${found.lang.toUpperCase()} · ${modeLabel}). Bấm "Bắt đầu luyện ngay"!`;
+      statusEl.className = "qs-assignment-status ok";
+    }
+    return true;
+  }
 
   function makeTeacherOverrideId(mssv, trackId) {
     const cleanMssv = String(mssv || "SV").trim().toUpperCase().replace(/[^A-Z0-9_-]/g, "");
@@ -5929,6 +6088,11 @@ QUY TẮC:
         }
       }
 
+      if (Array.isArray(data.assignments)) {
+        saveTeacherAssignments(data.assignments);
+        renderTeacherAssignmentsList();
+      }
+
       hydrateCustomTeacherCases();
       renderDomainsGrid();
       renderTeacherLessonsList();
@@ -6165,6 +6329,69 @@ QUY TẮC:
             ? "✓ Đã thêm Case Study & đồng bộ Cloud cho toàn bộ sinh viên!"
             : "✓ Đã thêm Case Study vào chuyên ngành!";
           setTimeout(() => { fb.textContent = ""; }, 4000);
+        }
+      });
+    }
+
+    const asgnForm = document.getElementById("teacherAssignmentForm");
+    if (asgnForm) {
+      asgnForm.addEventListener("submit", async e => {
+        e.preventDefault();
+        const rawCode = (document.getElementById("asgnCodeInput")?.value || "")
+          .trim()
+          .toUpperCase()
+          .replace(/[^A-Z0-9_-]/g, "");
+        const title = (document.getElementById("asgnTitleInput")?.value || "").trim();
+        const trackId = document.getElementById("asgnTrackSelect")?.value || "tms";
+        const level = document.getElementById("asgnLevelSelect")?.value || "Junior";
+        const lang = document.getElementById("asgnLangSelect")?.value || "vi";
+        const practiceMode = document.getElementById("asgnModeSelect")?.value || "practice";
+        const startMode = document.getElementById("asgnEntrySelect")?.value || "full";
+        const fb = document.getElementById("asgnFormFeedback");
+        if (!rawCode || !title) {
+          if (fb) fb.textContent = "⚠ Vui lòng nhập Mã bài tập (chữ/số không dấu) và Tên bài tập.";
+          return;
+        }
+
+        const newAsgn = {
+          id: `asgn_${rawCode}`,
+          code: rawCode,
+          title,
+          trackId,
+          level,
+          lang,
+          practiceMode,
+          startMode,
+          createdAt: new Date().toLocaleString("vi-VN")
+        };
+
+        const filtered = getSavedTeacherAssignments().filter(
+          a => String(a.code || "").toUpperCase() !== rawCode
+        );
+        saveTeacherAssignments([newAsgn, ...filtered]);
+        asgnForm.reset();
+        renderTeacherAssignmentsList();
+
+        const synced = await pushTeacherContentToCloud("save_assignment", newAsgn);
+        if (fb) {
+          fb.textContent = synced
+            ? `✓ Đã phát hành mã ${rawCode} & đồng bộ Cloud cho cả lớp!`
+            : `✓ Đã tạo mã bài tập ${rawCode}!`;
+          setTimeout(() => {
+            fb.textContent = "";
+          }, 4500);
+        }
+      });
+    }
+
+    const btnApplyAsgn = document.getElementById("btnApplyAssignmentCode");
+    const asgnInput = document.getElementById("qsAssignmentCodeInput");
+    if (btnApplyAsgn && asgnInput) {
+      btnApplyAsgn.addEventListener("click", () => applyAssignmentCodeInQuickStart(asgnInput.value));
+      asgnInput.addEventListener("keydown", e => {
+        if (e.key === "Enter") {
+          e.preventDefault();
+          applyAssignmentCodeInQuickStart(asgnInput.value);
         }
       });
     }
@@ -6764,6 +6991,7 @@ QUY TẮC:
     initWeek2VoiceLiveAndUx();
     renderTeacherLessonsList();
     renderTeacherCustomCasesList();
+    renderTeacherAssignmentsList();
     handleHashChange();
     detectServerGeminiStatus();
     syncTeacherContentFromCloud();

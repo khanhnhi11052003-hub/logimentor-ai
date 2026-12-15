@@ -253,9 +253,9 @@ export default async function handler(req, res) {
     );
 
     const candidateConfigs = [
-      { model: "gemini-3.8-flash", thinkingConfig: { thinkingLevel: "LOW" } },
+      { model: "gemini-3.5-flash-lite", thinkingConfig: { thinkingLevel: "MINIMAL" } },
       { model: "gemini-3.6-flash", thinkingConfig: { thinkingLevel: "LOW" } },
-      { model: "gemini-3.5-flash-lite", thinkingConfig: { thinkingLevel: "MINIMAL" } }
+      { model: "gemini-3.8-flash", thinkingConfig: { thinkingLevel: "LOW" } }
     ];
     let geminiResp = null;
     let usedModel = "";
@@ -274,7 +274,7 @@ export default async function handler(req, res) {
           `https://generativelanguage.googleapis.com/v1beta/models/${cfg.model}:generateContent`,
           {
             method: "POST",
-            signal: AbortSignal.timeout(45000),
+            signal: AbortSignal.timeout(20000),
             headers: {
               "Content-Type": "application/json",
               "x-goog-api-key": apiKey

@@ -3948,12 +3948,64 @@ a {
   transform: translateY(-1px);
 }
 
+.print-lms-header {
+  display: none;
+}
+
 @media print {
-  .top-navbar, .ambient-backdrop, .no-print, .inline-retry-studio, .btn-retry-inline {
+  @page {
+    size: A4;
+    margin: 12mm;
+  }
+  .top-navbar,
+  .ambient-backdrop,
+  .hero-particle-stage,
+  .no-print,
+  .inline-retry-studio,
+  .btn-retry-inline,
+  .btn-retry-room-live,
+  .q-eval-footer,
+  .audio-playback-bar {
     display: none !important;
   }
+  html,
+  html[data-theme="dark"],
   body {
-    background: #FFFFFF;
+    background: #FFFFFF !important;
+    color: #0F172A !important;
+  }
+  .print-lms-header {
+    display: flex !important;
+    justify-content: space-between;
+    align-items: flex-end;
+    gap: 1rem;
+    padding: 0 0 0.75rem;
+    margin-bottom: 0.9rem;
+    border-bottom: 2px solid #142B4A;
+    color: #142B4A !important;
+  }
+  .print-lms-header strong {
+    font-size: 1rem;
+    display: block;
+    margin-bottom: 0.2rem;
+  }
+  .print-lms-sub,
+  .print-lms-right {
+    font-size: 0.78rem;
+    color: #334155 !important;
+  }
+  .report-card,
+  .q-eval-card,
+  .ans-pane {
+    background: #FFFFFF !important;
+    color: #0F172A !important;
+    border: 1px solid #CBD5E1 !important;
+    box-shadow: none !important;
+    break-inside: avoid;
+    page-break-inside: avoid;
+  }
+  .report-view {
+    padding: 0 !important;
   }
 }
 
@@ -7499,4 +7551,60 @@ html[data-theme="dark"] .inline-retry-textarea {
   background: #09172B !important;
   color: #F2F6FC !important;
   border-color: rgba(73, 185, 213, 0.32) !important;
+}
+
+/* Assignment Code UI (Teacher Studio & Quick Start) */
+.ts-form-row-3 {
+  display: grid;
+  grid-template-columns: 0.9fr 1.2fr 1fr;
+  gap: 0.75rem;
+}
+
+.ts-form-row-4 {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 0.75rem;
+}
+
+@media (max-width: 860px) {
+  .ts-form-row-3,
+  .ts-form-row-4 {
+    grid-template-columns: 1fr;
+  }
+}
+
+.qs-assignment-row {
+  display: flex;
+  gap: 0.5rem;
+  align-items: center;
+}
+
+.qs-assignment-row .clean-input {
+  flex: 1;
+  text-transform: uppercase;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+}
+
+.qs-assignment-status {
+  margin-top: 0.45rem;
+  font-size: 0.78rem;
+  font-weight: 600;
+  min-height: 1rem;
+}
+
+.qs-assignment-status.ok {
+  color: #059669;
+}
+
+.qs-assignment-status.err {
+  color: #DC2626;
+}
+
+html[data-theme="dark"] .qs-assignment-status.ok {
+  color: #6EE7B7;
+}
+
+html[data-theme="dark"] .qs-assignment-status.err {
+  color: #FCA5A5;
 }

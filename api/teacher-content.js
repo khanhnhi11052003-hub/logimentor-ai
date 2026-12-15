@@ -64,6 +64,7 @@ export default async function handler(req, res) {
       const lessons = [];
       const cases = [];
       const gradeOverrides = [];
+      const assignments = [];
 
       // Duyệt theo thứ tự created_at.desc (bản ghi mới nhất trước):
       // Nếu gặp bản ghi mới hơn TOMBSTONE thì giữ lại; nếu gặp TOMBSTONE trước thì đánh dấu đã xóa mọi bản cũ hơn.
@@ -73,7 +74,14 @@ export default async function handler(req, res) {
           if (deletedId) seenIds.add(deletedId);
           return;
         }
-        if (r.mssv !== "LESSON" && r.mssv !== "CASE" && r.mssv !== "GRADE_OVR") return;
+        if (
+          r.mssv !== "LESSON" &&
+          r.mssv !== "CASE" &&
+          r.mssv !== "GRADE_OVR" &&
+          r.mssv !== "ASSIGNMENT"
+        ) {
+          return;
+        }
         let parsed = null;
         try {
           parsed = JSON.parse(r.feedback || "{}");
@@ -90,6 +98,8 @@ export default async function handler(req, res) {
           cases.push(parsed);
         } else if (r.mssv === "GRADE_OVR") {
           gradeOverrides.push(parsed);
+        } else if (r.mssv === "ASSIGNMENT") {
+          assignments.push(parsed);
         }
       });
 
@@ -97,7 +107,8 @@ export default async function handler(req, res) {
         ok: true,
         lessons,
         cases,
-        gradeOverrides
+        gradeOverrides,
+        assignments
       });
     }
 
@@ -147,20 +158,32 @@ export default async function handler(req, res) {
         return res.status(200).json({ ok: true, deletedId: targetId });
       }
 
-      if (action === "save_lesson" || action === "save_case" || action === "save_grade_override") {
+      if (
+        action === "save_lesson" ||
+        action === "save_case" ||
+        action === "save_grade_override" ||
+        action === "save_assignment"
+      ) {
         const item = body.item || {};
         const isLesson = action === "save_lesson";
         const isGradeOverride = action === "save_grade_override";
+        const isAssignment = action === "save_assignment";
         const itemId = String(
-          item.id || `${isLesson ? "lesson" : isGradeOverride ? "govr" : "custom_case"}_${Date.now()}`
+          item.id ||
+            `${
+              isLesson ? "lesson" : isGradeOverride ? "govr" : isAssignment ? "asgn" : "custom_case"
+            }_${Date.now()}`
         ).trim();
         item.id = itemId;
 
         const rowPayload = {
-          session_id: (isGradeOverride ? `sys_${itemId}_${Date.now()}` : `sys_${itemId}`).slice(0, 95),
+          session_id: (isGradeOverride || isAssignment ? `sys_${itemId}_${Date.now()}` : `sys_${itemId}`).slice(
+            0,
+            95
+          ),
           class_code: SYS_CLASS_CODE,
-          mssv: isLesson ? "LESSON" : isGradeOverride ? "GRADE_OVR" : "CASE",
-          student_name: String(item.title || item.studentName || "Nội dung Giảng viên").slice(0, 120),
+          mssv: isLesson ? "LESSON" : isGradeOverride ? "GRADE_OVR" : isAssignment ? "ASSIGNMENT" : "CASE",
+          student_name: String(item.title || item.code || item.studentName || "Nội dung Giảng viên").slice(0, 120),
           student_email: "",
           track_id: String(item.trackId || "tms").slice(0, 32),
           level: String(item.level || "Junior").slice(0, 32),

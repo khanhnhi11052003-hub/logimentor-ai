@@ -7,7 +7,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;600;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="styles.css?v=20261214h" />
+  <link rel="stylesheet" href="styles.css?v=20261215a" />
 </head>
 <body>
 
@@ -1028,6 +1028,14 @@
         </div>
       </div>
 
+      <div class="print-lms-header" id="printLmsHeader">
+        <div>
+          <strong>LOGIMENTOR AI — PHIẾU KẾT QUẢ PHỎNG VẤN THỰC CHIẾN LOGISTICS</strong>
+          <div class="print-lms-sub" id="printLmsStudentMeta">Sinh viên: -- • MSSV: -- • Lớp: --</div>
+        </div>
+        <div class="print-lms-right" id="printLmsSessionMeta">Mã phiên: -- • Ngày: --</div>
+      </div>
+
       <div class="raw-json-panel no-print" id="rawJsonPanel" style="display:none;">
         <div class="raw-json-head">
           <span>Structured JSON Output (<code>/api/ai/score-session</code>)</span>
@@ -1416,6 +1424,83 @@
           <div class="teacher-saved-list" id="teacherCustomCasesList"></div>
         </section>
       </div>
+
+      <!-- Khu vực Giao Mã Bài Tập Theo Tuần / Học Phần (Assignment Code) -->
+      <section class="teacher-panel teacher-assignment-panel" style="margin-top:1.25rem;">
+        <div class="teacher-panel-head">
+          <div>
+            <h3>🎯 Giao Mã Bài Tập Theo Tuần / Học Phần (Assignment Code)</h3>
+            <p>Tạo mã bài tập ngắn (VD: <strong>TUAN4-TMS</strong>) để sinh viên nhập ở màn hình bắt đầu và vào đúng chuyên ngành, cấp độ, chế độ thi Thầy/Cô giao.</p>
+          </div>
+          <span class="teacher-count-badge tabular-nums" id="teacherAssignmentCountBadge">0 mã bài tập</span>
+        </div>
+
+        <form id="teacherAssignmentForm" class="teacher-studio-form">
+          <div class="ts-form-row-3">
+            <div class="ts-field">
+              <label for="asgnCodeInput">Mã bài tập (viết liền, không dấu) *</label>
+              <input type="text" id="asgnCodeInput" class="clean-input tabular-nums" placeholder="VD: TUAN4-TMS" maxlength="28" required />
+            </div>
+            <div class="ts-field">
+              <label for="asgnTitleInput">Tên bài tập / Chủ đề tuần *</label>
+              <input type="text" id="asgnTitleInput" class="clean-input" placeholder="VD: Thực hành điều phối tuyến & Cost per Drop" maxlength="100" required />
+            </div>
+            <div class="ts-field">
+              <label for="asgnTrackSelect">Chuyên ngành *</label>
+              <select id="asgnTrackSelect" class="clean-input">
+                <option value="tms">Vận tải &amp; Điều phối (TMS)</option>
+                <option value="wms">Kho bãi &amp; Tồn kho (WMS)</option>
+                <option value="last_mile">Giao hàng chặng cuối (Last-mile)</option>
+                <option value="customs">Xuất nhập khẩu &amp; Hải quan (Customs)</option>
+                <option value="ecommerce_ops">Vận hành TMĐT (E-com Ops)</option>
+                <option value="procurement">Mua hàng &amp; Chuỗi cung ứng (SCM)</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="ts-form-row-4">
+            <div class="ts-field">
+              <label for="asgnLevelSelect">Cấp độ</label>
+              <select id="asgnLevelSelect" class="clean-input">
+                <option value="Intern/Fresher">Intern / Fresher</option>
+                <option value="Junior" selected>Junior</option>
+                <option value="Senior">Senior</option>
+              </select>
+            </div>
+            <div class="ts-field">
+              <label for="asgnLangSelect">Ngôn ngữ</label>
+              <select id="asgnLangSelect" class="clean-input">
+                <option value="vi" selected>Tiếng Việt</option>
+                <option value="en">English (MNC)</option>
+                <option value="zh">中文 (Tiếng Trung)</option>
+              </select>
+            </div>
+            <div class="ts-field">
+              <label for="asgnModeSelect">Chế độ phòng thi</label>
+              <select id="asgnModeSelect" class="clean-input">
+                <option value="practice" selected>Luyện tập (Có gợi ý STAR)</option>
+                <option value="exam">Thực chiến (Ẩn gợi ý)</option>
+              </select>
+            </div>
+            <div class="ts-field">
+              <label for="asgnEntrySelect">Lộ trình câu hỏi</label>
+              <select id="asgnEntrySelect" class="clean-input">
+                <option value="full" selected>Trọn bộ 3 câu thực chiến</option>
+                <option value="case_direct">Vào thẳng Case Study</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="ts-form-actions">
+            <span class="ts-form-feedback" id="asgnFormFeedback"></span>
+            <button type="submit" class="btn-teacher-primary" id="btnCreateAssignment">
+              <span>+ Tạo &amp; Phát hành Mã bài tập</span>
+            </button>
+          </div>
+        </form>
+
+        <div class="teacher-saved-list" id="teacherAssignmentsList"></div>
+      </section>
     </div>
   </section>
 
@@ -1438,6 +1523,15 @@
       <div class="modal-body-scroll">
         <div class="qs-case-callout" id="qsCasePreviewText"></div>
         <div class="qs-teacher-materials" id="qsTeacherMaterialsWrap" style="display:none;"></div>
+
+        <div class="qs-section-card qs-assignment-box">
+          <div class="qs-section-title">🔑 Nhập Mã bài tập của Giảng viên (Tùy chọn)</div>
+          <div class="qs-assignment-row">
+            <input type="text" id="qsAssignmentCodeInput" class="clean-input tabular-nums" placeholder="VD: TUAN4-TMS" maxlength="28" />
+            <button type="button" class="btn-outline-sm" id="btnApplyAssignmentCode">Áp dụng mã</button>
+          </div>
+          <div class="qs-assignment-status" id="qsAssignmentStatus"></div>
+        </div>
 
         <div class="qs-section-card">
           <div class="qs-section-title">Hồ sơ sinh viên (Đồng bộ Cổng Giảng viên)</div>
@@ -1856,9 +1950,9 @@
   <script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/ScrollTrigger.min.js" defer></script>
   <script src="https://cdn.jsdelivr.net/npm/lenis@1.1.18/dist/lenis.min.js" defer></script>
 
-  <script src="data.js?v=20261214h"></script>
-  <script src="live-voice.js?v=20261214h"></script>
-  <script src="app.js?v=20261214h"></script>
-  <script src="hero-particles.js?v=20261214h" defer></script>
+  <script src="data.js?v=20261215a"></script>
+  <script src="live-voice.js?v=20261215a"></script>
+  <script src="app.js?v=20261215a"></script>
+  <script src="hero-particles.js?v=20261215a" defer></script>
 </body>
 </html>

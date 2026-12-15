@@ -7,7 +7,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;600;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="styles.css?v=20261215g" />
+  <link rel="stylesheet" href="styles.css?v=20261215h" />
 </head>
 <body>
 
@@ -1661,6 +1661,7 @@
           <div class="qs-section-title">2. Nhận diện lời nói ứng viên (Speech-to-Text)</div>
           <select id="sttEngineSelect" class="clean-input">
             <option value="gemini_audio" selected>✨ Gemini Audio Thông Minh (Nghe chuẩn cả Tiếng Việt &amp; thuật ngữ Logistics)</option>
+            <option value="deepgram_nova3">🎙️ Deepgram Nova-3 Multilingual (Nghe Vietlish &amp; iPhone siêu chuẩn)</option>
             <option value="webspeech_hybrid">Web Speech API cơ bản của trình duyệt (0đ)</option>
           </select>
         </div>
@@ -1696,6 +1697,12 @@
             <div class="qs-section-card" id="fptKeyFieldWrap">
               <div class="qs-section-title">Khóa FPT.AI API Key — Giọng Việt 3 miền (Tùy chọn)</div>
               <input type="password" id="fptApiKeyInput" class="clean-input" placeholder="Nhập FPT.AI API Key (gói Free 100k ký tự/tháng)" autocomplete="off" />
+            </div>
+
+            <!-- Cấu hình khóa Deepgram Nova-3 STT (tùy chọn) -->
+            <div class="qs-section-card" id="deepgramKeyFieldWrap">
+              <div class="qs-section-title">Khóa Deepgram API Key — Nhận diện Vietlish Nova-3 (Tùy chọn)</div>
+              <input type="password" id="deepgramApiKeyInput" class="clean-input" placeholder="Nhập Deepgram API Key (tặng $200 Credit miễn phí)" autocomplete="off" />
             </div>
 
             <!-- Cấu hình Coze Bot API -->
@@ -1957,9 +1964,13 @@
   <script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/ScrollTrigger.min.js" defer></script>
   <script src="https://cdn.jsdelivr.net/npm/lenis@1.1.18/dist/lenis.min.js" defer></script>
 
-  <script src="data.js?v=20261215g"></script>
-  <script src="live-voice.js?v=20261215g"></script>
-  <script src="app.js?v=20261215g"></script>
-  <script src="hero-particles.js?v=20261215g" defer></script>
+  <!-- Silero Neural VAD (ONNX Runtime Web + @ricky0123/vad-web, 0đ chạy cục bộ trên trình duyệt) -->
+  <script src="https://cdn.jsdelivr.net/npm/onnxruntime-web@1.22.0/dist/ort.wasm.min.js" defer></script>
+  <script src="https://cdn.jsdelivr.net/npm/@ricky0123/vad-web@latest/dist/bundle.min.js" defer></script>
+
+  <script src="data.js?v=20261215h"></script>
+  <script src="live-voice.js?v=20261215h"></script>
+  <script src="app.js?v=20261215h"></script>
+  <script src="hero-particles.js?v=20261215h" defer></script>
 </body>
 </html>

@@ -23,6 +23,9 @@ export default async function handler(req, res) {
   const hasFptAiKey = Boolean(
     process.env.FPT_AI_API_KEY && process.env.FPT_AI_API_KEY.trim()
   );
+  const hasDeepgramKey = Boolean(
+    process.env.DEEPGRAM_API_KEY && process.env.DEEPGRAM_API_KEY.trim()
+  );
 
   const hasCustomPasscode = Boolean(
     (process.env.LECTURER_PASSCODE && process.env.LECTURER_PASSCODE.trim()) ||
@@ -34,7 +37,9 @@ export default async function handler(req, res) {
     geminiServerConfigured: hasServerKey,
     elevenLabsConfigured: hasElevenLabsKey,
     fptAiConfigured: hasFptAiKey,
+    deepgramConfigured: hasDeepgramKey,
     smartVadEnabled: true,
+    sileroNeuralVadSupported: true,
     rateLimitProtected: true,
     customPasscodeConfigured: hasCustomPasscode,
     ttsModel: "gemini-3.8-flash-tts",

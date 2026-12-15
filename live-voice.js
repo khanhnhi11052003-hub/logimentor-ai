@@ -83,7 +83,7 @@
       this.captureLowpass = null;
       this.captureProcessor = null;
 
-      // Smart Speech-Band VAD + Adaptive Noise Floor + Pre-roll Buffer (tiết kiệm 30-50% token Live & lọc ồn phòng học)
+      // Smart Speech-Band VAD + Silero ONNX Neural VAD + Adaptive Noise Floor + Pre-roll Buffer
       this.vadEnabled = true;
       this.noiseFloorRms = 0.006;
       this.vadSpeechActive = false;
@@ -93,6 +93,9 @@
       this.vadMaxPreRoll = 3;
       this.vadFramesTotal = 0;
       this.vadFramesSkipped = 0;
+      this.neuralVadInstance = null;
+      this.neuralVadActive = false;
+      this.neuralVadSpeech = false;
 
       this.playCtx = null;
       this.nextPlayTime = 0;
@@ -397,7 +400,9 @@
 
         const now = Date.now();
         const dynamicThreshold = Math.max(0.011, Math.min(0.055, this.noiseFloorRms * 2.5));
-        const isVoiceFrame = rms >= dynamicThreshold;
+        const isVoiceFrame = this.neuralVadActive
+          ? this.neuralVadSpeech || rms >= dynamicThreshold * 1.35
+          : rms >= dynamicThreshold;
 
         if (isVoiceFrame) {
           this.vadLastSpeechAt = now;
@@ -450,9 +455,50 @@
       silentGain.gain.value = 0;
       this.captureProcessor.connect(silentGain);
       silentGain.connect(this.captureCtx.destination);
+
+      // Kích hoạt song song Silero Neural VAD (ONNX WebAssembly) nếu trình duyệt đã nạp @ricky0123/vad-web
+      this._initSileroNeuralVad(stream);
+    }
+
+    async _initSileroNeuralVad(existingStream) {
+      if (typeof global.vad?.MicVAD?.new !== "function") return;
+      try {
+        const vadInstance = await global.vad.MicVAD.new({
+          stream: existingStream,
+          onnxWASMBasePath: "https://cdn.jsdelivr.net/npm/onnxruntime-web@1.22.0/dist/",
+          baseAssetPath: "https://cdn.jsdelivr.net/npm/@ricky0123/vad-web@latest/dist/",
+          positiveSpeechThreshold: 0.55,
+          negativeSpeechThreshold: 0.35,
+          onSpeechStart: () => {
+            this.neuralVadSpeech = true;
+          },
+          onSpeechEnd: () => {
+            this.neuralVadSpeech = false;
+          }
+        });
+        if (!this.captureStream) {
+          if (typeof vadInstance.destroy === "function") vadInstance.destroy();
+          return;
+        }
+        this.neuralVadInstance = vadInstance;
+        this.neuralVadActive = true;
+        if (typeof vadInstance.start === "function") vadInstance.start();
+      } catch (_) {
+        this.neuralVadActive = false;
+      }
     }
 
     _stopMicCapture() {
+      try {
+        if (this.neuralVadInstance) {
+          if (typeof this.neuralVadInstance.pause === "function") this.neuralVadInstance.pause();
+          if (typeof this.neuralVadInstance.destroy === "function") this.neuralVadInstance.destroy();
+        }
+      } catch (_) {}
+      this.neuralVadInstance = null;
+      this.neuralVadActive = false;
+      this.neuralVadSpeech = false;
+
       try {
         if (this.captureProcessor) this.captureProcessor.disconnect();
         if (this.captureLowpass) this.captureLowpass.disconnect();

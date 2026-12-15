@@ -109,6 +109,8 @@
     elevenLabsServerConfigured: false,
     fptApiKey: sessionStorage.getItem("logimentor_fpt_key") || localStorage.getItem("logimentor_fpt_key") || "",
     fptAiServerConfigured: false,
+    deepgramApiKey: sessionStorage.getItem("logimentor_deepgram_key") || localStorage.getItem("logimentor_deepgram_key") || "",
+    deepgramServerConfigured: false,
     cozeBotId: savedCozeBotId,
     cozeApiToken: savedCozeToken,
     supabaseUrl: localStorage.getItem("logimentor_supabase_url") || "https://gcamnevqiwbdoqkfwexi.supabase.co",
@@ -554,6 +556,9 @@
         }
         if (data && data.fptAiConfigured) {
           state.fptAiServerConfigured = true;
+        }
+        if (data && data.deepgramConfigured) {
+          state.deepgramServerConfigured = true;
         }
       }
     } catch (_) {}
@@ -2362,14 +2367,47 @@
     const anyRemainingIdx = state.questionsPlan.findIndex((_, i) => i !== qIdx && !state.qaAnswersByQ[i]);
     const targetNextIdx = nextUnansweredIdx !== -1 ? nextUnansweredIdx : anyRemainingIdx;
 
+    // Nếu đang chọn Deepgram Nova-3 Multilingual và có bản thu âm -> phiên âm Vietlish chuẩn trước khi gửi voice-turn
+    let effectiveDraftText = draftText || "";
+    if (
+      isHttp &&
+      state.sttEngine === "deepgram_nova3" &&
+      audioDataUrl &&
+      audioDataUrl.length > 2600 &&
+      (state.deepgramApiKey || state.deepgramServerConfigured)
+    ) {
+      try {
+        const dgHeaders = { "Content-Type": "application/json" };
+        if (state.deepgramApiKey) dgHeaders["x-deepgram-api-key"] = state.deepgramApiKey;
+        const dgResp = await fetch("/api/ai/stt-deepgram", {
+          method: "POST",
+          headers: dgHeaders,
+          body: JSON.stringify({
+            audioDataUrl,
+            lang: state.selectedLang,
+            keyterms: [
+              ...(qObj?.expected_keywords || []),
+              ...(track?.vietlishTerms || [])
+            ].slice(0, 35)
+          })
+        });
+        if (dgResp.ok) {
+          const dgJson = await dgResp.json();
+          if (dgJson?.transcript && dgJson.transcript.trim()) {
+            effectiveDraftText = dgJson.transcript.trim();
+          }
+        }
+      } catch (_) {}
+    }
+
     // Tối ưu độ trễ: nếu đã có draftText rõ ràng (>= 6 từ) từ nhận diện giọng nói/gõ phím,
     // không cần tải file audio base64 nặng lên /api/ai/voice-turn (rút ngắn ngay 1.5 - 2.5 giây mỗi lượt!).
-    const draftWordCount = String(draftText || "").trim().split(/\s+/).filter(Boolean).length;
+    const draftWordCount = String(effectiveDraftText || "").trim().split(/\s+/).filter(Boolean).length;
     const shouldAttachAudio = Boolean(audioDataUrl) && draftWordCount < 6;
 
     const payload = {
       audioDataUrl: shouldAttachAudio ? audioDataUrl : "",
-      draftText: draftText || "",
+      draftText: effectiveDraftText,
       lang: state.selectedLang,
       level: state.selectedLevel,
       mentorName: isEn
@@ -5852,6 +5890,8 @@ QUY TẮC:
         state.elevenLabsApiKey = el.elevenLabsApiKeyInput ? el.elevenLabsApiKeyInput.value.trim() : "";
         const fptInputEl = document.getElementById("fptApiKeyInput");
         state.fptApiKey = fptInputEl ? fptInputEl.value.trim() : "";
+        const dgInputEl = document.getElementById("deepgramApiKeyInput");
+        state.deepgramApiKey = dgInputEl ? dgInputEl.value.trim() : "";
         state.cozeBotId = el.cozeBotIdInput ? el.cozeBotIdInput.value.trim() : "";
         state.cozeApiToken = el.cozeApiTokenInput ? el.cozeApiTokenInput.value.trim() : "";
         state.supabaseUrl = el.supabaseUrlInput ? el.supabaseUrlInput.value.trim() : "";
@@ -5868,6 +5908,7 @@ QUY TẮC:
         sessionStorage.setItem("logimentor_gemini_key", state.geminiApiKey);
         sessionStorage.setItem("logimentor_elevenlabs_key", state.elevenLabsApiKey);
         sessionStorage.setItem("logimentor_fpt_key", state.fptApiKey);
+        sessionStorage.setItem("logimentor_deepgram_key", state.deepgramApiKey);
         sessionStorage.setItem("logimentor_coze_bot_id", state.cozeBotId);
         sessionStorage.setItem("logimentor_coze_token", state.cozeApiToken);
 
@@ -5879,6 +5920,7 @@ QUY TẮC:
           localStorage.setItem("logimentor_gemini_key", state.geminiApiKey);
           localStorage.setItem("logimentor_elevenlabs_key", state.elevenLabsApiKey);
           localStorage.setItem("logimentor_fpt_key", state.fptApiKey);
+          localStorage.setItem("logimentor_deepgram_key", state.deepgramApiKey);
           localStorage.setItem("logimentor_coze_bot_id", state.cozeBotId);
           localStorage.setItem("logimentor_coze_token", state.cozeApiToken);
         }

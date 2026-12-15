@@ -759,6 +759,13 @@
                 <div class="mentor-live-status" id="mentorStatusText">
                   Đang chuẩn bị câu hỏi phỏng vấn...
                 </div>
+                <div class="mentor-turn-stepper" id="mentorTurnStepper" aria-label="Tiến trình lượt đối thoại">
+                  <span class="mentor-step-chip" data-step="listen">🎙️ Bạn nói</span>
+                  <span class="mentor-step-arrow">›</span>
+                  <span class="mentor-step-chip" data-step="think">🧠 AI phân tích</span>
+                  <span class="mentor-step-arrow">›</span>
+                  <span class="mentor-step-chip is-active" data-step="speak">🔊 Mentor phản hồi</span>
+                </div>
               </div>
             </div>
 
@@ -1637,20 +1644,20 @@
         <div class="qs-section-card">
           <div class="qs-section-title">1. Giọng nói HR Mentor (Text-to-Speech)</div>
           <select id="ttsEngineSelect" class="clean-input" style="margin-bottom:0.45rem;">
-            <option value="gemini_studio" selected>✨ Gemini 3.8 Neural Voice (Khuyên dùng — Chuẩn 6 thanh điệu Việt–Anh–Trung)</option>
-            <option value="fpt_ai_vn">🇻🇳 FPT.AI Bản Địa 3 Miền (Giọng Việt Bắc–Trung–Nam, cần FPT_AI_API_KEY)</option>
-            <option value="elevenlabs_pro">🎙️ ElevenLabs Multilingual v2 (Giàu ngữ điệu / Dự phòng khi quá tải)</option>
-            <option value="browser_standard">Giọng tiêu chuẩn trình duyệt / Cloud cơ bản (Dự phòng 0đ)</option>
+            <option value="gemini_studio" selected>✨ Giọng AI Chuẩn Tự Nhiên (Khuyên dùng — Việt · Anh · Trung)</option>
+            <option value="elevenlabs_pro">🎙️ Giọng AI Truyền Cảm (Dự phòng giờ cao điểm)</option>
+            <option value="fpt_ai_vn" id="optFptAiTts">🇻🇳 Giọng Việt 3 Miền Bản Địa (Tùy chọn nâng cao)</option>
+            <option value="browser_standard">🔊 Giọng Trình Duyệt Cơ Bản (Tiết kiệm 0đ)</option>
           </select>
 
           <div style="display:flex; gap:0.45rem; align-items:center;" id="studioVoicePickerRow">
             <select id="studioVoiceSelect" class="clean-input">
               <option value="auto" selected>Tự động theo cấp độ (Minh Anh: Nữ · Hoàng Nam: Nam · Quốc Bảo: Giám đốc)</option>
-              <option value="Aoede">Aoede — Giọng Nữ ấm áp, truyền cảm, gần gũi</option>
-              <option value="Kore">Kore — Giọng Nữ rõ nét, hiện đại, chuyên nghiệp</option>
-              <option value="Charon">Charon — Giọng Nam điềm đạm, tự nhiên</option>
-              <option value="Orus">Orus — Giọng Nam chững chạc, uy tín cấp Giám đốc</option>
-              <option value="Puck">Puck — Giọng Nam trẻ trung, linh hoạt</option>
+              <option value="Aoede">Minh Anh — Giọng Nữ ấm áp, truyền cảm</option>
+              <option value="Kore">Thảo Vy — Giọng Nữ rõ nét, chuyên nghiệp</option>
+              <option value="Charon">Hoàng Nam — Giọng Nam điềm đạm, tự nhiên</option>
+              <option value="Orus">Quốc Bảo — Giọng Nam chững chạc, cấp Giám đốc</option>
+              <option value="Puck">Minh Khôi — Giọng Nam trẻ trung, linh hoạt</option>
             </select>
             <button type="button" class="btn-test-voice" id="btnTestStudioVoice">🔊 Nghe thử</button>
           </div>
@@ -1660,9 +1667,9 @@
         <div class="qs-section-card">
           <div class="qs-section-title">2. Nhận diện lời nói ứng viên (Speech-to-Text)</div>
           <select id="sttEngineSelect" class="clean-input">
-            <option value="gemini_audio" selected>✨ Gemini Audio Thông Minh (Nghe chuẩn cả Tiếng Việt &amp; thuật ngữ Logistics)</option>
-            <option value="deepgram_nova3">🎙️ Deepgram Nova-3 Multilingual (Nghe Vietlish &amp; iPhone siêu chuẩn)</option>
-            <option value="webspeech_hybrid">Web Speech API cơ bản của trình duyệt (0đ)</option>
+            <option value="gemini_audio" selected>✨ Nghe &amp; Hiểu Thuật Ngữ Logistics (Khuyên dùng)</option>
+            <option value="deepgram_nova3">🎙️ Nhận Diện Đa Ngôn Ngữ Vietlish (Tối ưu iPhone/iOS)</option>
+            <option value="webspeech_hybrid">🎤 Nhận Diện Giọng Trình Duyệt (0đ)</option>
           </select>
         </div>
 
@@ -1670,9 +1677,9 @@
         <div class="qs-section-card">
           <div class="qs-section-title">3. Bộ não Phản hồi trực tiếp &amp; Chấm điểm</div>
           <select id="aiProviderSelect" class="clean-input">
-            <option value="gemini" selected>✨ Google Gemini 3.8 Flash (Đối thoại linh hoạt theo ý bạn vừa nói + Chấm sâu)</option>
-            <option value="builtin">Built-in Logistics Brain (Thuật toán nội bộ — 0đ)</option>
-            <option value="coze">Coze Bot API (coze.com — Tùy chỉnh riêng)</option>
+            <option value="gemini" selected>✨ AI Mentor Thông Minh (Đối thoại tự nhiên &amp; Chấm điểm STAR)</option>
+            <option value="builtin">⚡ Chấm Điểm Tự Động Nội Bộ (Offline / 0đ)</option>
+            <option value="coze">🤖 Coze Bot Tùy Chỉnh (Dành cho Giảng viên)</option>
           </select>
         </div>
 
@@ -1970,7 +1977,7 @@
 
   <script src="data.js?v=20261215i"></script>
   <script src="live-voice.js?v=20261215i"></script>
-  <script src="app.js?v=20261215j"></script>
+  <script src="app.js?v=20261215k"></script>
   <script src="hero-particles.js?v=20261215i" defer></script>
 </body>
 </html>

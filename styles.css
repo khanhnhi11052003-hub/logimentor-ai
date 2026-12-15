@@ -7585,18 +7585,102 @@ html[data-theme="dark"] .case-data-table th {
   border-color: rgba(73, 185, 213, 0.24) !important;
 }
 
+html[data-theme="dark"] .case-data-table tbody tr {
+  background: #0B192E !important;
+}
+
+html[data-theme="dark"] .case-data-table tbody tr:hover {
+  background: #132847 !important;
+}
+
 html[data-theme="dark"] .case-data-table td {
-  color: #E2E8F0 !important;
+  color: #F1F5F9 !important;
   background: transparent !important;
-  border-color: rgba(73, 185, 213, 0.16) !important;
+  border-color: rgba(73, 185, 213, 0.18) !important;
 }
 
 html[data-theme="dark"] .case-data-table td.td-neg {
   color: #FCA5A5 !important;
+  background: rgba(239, 68, 68, 0.16) !important;
 }
 
 html[data-theme="dark"] .case-data-table td.td-warn {
-  color: #FCD34D !important;
+  color: #FDE68A !important;
+  background: rgba(245, 158, 11, 0.16) !important;
+}
+
+/* Thanh trạng thái 3 nhịp trực quan (Nghe -> Phân tích -> Phản hồi) */
+.mentor-turn-stepper {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.35rem;
+  margin-top: 0.42rem;
+}
+
+.mentor-step-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.28rem;
+  padding: 0.18rem 0.52rem;
+  border-radius: 999px;
+  font-size: 0.69rem;
+  font-weight: 600;
+  color: #64748B;
+  background: rgba(148, 163, 184, 0.12);
+  border: 1px solid rgba(148, 163, 184, 0.22);
+  transition: all 0.22s ease;
+}
+
+.mentor-step-chip.is-active {
+  color: #1D4ED8;
+  background: rgba(37, 99, 235, 0.12);
+  border-color: rgba(37, 99, 235, 0.36);
+  box-shadow: 0 0 10px rgba(37, 99, 235, 0.14);
+}
+
+.mentor-step-chip[data-step="listen"].is-active {
+  color: #047857;
+  background: rgba(16, 185, 129, 0.14);
+  border-color: rgba(16, 185, 129, 0.4);
+  box-shadow: 0 0 10px rgba(16, 185, 129, 0.16);
+}
+
+.mentor-step-chip[data-step="think"].is-active {
+  color: #B45309;
+  background: rgba(245, 158, 11, 0.15);
+  border-color: rgba(245, 158, 11, 0.42);
+  box-shadow: 0 0 10px rgba(245, 158, 11, 0.18);
+}
+
+.mentor-step-arrow {
+  font-size: 0.68rem;
+  color: #94A3B8;
+  user-select: none;
+}
+
+html[data-theme="dark"] .mentor-step-chip {
+  color: #94A3B8;
+  background: rgba(15, 23, 42, 0.55);
+  border-color: rgba(73, 185, 213, 0.18);
+}
+
+html[data-theme="dark"] .mentor-step-chip.is-active {
+  color: #7DD3FC;
+  background: rgba(56, 189, 248, 0.16);
+  border-color: rgba(56, 189, 248, 0.48);
+}
+
+html[data-theme="dark"] .mentor-step-chip[data-step="listen"].is-active {
+  color: #6EE7B7;
+  background: rgba(16, 185, 129, 0.18);
+  border-color: rgba(16, 185, 129, 0.48);
+}
+
+html[data-theme="dark"] .mentor-step-chip[data-step="think"].is-active {
+  color: #FDE68A;
+  background: rgba(245, 158, 11, 0.18);
+  border-color: rgba(245, 158, 11, 0.48);
 }
 
 html[data-theme="dark"] #scratchpadTextarea,

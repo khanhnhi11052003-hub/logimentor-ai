@@ -464,6 +464,13 @@
     if (el.streakCountText) el.streakCountText.textContent = `${streak.count} ngày Streak`;
     if (el.sessionCountText) el.sessionCountText.textContent = `${sessions.length} buổi đã tập`;
 
+    // Giảm nhiễu thị giác cho người mới: ẩn pill Streak & Số buổi khi chưa hoàn thành buổi tập nào
+    const streakPillEl = document.getElementById("streakBadgePill");
+    const sessionsPillEl = document.getElementById("sessionsBadgePill");
+    const hasProgress = sessions.length > 0;
+    if (streakPillEl) streakPillEl.style.display = hasProgress ? "" : "none";
+    if (sessionsPillEl) sessionsPillEl.style.display = hasProgress ? "" : "none";
+
     // Cập nhật Daily Mission & XP Card
     const xp = sessions.length * 50;
     const todayIso = getTodayIsoDate();
@@ -572,23 +579,22 @@
       el.geminiServerStatusBanner.classList.toggle("connected", ready || elReady);
     }
     if (el.geminiServerStatusText) {
-      const elevenNote = elReady
-        ? " + <strong>ElevenLabs Multilingual v2</strong> sẵn sàng"
-        : " (tùy chọn thêm ElevenLabs Key bên dưới)";
-      const dgNote =
-        state.deepgramServerConfigured || state.deepgramApiKey
-          ? " + <strong>Deepgram Nova-3</strong>"
-          : "";
       if (state.geminiServerConfigured) {
         el.geminiServerStatusText.innerHTML =
-          `✓ <strong>Đã kích hoạt Gemini 3.8 Studio &amp; Gemini 4 Live + Smart VAD</strong>${elevenNote}${dgNote}.`;
+          "✓ <strong>Hệ thống Âm thanh &amp; AI Mentor đã sẵn sàng!</strong> Bạn có thể nghe thử giọng bên dưới và bắt đầu luyện tập ngay.";
       } else if (state.geminiApiKey) {
         el.geminiServerStatusText.innerHTML =
-          `✓ <strong>Đã kết nối khóa Gemini cá nhân</strong>${elevenNote}${dgNote}.`;
+          "✓ <strong>Đã kết nối khóa AI cá nhân!</strong> Giọng đọc và chấm điểm đã sẵn sàng.";
       } else {
         el.geminiServerStatusText.innerHTML =
-          "💡 Dán <strong>Google Gemini API Key</strong> bên dưới (hoặc cài biến <code>GEMINI_API_KEY</code> trên Vercel) để mở khóa giọng đọc tự nhiên!";
+          "💡 Mở mục <strong>Cấu hình kỹ thuật nâng cao</strong> bên dưới nếu bạn cần nhập API Key riêng.";
       }
+    }
+    const fptOpt = document.getElementById("optFptAiTts");
+    if (fptOpt) {
+      const showFpt = hasFptAiCapability() || state.ttsEngine === "fpt_ai_vn";
+      fptOpt.hidden = !showFpt;
+      fptOpt.disabled = !showFpt;
     }
     if (el.roomVoiceEngineBadge) {
       if (state.ttsEngine === "fpt_ai_vn" && (hasFptAiCapability() || ready)) {
@@ -1427,18 +1433,29 @@
       "wave-active"
     );
 
-    if (mode === "user_answering") {
+    let activeStepKey = "speak";
+    if (mode === "user_answering" || mode === "user_speaking") {
       el.mentorStageCard.classList.add("state-user-answering");
       if (el.mentorAvatarIcon) el.mentorAvatarIcon.innerHTML = ICONS.mic;
       if (el.mentorStateLabel) el.mentorStateLabel.textContent = "Đang lắng nghe";
+      activeStepKey = "listen";
     } else if (mode === "ai_analyzing") {
       el.mentorStageCard.classList.add("state-ai-analyzing");
       if (el.mentorAvatarIcon) el.mentorAvatarIcon.innerHTML = ICONS.sparkles;
       if (el.mentorStateLabel) el.mentorStateLabel.textContent = "Đang suy nghĩ";
+      activeStepKey = "think";
     } else {
       el.mentorStageCard.classList.add("state-ai-asking");
       if (el.mentorAvatarIcon) el.mentorAvatarIcon.innerHTML = ICONS.bot;
       if (el.mentorStateLabel) el.mentorStateLabel.textContent = "Đang trả lời";
+      activeStepKey = "speak";
+    }
+
+    const stepperEl = document.getElementById("mentorTurnStepper");
+    if (stepperEl) {
+      stepperEl.querySelectorAll(".mentor-step-chip").forEach(chip => {
+        chip.classList.toggle("is-active", chip.getAttribute("data-step") === activeStepKey);
+      });
     }
 
     if (waveRunning) {

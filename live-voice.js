@@ -464,7 +464,9 @@
       if (typeof global.vad?.MicVAD?.new !== "function") return;
       try {
         const vadInstance = await global.vad.MicVAD.new({
-          stream: existingStream,
+          getStream: async () => existingStream,
+          pauseStream: async () => {},
+          resumeStream: async () => existingStream,
           onnxWASMBasePath: "https://cdn.jsdelivr.net/npm/onnxruntime-web@1.22.0/dist/",
           baseAssetPath: "https://cdn.jsdelivr.net/npm/@ricky0123/vad-web@latest/dist/",
           positiveSpeechThreshold: 0.55,

@@ -573,14 +573,18 @@
     }
     if (el.geminiServerStatusText) {
       const elevenNote = elReady
-        ? " + <strong>ElevenLabs Flash v2.5</strong> sẵn sàng"
+        ? " + <strong>ElevenLabs Multilingual v2</strong> sẵn sàng"
         : " (tùy chọn thêm ElevenLabs Key bên dưới)";
+      const dgNote =
+        state.deepgramServerConfigured || state.deepgramApiKey
+          ? " + <strong>Deepgram Nova-3</strong>"
+          : "";
       if (state.geminiServerConfigured) {
         el.geminiServerStatusText.innerHTML =
-          `✓ <strong>Đã kích hoạt Gemini 3.8 Studio &amp; Gemini 4 Live trên Vercel</strong>${elevenNote}.`;
+          `✓ <strong>Đã kích hoạt Gemini 3.8 Studio &amp; Gemini 4 Live + Smart VAD</strong>${elevenNote}${dgNote}.`;
       } else if (state.geminiApiKey) {
         el.geminiServerStatusText.innerHTML =
-          `✓ <strong>Đã kết nối khóa Gemini cá nhân</strong>${elevenNote}.`;
+          `✓ <strong>Đã kết nối khóa Gemini cá nhân</strong>${elevenNote}${dgNote}.`;
       } else {
         el.geminiServerStatusText.innerHTML =
           "💡 Dán <strong>Google Gemini API Key</strong> bên dưới (hoặc cài biến <code>GEMINI_API_KEY</code> trên Vercel) để mở khóa giọng đọc tự nhiên!";
@@ -5230,7 +5234,8 @@ QUY TẮC:
     }
     state.selectedLevel = found.level || "Junior";
     state.selectedLang = found.lang || "vi";
-    state.startMode = found.startMode === "case_first" ? "case_first" : "full";
+    state.startMode =
+      found.startMode === "case_first" || found.startMode === "case_direct" ? "case_first" : "full";
     state.practiceMode = found.practiceMode === "exam" ? "exam" : "practice";
 
     const viewInterview = document.getElementById("view-interview");
@@ -5250,9 +5255,9 @@ QUY TẮC:
         b.classList.toggle("active", b.getAttribute("data-lang") === state.selectedLang);
       });
     }
-    if (el.qsEntryGroup) {
-      el.qsEntryGroup.querySelectorAll("[data-entry]").forEach(b => {
-        b.classList.toggle("active", b.getAttribute("data-entry") === state.startMode);
+    if (el.qsStartModeGroup) {
+      el.qsStartModeGroup.querySelectorAll("[data-start-mode]").forEach(b => {
+        b.classList.toggle("active", b.getAttribute("data-start-mode") === state.startMode);
       });
     }
 
@@ -5763,7 +5768,8 @@ QUY TẮC:
       const needGemini =
         ttsVal === "gemini_studio" || providerVal === "gemini" || sttVal === "gemini_audio";
       if (el.studioVoicePickerRow) {
-        const showVoiceRow = ttsVal === "gemini_studio" || ttsVal === "elevenlabs_pro";
+        const showVoiceRow =
+          ttsVal === "gemini_studio" || ttsVal === "elevenlabs_pro" || ttsVal === "fpt_ai_vn";
         el.studioVoicePickerRow.style.display = showVoiceRow ? "flex" : "none";
       }
       if (el.studioVoiceSelect) {
@@ -5788,6 +5794,10 @@ QUY TẮC:
       if (el.aiProviderSelect) el.aiProviderSelect.value = state.aiProvider;
       if (el.geminiApiKeyInput) el.geminiApiKeyInput.value = state.geminiApiKey;
       if (el.elevenLabsApiKeyInput) el.elevenLabsApiKeyInput.value = state.elevenLabsApiKey || "";
+      const fptInputEl = document.getElementById("fptApiKeyInput");
+      if (fptInputEl) fptInputEl.value = state.fptApiKey || "";
+      const dgInputEl = document.getElementById("deepgramApiKeyInput");
+      if (dgInputEl) dgInputEl.value = state.deepgramApiKey || "";
       if (el.cozeBotIdInput) el.cozeBotIdInput.value = state.cozeBotId;
       if (el.cozeApiTokenInput) el.cozeApiTokenInput.value = state.cozeApiToken;
       if (el.supabaseUrlInput) el.supabaseUrlInput.value = state.supabaseUrl;

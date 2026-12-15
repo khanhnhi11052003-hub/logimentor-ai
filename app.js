@@ -5801,7 +5801,8 @@ QUY TẮC:
         el.studioVoicePickerRow.style.display = showVoiceRow ? "flex" : "none";
       }
       if (el.studioVoiceSelect) {
-        el.studioVoiceSelect.style.display = ttsVal === "gemini_studio" ? "block" : "none";
+        el.studioVoiceSelect.style.display =
+          ttsVal === "gemini_studio" || ttsVal === "elevenlabs_pro" ? "block" : "none";
       }
       if (el.geminiKeyFieldWrap) {
         el.geminiKeyFieldWrap.style.display = needGemini ? "block" : "none";
@@ -5906,9 +5907,17 @@ QUY TẮC:
             activeAudioEl = a;
             await a.play();
           } else {
-            alert("Không tạo được âm thanh Studio. Bạn vui lòng kiểm tra lại khóa Gemini API Key nhé!");
+            alert("Không tạo được âm thanh thử nghiệm. Bạn vui lòng kiểm tra lại kết nối hoặc cấu hình API Key nâng cao nhé!");
           }
-        } catch (_) {}
+        } catch (_) {
+        } finally {
+          // Khôi phục state cũ nếu người dùng chỉ nghe thử mà chưa bấm "Lưu cài đặt"
+          state.ttsEngine = prevEngine;
+          state.ttsProvider = prevProvider;
+          state.geminiApiKey = prevGeminiKey;
+          state.elevenLabsApiKey = prevElevenKey;
+          state.fptApiKey = prevFptKey;
+        }
         el.btnTestStudioVoice.textContent = origLabel;
         el.btnTestStudioVoice.disabled = false;
       });

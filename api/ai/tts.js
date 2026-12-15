@@ -339,48 +339,57 @@ async function synthesizeElevenLabs({ elevenKey, rawText, lang, level, requested
   let lastErr = "";
 
   for (const cfg of modelPlan) {
-    const reqBody = {
-      text: rawText,
-      model_id: cfg.model_id,
-      apply_text_normalization: "on",
-      voice_settings: cfg.voice_settings
-    };
-    if (cfg.language_code) reqBody.language_code = cfg.language_code;
+    for (let attempt = 0; attempt < 2; attempt++) {
+      const reqBody = {
+        text: rawText,
+        model_id: cfg.model_id,
+        apply_text_normalization: "on",
+        voice_settings: cfg.voice_settings
+      };
+      if (cfg.language_code) reqBody.language_code = cfg.language_code;
 
-    const resp = await fetch(endpoint, {
-      method: "POST",
-      signal: AbortSignal.timeout(14000),
-      headers: {
-        "Content-Type": "application/json",
-        Accept: "audio/mpeg",
-        "xi-api-key": elevenKey
-      },
-      body: JSON.stringify(reqBody)
-    });
+      const resp = await fetch(endpoint, {
+        method: "POST",
+        signal: AbortSignal.timeout(14000),
+        headers: {
+          "Content-Type": "application/json",
+          Accept: "audio/mpeg",
+          "xi-api-key": elevenKey
+        },
+        body: JSON.stringify(reqBody)
+      });
 
-    if (!resp.ok) {
-      lastStatus = resp.status;
-      lastErr = await resp.text();
-      if (resp.status === 401 || resp.status === 402 || resp.status === 403) break;
-      continue;
+      if (!resp.ok) {
+        lastStatus = resp.status;
+        lastErr = await resp.text();
+        if (resp.status === 401 || resp.status === 402 || resp.status === 403) {
+          return { ok: false, status: lastStatus, error: lastErr };
+        }
+        // Gói ElevenLabs Free giới hạn 2 luồng song song: đợi 500ms rồi thử lại chính model multilingual_v2 trước khi hạ cấp
+        if ((resp.status === 429 || resp.status === 503) && attempt === 0) {
+          await sleepMs(500 + Math.floor(Math.random() * 250));
+          continue;
+        }
+        break;
+      }
+
+      const arrayBuf = await resp.arrayBuffer();
+      const buffer = Buffer.from(arrayBuf);
+      if (!buffer.length) {
+        lastStatus = 502;
+        lastErr = "ElevenLabs returned empty audio buffer";
+        break;
+      }
+
+      return {
+        ok: true,
+        buffer,
+        contentType: "audio/mpeg",
+        model: cfg.model_id,
+        provider: "elevenlabs",
+        voiceLabel: voiceId
+      };
     }
-
-    const arrayBuf = await resp.arrayBuffer();
-    const buffer = Buffer.from(arrayBuf);
-    if (!buffer.length) {
-      lastStatus = 502;
-      lastErr = "ElevenLabs returned empty audio buffer";
-      continue;
-    }
-
-    return {
-      ok: true,
-      buffer,
-      contentType: "audio/mpeg",
-      model: cfg.model_id,
-      provider: "elevenlabs",
-      voiceLabel: voiceId
-    };
   }
 
   return { ok: false, status: lastStatus, error: lastErr };

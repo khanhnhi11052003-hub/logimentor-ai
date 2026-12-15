@@ -4,7 +4,7 @@
  * Tối ưu cho thuật ngữ Logistics (FOB, CIF, FEFO, B/L, C/O Form E, DEM/DET, WMS, OTIF...) và trình duyệt iOS Safari.
  */
 
-import { enforceRateLimit } from "./_rate-limit.js";
+import { enforceRateLimit } from "../_rate-limit.js";
 
 const DEFAULT_LOGISTICS_KEYTERMS = [
   "FOB",

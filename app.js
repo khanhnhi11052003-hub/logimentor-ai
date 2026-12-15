@@ -1964,10 +1964,10 @@
       const fullCacheKey = `${providerTag}|${lang}|${voiceName}|${preparedScript}`;
       const isAlreadyCached = geminiTtsBlobCache.has(fullCacheKey);
 
-      // Chỉ tách câu khi đoạn văn rất dài (> 650 ký tự) để tránh gọi 2 request song song gây 429 và ngắt mạch cảm xúc
+      // Tách câu đầu tiên cho đoạn văn dài (> 240 ký tự, đặc biệt nhóm Logistics BA) để phát ngay sau ~1.5-2.5s và tránh timeout TTS
       let part1 = preparedScript;
       let part2 = "";
-      const splitThreshold = lang === "zh" ? 280 : 650;
+      const splitThreshold = lang === "zh" ? 140 : 240;
       if (!isAlreadyCached && preparedScript.length > splitThreshold) {
         if (lang === "zh") {
           const splitMatchZh = preparedScript.slice(16, 95).match(/[。！？]+/);

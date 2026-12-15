@@ -187,7 +187,7 @@ async function synthesizeGemini38Interactions({ apiKey, modelName, rawText, styl
   const endpoint = "https://generativelanguage.googleapis.com/v1beta/interactions";
   const resp = await fetch(endpoint, {
     method: "POST",
-    signal: AbortSignal.timeout(12000),
+    signal: AbortSignal.timeout(7500),
     headers: {
       "Content-Type": "application/json",
       "x-goog-api-key": apiKey
@@ -246,7 +246,7 @@ async function synthesizeGemini25Legacy({ apiKey, modelName, fullPrompt, voiceNa
   const endpoint = `https://generativelanguage.googleapis.com/v1beta/models/${modelName}:generateContent`;
   const resp = await fetch(endpoint, {
     method: "POST",
-    signal: AbortSignal.timeout(12000),
+    signal: AbortSignal.timeout(7500),
     headers: {
       "Content-Type": "application/json",
       "x-goog-api-key": apiKey
@@ -647,10 +647,12 @@ export default async function handler(req, res) {
             break;
           } catch (loopErr) {
             lastErrorText = `${step.model}: ${loopErr?.message || String(loopErr)}`;
-            if (attempt === 0) {
+            const isTimeout = /timeout|abort/i.test(lastErrorText);
+            if (!isTimeout && attempt === 0) {
               await sleepMs(400);
               continue;
             }
+            break;
           }
         }
         if (lastStatus === 401 || lastStatus === 403) break;

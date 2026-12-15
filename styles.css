@@ -7579,6 +7579,26 @@ html[data-theme="dark"] .utility-tab-btn.active {
   border-color: #49B9D5 !important;
 }
 
+html[data-theme="dark"] .case-data-table th {
+  background: #11294B !important;
+  color: #E0F2FE !important;
+  border-color: rgba(73, 185, 213, 0.24) !important;
+}
+
+html[data-theme="dark"] .case-data-table td {
+  color: #E2E8F0 !important;
+  background: transparent !important;
+  border-color: rgba(73, 185, 213, 0.16) !important;
+}
+
+html[data-theme="dark"] .case-data-table td.td-neg {
+  color: #FCA5A5 !important;
+}
+
+html[data-theme="dark"] .case-data-table td.td-warn {
+  color: #FCD34D !important;
+}
+
 html[data-theme="dark"] #scratchpadTextarea,
 html[data-theme="dark"] .inline-retry-textarea {
   background: #09172B !important;
@@ -7677,26 +7697,27 @@ html[data-theme="dark"] .domain-case-preview {
     font-size: 0.62rem !important;
     padding: 0.1rem 0.36rem !important;
   }
-  .skeuo-toggle-track {
-    width: 44px !important;
-    height: 24px !important;
+  .skeuo-theme-toggle .skeuo-toggle-track {
+    width: 42px !important;
+    height: 22px !important;
   }
-  .skeuo-toggle-thumb {
-    width: 18px !important;
-    height: 18px !important;
+  .skeuo-theme-toggle .skeuo-toggle-thumb {
+    width: 16px !important;
+    height: 16px !important;
     top: 2px !important;
     left: 2px !important;
   }
-  html[data-theme="dark"] .skeuo-toggle-thumb {
+  html[data-theme="dark"] .skeuo-theme-toggle .skeuo-toggle-thumb {
     transform: translateX(19px) !important;
   }
   .btn-nav-cta {
-    padding: 0.44rem 0.68rem !important;
-    font-size: 0.74rem !important;
+    padding: 0.4rem 0.56rem !important;
+    font-size: 0.72rem !important;
     white-space: nowrap;
   }
   .mobile-nav-toggle {
-    width: 36px !important;
-    height: 36px !important;
+    width: 34px !important;
+    height: 34px !important;
+    flex-shrink: 0;
   }
 }

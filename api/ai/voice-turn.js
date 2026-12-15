@@ -30,12 +30,12 @@ const VOICE_TURN_SCHEMA = {
     display_reply: {
       type: "STRING",
       description:
-        "Lời phản hồi ngắn gọn (1-3 câu) hiển thị trên khung chat của Mentor: khen đúng ý ứng viên vừa nêu, sau đó hỏi thêm 1 câu gợi mở (nếu needs_followup=true) hoặc lời khích lệ chuyển câu (nếu needs_followup=false)."
+        "Lời phản hồi ngắn gọn (1-3 câu) hiển thị trên khung chat của Mentor: khen đúng ý ứng viên vừa nêu, sau đó hỏi thêm 1 câu gợi mở (nếu needs_followup=true) hoặc lời khích lệ chuyển câu (nếu needs_followup=false). BẮT BUỘC giữ nguyên chính xác các thuật ngữ chuyên ngành Logistics chuẩn quốc tế (CIF, FOB, FCA, CY, Incoterms, WMS, TMS, FEFO, B/L, C/O Form E, DEM/DET, Safety Stock...). TUYỆT ĐỐI CẤM phiên âm bồi tiếng Việt (như 'Xi-đúp', 'Ép-xê-ay', 'Ép-o-bê', 'bãi xê-i')."
     },
     spoken_reply: {
       type: "STRING",
       description:
-        "Kịch bản lời nói dành riêng cho bộ đọc giọng nói AI: tự nhiên như người thật nói chuyện trực tiếp. Nếu lang='vi' thì viết THUẦN VIỆT 100% (không chêm từ tiếng Anh gây ngọng, viết rõ đơn vị tiền tệ/phần trăm). Nếu lang='en' thì viết 100% Tiếng Anh chuẩn tự nhiên."
+        "Kịch bản lời nói tự nhiên dành cho bộ đọc giọng nói AI (1-3 câu). Giữ nguyên các thuật ngữ chuyên ngành quốc tế chuẩn (CIF, FOB, FCA, CY, Incoterms, WMS, FEFO...) hoặc dùng cụm từ tiếng Việt chuẩn học thuật (phí lưu bãi, vận đơn đường biển); TUYỆT ĐỐI CẤM tự bịa chữ phiên âm bồi có gạch ngang như 'Xi-đúp', 'Ép-o-bê', 'Ép-xê-ay', 'xê-i'."
     }
   }
 };
@@ -144,11 +144,13 @@ NHIỆM VỤ:
 2. Quyết định "needs_followup":
    - Nếu alreadyAskedFollowup = true: BẮT BUỘC đặt needs_followup = false.
    - Nếu alreadyAskedFollowup = false: Đặt needs_followup = true khi câu trả lời quá ngắn (< 25 từ) hoặc bỏ sót con số tính toán/ràng buộc cốt lõi của tình huống; ngược lại nếu sinh viên trả lời đã có hướng giải quyết và số liệu hợp lý thì đặt needs_followup = false.
-3. Viết "display_reply" và "spoken_reply" tự nhiên, ấm áp như đang ngồi trò chuyện trực tiếp 1-1:
+3. Viết "display_reply" và "spoken_reply" tự nhiên, chuẩn chuyên môn Logistics như quản lý doanh nghiệp đang trò chuyện trực tiếp 1-1:
    - Nhắc lại ngắn gọn 1 ý đúng mà sinh viên vừa nói để sinh viên thấy người phỏng vấn thực sự lắng nghe mình!
    - Nếu needs_followup = true: Hỏi gợi mở thêm 1 câu ngắn gọn, tự nhiên (bám sát ý gợi ý: "${fallbackProbe}").
    - Nếu needs_followup = false: Khen/ghi nhận ngắn gọn trong ĐÚNG 1 câu súc tích${hasNextQuestion ? ` (chưa tự đặt câu hỏi số ${nextQuestionNumber}, chỉ chốt 1 câu chuyển ý mượt mà)` : " và chúc mừng bạn ấy vừa hoàn thành câu hỏi cuối cùng"}.
-   - QUAN TRỌNG TUYỆT ĐỐI CHO "spoken_reply": Phải viết THUẦN VIỆT 100% để bộ đọc giọng nói phát âm mượt như người thật (ví dụ viết "hệ thống quản lý kho" thay vì WMS, "nguyên tắc hết hạn trước xuất trước" thay vì FEFO, "tiền thu hộ" thay vì COD, viết rõ đơn vị đồng/phần trăm, TUYỆT ĐỐI không chêm tiếng Anh lộn xộn trong spoken_reply).`;
+   - QUAN TRỌNG TUYỆT ĐỐI CHO CẢ "display_reply" VÀ "spoken_reply":
+     + BẮT BUỘC sử dụng đúng thuật ngữ chuyên ngành Logistics chuẩn quốc tế (CIF, FOB, FCA, EXW, DDP, bãi CY, Incoterms, Local Charges, B/L, C/O Form E, HS Code, DEM/DET, WMS, TMS, FEFO, FIFO, Safety Stock, OTIF...) — KHÔNG được xóa bỏ thuật ngữ chuyên ngành!
+     + TUYỆT ĐỐI CẤM phiên âm bồi kiểu tiếng Việt có gạch ngang (CẤM viết "Xi-đúp", "Ép-xê-ay", "Ép-o-bê", "bãi xê-i", "Đắp-liu-em-ét", "phê-phô"...). Chỉ viết đúng chuẩn thuật ngữ hoặc diễn giải bằng tiếng Việt chuẩn học thuật.`;
 
     parts.push({
       text: JSON.stringify({

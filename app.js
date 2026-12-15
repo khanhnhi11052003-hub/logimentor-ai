@@ -948,7 +948,7 @@
     if (el.qsStudentEmail) el.qsStudentEmail.value = prof.email || "";
     if (el.qsClassCode) el.qsClassCode.value = prof.classCode || "LOGI-K22A";
     if (el.quickStartModal) el.quickStartModal.classList.add("open");
-    prefetchInitialQuestionFromModal();
+    // Không tự động gọi TTS khi mới mở Modal để tránh đốt quota & đụng luồng song song khi bấm Bắt đầu
   }
 
   function prefetchInitialQuestionFromModal() {
@@ -1994,20 +1994,20 @@
         }
       }
 
-      const part1Promise = fetchGeminiStudioAudioUrl(
-        part1,
-        lang,
-        state.selectedLevel,
-        state.studioVoice
-      );
-      const part2Promise = part2
-        ? fetchGeminiStudioAudioUrl(part2, lang, state.selectedLevel, state.studioVoice)
-        : Promise.resolve(null);
-
-      const studioAudioUrl1 = await part1Promise;
+      const studioAudioUrl1 = await Promise.race([
+        fetchGeminiStudioAudioUrl(part1, lang, state.selectedLevel, state.studioVoice),
+        new Promise(resolve => setTimeout(() => resolve(null), 9500))
+      ]);
       if (myToken !== speechTokenCounter) return;
 
       if (studioAudioUrl1) {
+        // Chỉ tải nối tiếp part2 sau khi part1 đã sẵn sàng để tránh spam 2-3 luồng song song gây 429
+        const part2Promise = part2
+          ? Promise.race([
+              fetchGeminiStudioAudioUrl(part2, lang, state.selectedLevel, state.studioVoice),
+              new Promise(resolve => setTimeout(() => resolve(null), 9500))
+            ])
+          : Promise.resolve(null);
         const playStudioAudioUrl = url =>
           new Promise((resolve, reject) => {
             persistentTtsAudio.onended = null;

@@ -608,11 +608,11 @@ export default async function handler(req, res) {
       }
     }
 
-    // Nhánh 2: Chuỗi Gemini TTS chính (Ưu tiên bản đầy đủ 3.8 Flash TTS phát âm chuẩn 6 thanh điệu tiếng Việt -> 3.8 Flash-Lite TTS -> 2.5 Preview)
+    // Nhánh 2: Chuỗi Gemini TTS chính (Ưu tiên 3.8 Flash-Lite TTS siêu nhanh ~2-4s & RPM cao -> 3.8 Flash TTS -> 2.5 Preview)
     if (apiKey) {
       const geminiPlan = [
-        { type: "interactions", model: "gemini-3.8-flash-tts" },
         { type: "interactions", model: "gemini-3.8-flash-lite-tts" },
+        { type: "interactions", model: "gemini-3.8-flash-tts" },
         { type: "legacy", model: "gemini-2.5-flash-preview-tts" }
       ];
 

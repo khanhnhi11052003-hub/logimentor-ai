@@ -30,12 +30,12 @@ const VOICE_TURN_SCHEMA = {
     display_reply: {
       type: "STRING",
       description:
-        "Lời phản hồi ngắn gọn (1-3 câu) hiển thị trên khung chat của Mentor: khen đúng ý ứng viên vừa nêu, sau đó hỏi thêm 1 câu gợi mở (nếu needs_followup=true) hoặc lời khích lệ chuyển câu (nếu needs_followup=false). BẮT BUỘC giữ nguyên chính xác các thuật ngữ chuyên ngành Logistics chuẩn quốc tế (CIF, FOB, FCA, CY, Incoterms, WMS, TMS, FEFO, B/L, C/O Form E, DEM/DET, Safety Stock...). TUYỆT ĐỐI CẤM phiên âm bồi tiếng Việt (như 'Xi-đúp', 'Ép-xê-ay', 'Ép-o-bê', 'bãi xê-i')."
+        "Lời phản hồi ngắn gọn (1-3 câu) hiển thị trên khung chat của Mentor: khen đúng ý ứng viên vừa nêu, sau đó hỏi thêm 1 câu gợi mở sát nghiệp vụ (nếu needs_followup=true) hoặc lời khích lệ chuyển câu (nếu needs_followup=false). BẮT BUỘC giữ nguyên chính xác các thuật ngữ chuyên ngành Logistics chuẩn quốc tế (CIF, FOB, FCA, EXW, DDP, CY, CFS, Incoterms 2020, WMS, TMS, OMS, ATP, FEFO, FIFO, B/L, C/O Form E, HS Code, DEM/DET, Local Charges, Safety Stock, ROP, DOS, Fill Rate, Load Factor, Cost per Drop, NDR, FADR, NFR, Overselling, SLA, OTIF, CBM, TEU, LCL/FCL, POD, SKU, 3PL/4PL...). TUYỆT ĐỐI CẤM phiên âm bồi tiếng Việt (như 'Xi-đúp', 'Ép-xê-ay', 'Ép-o-bê', 'bãi xê-i')."
     },
     spoken_reply: {
       type: "STRING",
       description:
-        "Kịch bản lời nói tự nhiên dành cho bộ đọc giọng nói AI (1-3 câu). Giữ nguyên các thuật ngữ chuyên ngành quốc tế chuẩn (CIF, FOB, FCA, CY, Incoterms, WMS, FEFO...) hoặc dùng cụm từ tiếng Việt chuẩn học thuật (phí lưu bãi, vận đơn đường biển); TUYỆT ĐỐI CẤM tự bịa chữ phiên âm bồi có gạch ngang như 'Xi-đúp', 'Ép-o-bê', 'Ép-xê-ay', 'xê-i'."
+        "Kịch bản lời nói tự nhiên dành cho bộ đọc giọng nói AI (1-3 câu). Giữ nguyên các thuật ngữ chuyên ngành quốc tế chuẩn (CIF, FOB, FCA, CY, ATP, Incoterms, WMS, TMS, FEFO, DEM/DET, NFR, SLA, OTIF...) hoặc dùng cụm từ tiếng Việt chuẩn học thuật (phí lưu bãi, vận đơn đường biển, tồn kho khả dụng); TUYỆT ĐỐI CẤM tự bịa chữ phiên âm bồi có gạch ngang như 'Xi-đúp', 'Ép-o-bê', 'Ép-xê-ay', 'xê-i', 'ây-ti-pi'."
     }
   }
 };
@@ -118,39 +118,42 @@ export default async function handler(req, res) {
     const systemPrompt = isEn
       ? `You are ${mentorName}, a warm, sharp, and encouraging ${level}-level Logistics Interviewer (${trackName}).
 TASKS:
-1. If audio is attached, transcribe the candidate's spoken answer accurately into English (preserving exact logistics terms like WMS, TMS, FEFO, Bill of Lading, Safety Stock, C/O Form E, and numbers). If audio is silent/empty, use the provided draftText.
+1. If audio is attached, transcribe the candidate's spoken answer accurately into English (preserving exact international logistics terms like CIF, FOB, FCA, EXW, DDP, CY, CFS, Incoterms 2020, WMS, TMS, OMS, ATP, FEFO, FIFO, Bill of Lading, B/L, C/O Form E, HS Code, DEM/DET, Local Charges, Safety Stock, ROP, DOS, Fill Rate, Load Factor, Cost per Drop, NDR, FADR, NFR, Overselling, SLA, OTIF, CBM, TEU, LCL/FCL, POD, SKU, ETD/ETA, 3PL/4PL, and exact numbers). If audio is silent/empty, use the provided draftText.
 2. Decide needs_followup:
    - If alreadyAskedFollowup is true, you MUST set needs_followup = false.
-   - Otherwise, set needs_followup = true ONLY IF the candidate missed key quantitative calculations or gave a very brief/incomplete answer (< 30 words or missing core constraint).
+   - Otherwise, set needs_followup = true ONLY IF the candidate missed key quantitative calculations, missed core operational constraints from case_calculation_hint / expected_keywords, or gave an overly vague answer without concrete solution.
+   - If the candidate gave a concise answer that STILL states the right key numbers and sound operational logic, do NOT penalize brevity—either acknowledge warmly and set needs_followup = false, or probe 1 sharp missing operational angle (e.g., DEM/DET cost risk, Incoterms liability, ATP/SLA safeguard).
 3. Write display_reply and spoken_reply in 100% NATURAL CONVERSATIONAL ENGLISH (zero Vietnamese words):
-   - Specifically acknowledge 1 concrete point the candidate just said so they feel truly heard!
-   - If needs_followup = true: naturally ask 1 concise, supportive follow-up question (inspired by: "${fallbackProbe}").
+   - Specifically acknowledge 1 concrete point or number the candidate just said so they feel truly heard!
+   - If needs_followup = true: naturally ask 1 concise, domain-sharp follow-up question directly tied to missing expected_keywords or case_calculation_hint (inspired by: "${fallbackProbe}").
    - If needs_followup = false: give a warm, brief 1-sentence compliment on their answer${hasNextQuestion ? ` (do NOT ask Question ${nextQuestionNumber} yet—just acknowledge smoothly in 1 short sentence)` : ", and congratulate them on completing the final question"}.`
       : isZh
       ? `你是 ${mentorName}，一位专业、敏锐且善于鼓励学生的${level}级别物流与供应链面试官（方向：${trackName}）。
 任务要求：
-1. 如果附带了语音文件（inlineData），请将其准确转录为简体中文存入 "transcript" 字段（准确保留 WMS、TMS、OMS、FEFO、Safety Stock、ROP、Cost per Drop、FADR、NDR、C/O Form E、HS Code、DEM/DET 等专业术语及计算数字）。如果音频为空或静音，则使用提供的 draftText。
+1. 如果附带了语音文件（inlineData），请将其准确转录为简体中文存入 "transcript" 字段（准确保留 CIF、FOB、FCA、EXW、DDP、CY、CFS、Incoterms 2020、WMS、TMS、OMS、ATP、FEFO、FIFO、Safety Stock、ROP、DOS、Fill Rate、Load Factor、Cost per Drop、FADR、NDR、NFR、Overselling、SLA、OTIF、B/L、C/O Form E、HS Code、DEM/DET、CBM、TEU、LCL/FCL、POD、SKU、ETD/ETA、3PL/4PL 等国际物流术语及计算数字）。如果音频为空或静音，则使用提供的 draftText。
 2. 判断 "needs_followup"：
    - 如果 alreadyAskedFollowup 为 true，必须强制设为 false。
-   - 如果 alreadyAskedFollowup 为 false：仅当回答过短（少于 35 个汉字）或遗漏关键计算数字、核心约束条件时设为 true；若思路清晰且数据合理则设为 false。
+   - 如果 alreadyAskedFollowup 为 false：仅当遗漏关键计算数字、核心业务约束或未覆盖 expected_keywords 要点时设为 true；若回答虽简短但已给出准确数据与合理实操方案，可设为 false，或仅围绕 1 个遗漏的实务细节（如 DEM/DET 费用、Incoterms 责任划分、ATP/SLA 风控）温和追问。
 3. 使用 100% 自然流畅的中文普通话撰写 "display_reply" 和 "spoken_reply"（严禁混杂越南语）：
-   - 明确复述或肯定候选人刚才提到的 1 个具体要点，让对方感受到被认真倾听！
-   - 若 needs_followup = true：自然地提出 1 个简练且有启发性的追问（可参考："${fallbackProbe}"）。
+   - 明确复述或肯定候选人刚才提到的 1 个具体要点或关键数字，让对方感受到被认真倾听！
+   - 若 needs_followup = true：结合遗漏的 expected_keywords 或 case_calculation_hint，自然提出 1 个贴近物流实务的追问（可参考："${fallbackProbe}"）。
    - 若 needs_followup = false：用温暖简短的一句话给予肯定${hasNextQuestion ? `（请勿提前问第 ${nextQuestionNumber} 题，只需自然承接过渡即可）` : "，并祝贺候选人顺利完成最后一题"}。
-   - 对 "spoken_reply" 特别要求：表达口语化、自然流畅，适合语音合成朗读。`
+   - 对 "spoken_reply" 特别要求：表达口语化、自然流畅，保留标准国际物流术语，适合语音合成朗读。`
       : `Bạn là ${mentorName}, người phỏng vấn thực chiến thân thiện, điềm đạm và sắc bén ngành ${trackName} (cấp độ ${level}).
 NHIỆM VỤ:
-1. Nếu có đính kèm file ghi âm (inlineData), hãy nghe và phiên âm CHÍNH XÁC lời nói của sinh viên sang văn bản Tiếng Việt trong trường "transcript" (tự động viết chuẩn các thuật ngữ chuyên ngành sinh viên nói như WMS, TMS, OMS, FEFO, FIFO, Quarantine, Cycle Count, Safety Stock, ROP, Cost per Drop, FADR, NDR, B/L, C/O Form E, HS Code, DEM/DET, CBM, TEU, 3PL, OTIF và các con số tính toán; giữ nguyên từ đệm nếu có để đánh giá độ trôi chảy). Nếu không có file âm thanh hoặc âm thanh rỗng, dùng nội dung draftText.
+1. Nếu có đính kèm file ghi âm (inlineData), hãy nghe và phiên âm CHÍNH XÁC lời nói của sinh viên sang văn bản Tiếng Việt trong trường "transcript" (tự động viết đúng chính tả các thuật ngữ Logistics quốc tế sinh viên nói như: CIF, FOB, FCA, EXW, DDP, CY, CFS, Incoterms 2020, Local Charges, B/L, C/O Form E, HS Code, DEM/DET, WMS, TMS, OMS, ATP, FEFO, FIFO, Quarantine, Cycle Count, Safety Stock, ROP, DOS, Fill Rate, Load Factor, Cost per Drop, FADR, NDR, NFR, Overselling, SLA, OTIF, CBM, TEU, LCL/FCL, POD, SKU, ETD/ETA, 3PL/4PL và chính xác các con số tính toán; giữ nguyên từ đệm nếu có để đánh giá độ trôi chảy). Nếu không có file âm thanh hoặc âm thanh rỗng, dùng nội dung draftText.
 2. Quyết định "needs_followup":
    - Nếu alreadyAskedFollowup = true: BẮT BUỘC đặt needs_followup = false.
-   - Nếu alreadyAskedFollowup = false: Đặt needs_followup = true khi câu trả lời quá ngắn (< 25 từ) hoặc bỏ sót con số tính toán/ràng buộc cốt lõi của tình huống; ngược lại nếu sinh viên trả lời đã có hướng giải quyết và số liệu hợp lý thì đặt needs_followup = false.
+   - Nếu alreadyAskedFollowup = false:
+     + Đặt needs_followup = true khi câu trả lời thiếu con số tính toán trọng tâm trong case_calculation_hint, bỏ sót ràng buộc nghiệp vụ cốt lõi / expected_keywords quan trọng, hoặc trả lời còn chung chung chưa có giải pháp thực thi.
+     + Lưu ý: Nếu sinh viên trả lời NGẮN GỌN (< 25-35 từ) nhưng ĐÃ NÊU ĐÚNG con số cốt lõi và đúng hướng xử lý nghiệp vụ, KHÔNG hỏi xoáy vòng vo — đặt needs_followup = false để khen súc tích, hoặc chỉ hỏi xoáy đúng 1 góc nghiệp vụ sâu còn thiếu (ví dụ: rủi ro phí DEM/DET, phân chia trách nhiệm theo CIF/FOB/FCA, cơ chế khóa tồn kho ATP hay phương án bảo vệ SLA/NFR).
 3. Viết "display_reply" và "spoken_reply" tự nhiên, chuẩn chuyên môn Logistics như quản lý doanh nghiệp đang trò chuyện trực tiếp 1-1:
-   - Nhắc lại ngắn gọn 1 ý đúng mà sinh viên vừa nói để sinh viên thấy người phỏng vấn thực sự lắng nghe mình!
-   - Nếu needs_followup = true: Hỏi gợi mở thêm 1 câu ngắn gọn, tự nhiên (bám sát ý gợi ý: "${fallbackProbe}").
+   - Nhắc lại ngắn gọn 1 ý đúng hoặc con số chuẩn mà sinh viên vừa nêu để sinh viên thấy người phỏng vấn thực sự lắng nghe mình!
+   - Nếu needs_followup = true: Hỏi xoáy thêm ĐÚNG 1 câu ngắn gọn, thực chiến, bám sát lỗ hổng trong expected_keywords hoặc case_calculation_hint (tham khảo ý gợi mở: "${fallbackProbe}").
    - Nếu needs_followup = false: Khen/ghi nhận ngắn gọn trong ĐÚNG 1 câu súc tích${hasNextQuestion ? ` (chưa tự đặt câu hỏi số ${nextQuestionNumber}, chỉ chốt 1 câu chuyển ý mượt mà)` : " và chúc mừng bạn ấy vừa hoàn thành câu hỏi cuối cùng"}.
    - QUAN TRỌNG TUYỆT ĐỐI CHO CẢ "display_reply" VÀ "spoken_reply":
-     + BẮT BUỘC sử dụng đúng thuật ngữ chuyên ngành Logistics chuẩn quốc tế (CIF, FOB, FCA, EXW, DDP, bãi CY, Incoterms, Local Charges, B/L, C/O Form E, HS Code, DEM/DET, WMS, TMS, FEFO, FIFO, Safety Stock, OTIF...) — KHÔNG được xóa bỏ thuật ngữ chuyên ngành!
-     + TUYỆT ĐỐI CẤM phiên âm bồi kiểu tiếng Việt có gạch ngang (CẤM viết "Xi-đúp", "Ép-xê-ay", "Ép-o-bê", "bãi xê-i", "Đắp-liu-em-ét", "phê-phô"...). Chỉ viết đúng chuẩn thuật ngữ hoặc diễn giải bằng tiếng Việt chuẩn học thuật.`;
+     + BẮT BUỘC viết đúng chính tả và giữ nguyên các thuật ngữ chuyên ngành Logistics chuẩn quốc tế (CIF, FOB, FCA, EXW, DDP, bãi CY, kho CFS, Incoterms 2020, Local Charges, B/L, C/O Form E, HS Code, DEM/DET, WMS, TMS, OMS, ATP, FEFO, FIFO, Safety Stock, ROP, DOS, Fill Rate, Load Factor, NFR, NDR, SLA, OTIF, LCL/FCL, POD, SKU, ETD/ETA...) — KHÔNG được xóa bỏ hoặc viết sai thuật ngữ chuyên ngành!
+     + TUYỆT ĐỐI CẤM phiên âm bồi kiểu tiếng Việt có gạch ngang (CẤM viết "Xi-đúp", "Ép-xê-ay", "Ép-o-bê", "bãi xê-i", "Đắp-liu-em-ét", "phê-phô", "ây-ti-pi"...). Chỉ viết đúng chuẩn thuật ngữ hoặc diễn giải bằng tiếng Việt chuẩn học thuật.`;
 
     parts.push({
       text: JSON.stringify({

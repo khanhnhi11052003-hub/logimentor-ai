@@ -7917,3 +7917,89 @@ html[data-theme="dark"] .timer-chip {
   color: #E2E8F0 !important;
   border-color: rgba(73, 185, 213, 0.22) !important;
 }
+
+/* DARK MODE FIX (round 2): composer header, STAR label, Vietlish quickbar, chat bubbles, mode switch & mobile sheet */
+html[data-theme="dark"] .user-col-badge,
+html[data-theme="dark"] .user-col-badge span {
+  color: #F2F6FC !important;
+}
+
+html[data-theme="dark"] .user-col-tip,
+html[data-theme="dark"] .star-group-label,
+html[data-theme="dark"] .vietlish-label {
+  color: #94A3B8 !important;
+}
+
+html[data-theme="dark"] .vietlish-quickbar {
+  background: #0B192E !important;
+  border-color: rgba(73, 185, 213, 0.2) !important;
+}
+
+html[data-theme="dark"] .vietlish-chips button,
+html[data-theme="dark"] .vietlish-chip {
+  background: rgba(40, 119, 199, 0.16) !important;
+  color: #BAE6FD !important;
+  border-color: rgba(73, 185, 213, 0.32) !important;
+}
+
+html[data-theme="dark"] .vietlish-chips button:hover,
+html[data-theme="dark"] .vietlish-chip:hover {
+  background: rgba(73, 185, 213, 0.28) !important;
+  color: #FFFFFF !important;
+}
+
+html[data-theme="dark"] .chat-msg.chat-msg-ai {
+  background: #16335B !important;
+  border-color: rgba(73, 185, 213, 0.32) !important;
+  color: #F2F6FC !important;
+}
+
+html[data-theme="dark"] .chat-msg.chat-msg-ai.is-probe {
+  background: rgba(245, 158, 11, 0.12) !important;
+  border-color: rgba(245, 158, 11, 0.42) !important;
+  color: #FEF3C7 !important;
+}
+
+html[data-theme="dark"] .chat-msg.chat-msg-user {
+  background: #11294B !important;
+  border-color: rgba(16, 185, 129, 0.32) !important;
+  color: #E2E8F0 !important;
+}
+
+html[data-theme="dark"] .chat-msg-meta,
+html[data-theme="dark"] .chat-msg-meta span {
+  color: #94A3B8 !important;
+}
+
+html[data-theme="dark"] .chat-msg-meta .msg-role-badge,
+html[data-theme="dark"] .chat-msg-meta .msg-role-badge span {
+  color: #7DD3FC !important;
+}
+
+html[data-theme="dark"] .mode-switch-group {
+  background: rgba(15, 23, 42, 0.6) !important;
+  border-color: rgba(73, 185, 213, 0.22) !important;
+}
+
+html[data-theme="dark"] .mode-switch-btn {
+  background: transparent !important;
+  color: #94A3B8 !important;
+}
+
+html[data-theme="dark"] .mode-switch-btn.active {
+  background: linear-gradient(135deg, #2877C7 0%, #1E62A8 100%) !important;
+  color: #FFFFFF !important;
+}
+
+html[data-theme="dark"] .mobile-sheet-header {
+  background: #0D203B !important;
+  border-color: rgba(73, 185, 213, 0.24) !important;
+}
+
+html[data-theme="dark"] .mobile-sheet-bar-row strong {
+  color: #F2F6FC !important;
+}
+
+html[data-theme="dark"] .sheet-grabber {
+  background: rgba(148, 163, 184, 0.45) !important;
+}

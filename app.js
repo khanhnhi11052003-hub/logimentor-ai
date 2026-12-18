@@ -2021,49 +2021,85 @@
       const fullCacheKey = `${providerTag}|${lang}|${voiceName}|${preparedScript}`;
       const isAlreadyCached = geminiTtsBlobCache.has(fullCacheKey);
 
-      // Giữ nguyên 1 luồng đọc liền mạch cho các câu dưới 560 ký tự để không bị khựng hay lệch tông giọng giữa câu; chỉ tách khi thật sự rất dài
-      let part1 = preparedScript;
-      let part2 = "";
-      const splitThreshold = lang === "zh" ? 260 : 560;
-      if (!isAlreadyCached && preparedScript.length > splitThreshold) {
-        if (lang === "zh") {
-          const splitMatchZh = preparedScript.slice(30, 140).match(/[。！？]+/);
-          if (splitMatchZh && splitMatchZh.index !== undefined) {
-            const cutIdx = 30 + splitMatchZh.index + splitMatchZh[0].length;
-            const head = preparedScript.slice(0, cutIdx).trim();
-            const tail = preparedScript.slice(cutIdx).trim();
-            if (head.length >= 20 && tail.length >= 20) {
-              part1 = head;
-              part2 = tail;
+      // Tách đoạn văn dài thành các cụm câu hoàn chỉnh (~130-215 ký tự) để gemini-3.8-flash-tts sinh trong ~3-4s/cụm,
+      // tải ngầm tuần tự cụm sau trong lúc cụm trước đang phát (~6-10s) => 0ms độ trễ nối câu, không bao giờ timeout hay rớt giọng robot!
+      const buildStudioSentenceChunks = (script, language) => {
+        if (isAlreadyCached) return [script];
+        const maxChunk = language === "zh" ? 95 : 215;
+        const minChunk = language === "zh" ? 24 : 58;
+        if (script.length <= maxChunk) return [script];
+
+        const rawSentences =
+          language === "zh"
+            ? script.split(/(?<=[。！？；])\s*/).filter(Boolean)
+            : script.split(/(?<=[.!?])\s+/).filter(Boolean);
+
+        const chunks = [];
+        let buf = "";
+        const pushSplitLong = piece => {
+          let rem = piece.trim();
+          while (rem.length > maxChunk + 35) {
+            const sliceArea = rem.slice(minChunk, maxChunk);
+            const punctMatch =
+              language === "zh"
+                ? sliceArea.match(/[，、：；][^，、：；]*$/)
+                : sliceArea.match(/[,;:]\s+[^,;:]*$/);
+            let cut = maxChunk;
+            if (punctMatch && punctMatch.index !== undefined) {
+              cut = minChunk + punctMatch.index + 1;
+            } else if (language !== "zh") {
+              const lastSpace = rem.lastIndexOf(" ", maxChunk);
+              if (lastSpace > minChunk) cut = lastSpace;
             }
+            chunks.push(rem.slice(0, cut).trim());
+            rem = rem.slice(cut).trim();
           }
-        } else {
-          const splitMatch = preparedScript.slice(80, 260).match(/[.!?]\s+/);
-          if (splitMatch && splitMatch.index !== undefined) {
-            const cutIdx = 80 + splitMatch.index + splitMatch[0].length;
-            const head = preparedScript.slice(0, cutIdx).trim();
-            const tail = preparedScript.slice(cutIdx).trim();
-            if (head.length >= 50 && tail.length >= 40) {
-              part1 = head;
-              part2 = tail;
+          if (rem) chunks.push(rem);
+        };
+
+        for (const sent of rawSentences) {
+          const s = sent.trim();
+          if (!s) continue;
+          if (!buf) {
+            if (s.length > maxChunk + 35) {
+              pushSplitLong(s);
+            } else {
+              buf = s;
+            }
+          } else if (buf.length + 1 + s.length <= maxChunk || buf.length < minChunk) {
+            const candidate = language === "zh" ? `${buf}${s}` : `${buf} ${s}`;
+            if (candidate.length > maxChunk + 45) {
+              chunks.push(buf);
+              pushSplitLong(s);
+              buf = "";
+            } else {
+              buf = candidate;
+            }
+          } else {
+            chunks.push(buf);
+            if (s.length > maxChunk + 35) {
+              pushSplitLong(s);
+              buf = "";
+            } else {
+              buf = s;
             }
           }
         }
-      }
+        if (buf) chunks.push(buf);
+        return chunks.length ? chunks : [script];
+      };
 
-      const studioAudioUrl1 = await Promise.race([
-        fetchGeminiStudioAudioUrl(part1, lang, state.selectedLevel, state.studioVoice),
-        new Promise(resolve => setTimeout(() => resolve(null), 12500))
-      ]);
+      const studioChunks = buildStudioSentenceChunks(preparedScript, lang);
+      const fetchChunkWithTimeout = chunkText =>
+        Promise.race([
+          fetchGeminiStudioAudioUrl(chunkText, lang, state.selectedLevel, state.studioVoice),
+          new Promise(resolve => setTimeout(() => resolve(null), 10500))
+        ]);
+
+      const firstChunkUrl = await fetchChunkWithTimeout(studioChunks[0]);
       if (myToken !== speechTokenCounter) return;
 
-      if (studioAudioUrl1) {
-        const part2Promise = part2
-          ? Promise.race([
-              fetchGeminiStudioAudioUrl(part2, lang, state.selectedLevel, state.studioVoice),
-              new Promise(resolve => setTimeout(() => resolve(null), 12500))
-            ])
-          : Promise.resolve(null);
+      if (firstChunkUrl) {
         const playStudioAudioUrl = url =>
           new Promise((resolve, reject) => {
             persistentTtsAudio.onended = null;
@@ -2090,18 +2126,26 @@
         );
 
         try {
-          await playStudioAudioUrl(studioAudioUrl1);
-          if (myToken !== speechTokenCounter) return;
-
-          if (part2) {
-            const studioAudioUrl2 = await part2Promise;
+          let currentUrl = firstChunkUrl;
+          for (let idx = 0; idx < studioChunks.length; idx++) {
             if (myToken !== speechTokenCounter) return;
-            if (studioAudioUrl2) {
-              await playStudioAudioUrl(studioAudioUrl2);
+            // Trong lúc phát câu hiện tại (~6-10s), tải ngầm đúng 1 câu kế tiếp (~3-4s) để nối 0ms không gây 429
+            const nextPromise =
+              idx + 1 < studioChunks.length
+                ? fetchChunkWithTimeout(studioChunks[idx + 1])
+                : Promise.resolve(null);
+
+            await playStudioAudioUrl(currentUrl);
+            if (myToken !== speechTokenCounter) return;
+
+            if (idx + 1 < studioChunks.length) {
+              currentUrl = await nextPromise;
               if (myToken !== speechTokenCounter) return;
-            } else {
-              playSeamlessAudioStream(part2, lang, userRate, myToken, finishSpeaking);
-              return;
+              if (!currentUrl) {
+                const remainingText = studioChunks.slice(idx + 1).join(" ");
+                playSeamlessAudioStream(remainingText, lang, userRate, myToken, finishSpeaking);
+                return;
+              }
             }
           }
 

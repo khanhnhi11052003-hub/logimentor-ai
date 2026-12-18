@@ -80,12 +80,12 @@ function buildStyleDirectorPrefix(lang = "vi", level = "Junior", voiceName = "")
   }
 
   if (level === "Intern/Fresher") {
-    return `Warm, friendly, expressive native Vietnamese ${gender} mentor voice, speaking naturally like a real person with clear pronunciation of all Vietnamese tones and gentle pauses at commas and periods`;
+    return `Warm, friendly, expressive native Vietnamese ${gender} mentor voice, speaking smoothly and naturally like a real human HR advisor with authentic 6-tone Vietnamese prosody, soft micro-pauses at commas, and zero robotic monotone`;
   }
   if (level === "Senior") {
-    return `Calm, poised, expressive native Vietnamese ${gender} executive interviewer voice with natural intonation, clear articulation of all Vietnamese tones, and smooth conversational pacing`;
+    return `Calm, poised, expressive native Vietnamese ${gender} executive interviewer voice with rich human intonation, accurate 6-tone Vietnamese articulation, and effortless conversational flow`;
   }
-  return `Warm, natural, expressive native Vietnamese ${gender} interviewer voice with lifelike conversational intonation, clear pronunciation of all Vietnamese tones, and natural breathing pauses`;
+  return `Warm, natural, expressive native Vietnamese ${gender} interviewer voice with lifelike human cadence, clear 6-tone Vietnamese pronunciation, and smooth conversational breathing pauses`;
 }
 
 function pcm16ToWavBuffer(pcmBuffer, sampleRate = 24000, numChannels = 1) {
@@ -185,9 +185,10 @@ function sleepMs(ms) {
 
 async function synthesizeGemini38Interactions({ apiKey, modelName, rawText, stylePrefix, voiceName }) {
   const endpoint = "https://generativelanguage.googleapis.com/v1beta/interactions";
+  const timeoutMs = modelName === "gemini-3.8-flash-tts" ? 9500 : 7500;
   const resp = await fetch(endpoint, {
     method: "POST",
-    signal: AbortSignal.timeout(7500),
+    signal: AbortSignal.timeout(timeoutMs),
     headers: {
       "Content-Type": "application/json",
       "x-goog-api-key": apiKey
@@ -608,11 +609,11 @@ export default async function handler(req, res) {
       }
     }
 
-    // Nhánh 2: Chuỗi Gemini TTS chính (Ưu tiên 3.8 Flash-Lite TTS siêu nhanh ~2-4s & RPM cao -> 3.8 Flash TTS -> 2.5 Preview)
+    // Nhánh 2: Chuỗi Gemini TTS chính (Ưu tiên bản đầy đủ 3.8 Flash TTS giàu ngữ điệu 6 thanh điệu tự nhiên -> 3.8 Flash-Lite TTS -> 2.5 Preview)
     if (apiKey) {
       const geminiPlan = [
-        { type: "interactions", model: "gemini-3.8-flash-lite-tts" },
         { type: "interactions", model: "gemini-3.8-flash-tts" },
+        { type: "interactions", model: "gemini-3.8-flash-lite-tts" },
         { type: "legacy", model: "gemini-2.5-flash-preview-tts" }
       ];
 

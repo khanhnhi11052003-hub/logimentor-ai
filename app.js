@@ -1176,6 +1176,18 @@
         .replace(/\(2\)/g, ". Second, ")
         .replace(/\(3\)/g, ". Third, ")
         .replace(/\bB\/L\b/g, "Bill of Lading")
+        .replace(/\bO\/F\b/g, "Ocean Freight")
+        .replace(/\bMAWB\b/g, "Master Air Waybill")
+        .replace(/\bHAWB\b/g, "House Air Waybill")
+        .replace(/\bAWB\b/g, "Air Waybill")
+        .replace(/\bTHC\b/g, "T H C")
+        .replace(/\bCIC\b/g, "C I C")
+        .replace(/\bGW\b/g, "Gross Weight")
+        .replace(/\bNW\b/g, "Net Weight")
+        .replace(/\bVW\b/g, "Volume Weight")
+        .replace(/\bCW\b/g, "Chargeable Weight")
+        .replace(/\bSCSC\b/g, "S C S C")
+        .replace(/\bTCS\b/g, "T C S")
         .replace(/\bC\/O Form E\b/gi, "Certificate of Origin Form E")
         .replace(/\bC\/O\b/g, "Certificate of Origin")
         .replace(/\bWMS\b/g, "W M S")
@@ -1251,6 +1263,43 @@
       [/\bC\/O Form E\b/gi, "giấy chứng nhận xuất xứ mẫu E"],
       [/\bC\/O\b/g, "giấy chứng nhận xuất xứ"],
       [/\bB\/L\b/g, "vận đơn đường biển"],
+      [/\bO\/F\b/g, "cước vận tải biển"],
+      [/\bOcean Freight\b/gi, "cước vận tải biển"],
+      [/\bSea Freight\b/gi, "vận tải đường biển"],
+      [/\bAir Cargo\b/gi, "vận tải hàng không"],
+      [/\bAir Freight\b/gi, "cước vận tải hàng không"],
+      [/\bGeneral Cargo\b/gi, "hàng thông thường"],
+      [/\bDangerous Goods\b/gi, "hàng nguy hiểm"],
+      [/\bMAWB\b/g, "vận đơn chủ hàng không"],
+      [/\bHAWB\b/g, "vận đơn thứ cấp hàng không"],
+      [/\bAWB\b/g, "vận đơn hàng không"],
+      [/\bTHC\b/g, "phụ phí xếp dỡ tại cảng"],
+      [/\bCIC\b/g, "phụ phí mất cân đối vỏ công ten nơ"],
+      [/\bSeal Fee\b/gi, "phí kẹp chì niêm phong"],
+      [/\bForwarders?\b/gi, "công ty giao nhận vận tải"],
+      [/\bConsignee\b/gi, "người nhận hàng"],
+      [/\bCnee\b/gi, "người nhận hàng"],
+      [/\bQuotations?\b/gi, "bảng báo giá"],
+      [/\bCut-off time\b/gi, "giờ chốt hạ hàng"],
+      [/\bCut-off\b/gi, "giờ chốt hạ hàng"],
+      [/\bBookings?\b/gi, "đặt chỗ vận chuyển"],
+      [/\bChargeable Weight\b/gi, "trọng lượng tính cước"],
+      [/\bVolume Weight\b/gi, "trọng lượng thể tích"],
+      [/\bGross Weight\b/gi, "trọng lượng cả bì"],
+      [/\bNet Weight\b/gi, "trọng lượng tịnh"],
+      [/\bCW\b/g, "trọng lượng tính cước"],
+      [/\bVW\b/g, "trọng lượng thể tích"],
+      [/\bGW\b/g, "trọng lượng cả bì"],
+      [/\bNW\b/g, "trọng lượng tịnh"],
+      [/\bCBM\b/g, "thể tích mét khối"],
+      [/\bETD\b/g, "giờ khởi hành dự kiến"],
+      [/\bETA\b/g, "giờ đến dự kiến"],
+      [/\bATD\b/g, "giờ khởi hành thực tế"],
+      [/\bATA\b/g, "giờ đến thực tế"],
+      [/\bSCSC\b/g, "kho hàng không tư nhân Tân Sơn Nhất"],
+      [/\bTCS\b/g, "kho hàng không nhà nước Tân Sơn Nhất"],
+      [/\bSales Logistics\b/gi, "kinh doanh dịch vụ vận tải quốc tế"],
+      [/\bJD\b/g, "bản mô tả công việc"],
       [/\bP\/L\b/g, "phiếu đóng gói"],
       [/\bD\/O\b/g, "lệnh giao hàng"],
       [/\bDEM\/DET\b/gi, "phí lưu bãi và lưu vỏ công ten nơ"],
@@ -1294,7 +1343,7 @@
       [/\bEdge Cases?\b/gi, "tình huống ngoại lệ"],
       [/\bGo-live\b/gi, "vận hành chính thức"],
       [/\bCase Study\b/gi, "tình huống thực tế"],
-      [/\bShipper\b/gi, "bưu tá"],
+      [/\bShipper\b/gi, "chủ hàng gửi"],
       [/\bPicker\b/gi, "nhân viên soạn hàng"],
       [/\bHub\b/gi, "bưu cục"],
       [/\bcontainer\b/gi, "công ten nơ"],
@@ -1972,29 +2021,29 @@
       const fullCacheKey = `${providerTag}|${lang}|${voiceName}|${preparedScript}`;
       const isAlreadyCached = geminiTtsBlobCache.has(fullCacheKey);
 
-      // Tách câu đầu tiên cho đoạn văn dài (> 240 ký tự, đặc biệt nhóm Logistics BA) để phát ngay sau ~1.5-2.5s và tránh timeout TTS
+      // Giữ nguyên 1 luồng đọc liền mạch cho các câu dưới 560 ký tự để không bị khựng hay lệch tông giọng giữa câu; chỉ tách khi thật sự rất dài
       let part1 = preparedScript;
       let part2 = "";
-      const splitThreshold = lang === "zh" ? 140 : 240;
+      const splitThreshold = lang === "zh" ? 260 : 560;
       if (!isAlreadyCached && preparedScript.length > splitThreshold) {
         if (lang === "zh") {
-          const splitMatchZh = preparedScript.slice(16, 95).match(/[。！？]+/);
+          const splitMatchZh = preparedScript.slice(30, 140).match(/[。！？]+/);
           if (splitMatchZh && splitMatchZh.index !== undefined) {
-            const cutIdx = 16 + splitMatchZh.index + splitMatchZh[0].length;
+            const cutIdx = 30 + splitMatchZh.index + splitMatchZh[0].length;
             const head = preparedScript.slice(0, cutIdx).trim();
             const tail = preparedScript.slice(cutIdx).trim();
-            if (head.length >= 12 && tail.length >= 16) {
+            if (head.length >= 20 && tail.length >= 20) {
               part1 = head;
               part2 = tail;
             }
           }
         } else {
-          const splitMatch = preparedScript.slice(35, 175).match(/[.!?]\s+/);
+          const splitMatch = preparedScript.slice(80, 260).match(/[.!?]\s+/);
           if (splitMatch && splitMatch.index !== undefined) {
-            const cutIdx = 35 + splitMatch.index + splitMatch[0].length;
+            const cutIdx = 80 + splitMatch.index + splitMatch[0].length;
             const head = preparedScript.slice(0, cutIdx).trim();
             const tail = preparedScript.slice(cutIdx).trim();
-            if (head.length >= 25 && tail.length >= 30) {
+            if (head.length >= 50 && tail.length >= 40) {
               part1 = head;
               part2 = tail;
             }
@@ -2004,16 +2053,15 @@
 
       const studioAudioUrl1 = await Promise.race([
         fetchGeminiStudioAudioUrl(part1, lang, state.selectedLevel, state.studioVoice),
-        new Promise(resolve => setTimeout(() => resolve(null), 9500))
+        new Promise(resolve => setTimeout(() => resolve(null), 12500))
       ]);
       if (myToken !== speechTokenCounter) return;
 
       if (studioAudioUrl1) {
-        // Chỉ tải nối tiếp part2 sau khi part1 đã sẵn sàng để tránh spam 2-3 luồng song song gây 429
         const part2Promise = part2
           ? Promise.race([
               fetchGeminiStudioAudioUrl(part2, lang, state.selectedLevel, state.studioVoice),
-              new Promise(resolve => setTimeout(() => resolve(null), 9500))
+              new Promise(resolve => setTimeout(() => resolve(null), 12500))
             ])
           : Promise.resolve(null);
         const playStudioAudioUrl = url =>
@@ -2051,6 +2099,9 @@
             if (studioAudioUrl2) {
               await playStudioAudioUrl(studioAudioUrl2);
               if (myToken !== speechTokenCounter) return;
+            } else {
+              playSeamlessAudioStream(part2, lang, userRate, myToken, finishSpeaking);
+              return;
             }
           }
 

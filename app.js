@@ -833,6 +833,14 @@
       <rect x="92" y="24" width="12" height="40" rx="2" fill="#142B4A"/>
       <path d="M40 36 L60 28 L80 22 L102 18" stroke="#10B981" stroke-width="2.4" stroke-linecap="round"/>
       <circle cx="102" cy="18" r="3.5" fill="#10B981"/>
+    </svg>`,
+    sales_logistics: `<svg viewBox="0 0 140 88" width="128" height="82" fill="none" xmlns="http://www.w3.org/2000/svg">
+      <path d="M18 60 L34 60 L40 50 L98 50 L108 60 L122 60 L114 70 L26 70 Z" fill="#142B4A"/>
+      <rect x="44" y="38" width="18" height="12" rx="2" fill="#10B981"/>
+      <rect x="65" y="38" width="18" height="12" rx="2" fill="#49B9D5"/>
+      <path d="M26 28 L64 24 L82 14 L88 17 L76 26 L108 24 L116 28 L108 31 L74 30 L64 36 L58 34 L63 29 L26 28 Z" fill="#2877C7"/>
+      <circle cx="114" cy="18" r="7" fill="#ECFDF5" stroke="#059669" stroke-width="2"/>
+      <path d="M111 18 L113.5 20.5 L117.5 16" stroke="#059669" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
     </svg>`
   };
 

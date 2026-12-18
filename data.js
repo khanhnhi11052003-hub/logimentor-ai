@@ -1176,6 +1176,298 @@ window.LOGISTICS_DATA = {
           ideal_answer: "(S) Dữ liệu kích thước/trọng lượng nhập tay sai lệch ở 28% mã mới khiến TMS tính sai CBM xe tải. (T) Đảm bảo độ chính xác Master Data >= 99.5%. (A) Tôi thiết kế chốt chặn First-Inbound Gate trên WMS: bất kỳ SKU mới nào nhập kho lần đầu đều tự động bật cờ bắt buộc qua trạm cân đo Cubiscan để ghi nhận L-W-H-Weight cho từng cấp đóng gói (Base UoM -> Inner -> Master Carton -> Pallet), đồng thời cài Validation Rule cảnh báo đỏ nếu tỷ trọng Khối lượng/Thể tích nằm ngoài ngưỡng vật lý hợp lý (chặn ngay lỗi gõ nhầm mm với cm). WMS đóng vai trò Single Source of Truth đồng bộ tự động sang OMS và TMS qua API. (R) Độ chính xác tính CBM xếp xe của TMS đạt 99.7%, xóa bỏ tình trạng dôi hàng tại cửa xuất."
         }
       ]
+    },
+    {
+      id: "sales_logistics",
+      code: "SALES_LOGISTICS",
+      name: "Sales Logistics (Sea Freight & Air Cargo — Chuẩn DN)",
+      spokenNameVi: "Kinh doanh Cước vận tải Biển và Hàng không",
+      nameEn: "Logistics Sales (Sea Freight & Air Cargo — Enterprise Standard)",
+      nameZh: "国际物流销售 — 海运与空运 (企业实战题库)",
+      shortTitle: "Sales Logistics",
+      shortTitleEn: "Sales Logistics",
+      shortTitleZh: "物流销售 (海/空运)",
+      lucideIcon: "briefcase",
+      pastelBg: "#ECFDF5",
+      pastelBorder: "#A7F3D0",
+      iconBg: "#D1FAE5",
+      accentColor: "#059669",
+      badgeText: "✓ Chuẩn DN Thầy gửi",
+      description: "Bộ câu hỏi tuyển dụng Thực tập sinh Sales Logistics đường biển (Sea) & đường hàng không (Air Cargo) từ doanh nghiệp thực tế: Incoterms, dịch báo giá song ngữ, tính CBM/GW/VW/CW, MAWB/HAWB, SCSC & TCS.",
+      casePreviewLabel: "📊 Case DN: Tính CBM/VW/CW Air Cargo (SCSC/TCS) & Báo giá Sea",
+      vietlishTerms: ["Incoterms", "FOB", "Air Cargo", "Forwarder", "Shipper", "Consignee", "MAWB", "HAWB", "ETD", "ETA", "ATD", "ATA", "Cut-off", "GW", "NW", "VW", "CW", "CBM", "General Cargo", "Dangerous Goods", "SCSC", "TCS", "Quotation", "Local Charges"],
+      questions: [
+        {
+          question_id: "sales_sea_q01",
+          domain: "SALES_LOGISTICS",
+          level: "Intern/Fresher",
+          type: "warmup_star",
+          time_limit_sec: 120,
+          title: "[DN Sea] Giới thiệu bản thân, Động lực chọn Sales Logistics & Công việc thực tế của Sales",
+          title_en: "[Enterprise Sea] Self-Introduction, Motivation for Logistics Sales & Core Daily Responsibilities",
+          title_zh: "[海运企业真题] 自我介绍、选择物流销售的动机与核心日常职责",
+          question_text: "Bạn hãy giới thiệu ngắn gọn về bản thân (trường, chuyên ngành, học lực). Vì sao bạn lại chọn vị trí Thực tập sinh Sales Logistics đường biển, và theo tìm hiểu từ JD, công việc hàng ngày của một Sales Logistics gồm những gì?",
+          spoken_vi: "Bạn hãy giới thiệu ngắn gọn về bản thân, chuyên ngành và trường đang theo học. Vì sao bạn lại chọn vị trí Thực tập sinh Sales Logistics đường biển, và theo tìm hiểu của bạn, công việc hàng ngày của một nhân viên Sales Logistics gồm những gì?",
+          question_text_en: "Please briefly introduce yourself, your major, and university. Why did you choose a Sea Freight Logistics Sales internship, and based on the JD, what are the key daily tasks of a Logistics Sales Executive?",
+          question_text_zh: "请简要介绍您的个人背景、学校与专业。为什么选择海运物流销售实习生岗位？根据岗位描述（JD），物流销售的日常核心工作有哪些？",
+          expected_keywords: ["Năng động / Mục tiêu rõ ràng", "Tìm kiếm khách hàng XNK", "Báo giá (Quotation)", "Chốt Booking", "Phối hợp Ops / Docs / Cus"],
+          keyword_hints_vi: [
+            "Trả lời thật lòng, thể hiện sự năng động, mục tiêu thu nhập/phát triển rõ ràng nhưng khéo léo — TUYỆT ĐỐI tránh câu sáo rỗng 'vào để học hỏi kinh nghiệm' (dễ bị loại ngay ở DN)",
+            "Nắm đúng JD Sales Logistics: tìm khách hàng XNK (telesale/email/gặp mặt), xin giá agent/hãng tàu làm Quotation, chốt Booking và phối hợp bộ phận Docs/Ops chăm sóc lô hàng"
+          ],
+          keyword_hints_en: [
+            "Be authentic and energetic with clear career/income goals phrased tactfully — avoid generic lines like 'just here to learn experience'",
+            "Cover actual Sales JD: prospecting import-export clients, requesting carrier rates to prepare Quotations, closing Bookings, and coordinating with Docs/Ops"
+          ],
+          keyword_hints_zh: [
+            "真诚表达活力、抗压能力及清晰的职业/业绩目标，切忌空泛回答“只是来学习经验”",
+            "准确描述物流销售职责：开发进出口客户、向船公司/代理询价制作报价单（Quotation）、成交订舱（Booking）并协同操作/单证部门跟进"
+          ],
+          followup_probe_vi: "Nếu nhà tuyển dụng hỏi thẳng: 'Em có phải là người đi làm Sales vì tiền không?' hoặc khi gặp câu chuyên ngành Sea Freight em chưa nhớ rõ, em sẽ ứng biến trả lời thế nào để ghi điểm?",
+          spoken_probe_vi: "Nếu nhà tuyển dụng hỏi thẳng: Em có phải là người đi làm Sales vì tiền không? Hoặc khi gặp câu hỏi chuyên ngành đường biển mà em chưa nhớ rõ, em sẽ ứng biến trả lời thế nào để ghi điểm?",
+          followup_probe_en: "If the interviewer asks directly whether you are doing Sales for money, or asks a Sea Freight technical question you are unsure about, how do you respond tactfully without saying 'I don't know'?",
+          followup_probe_zh: "如果面试官直接问你“做销售是不是为了赚钱”，或者问到一个你不太确定的海运专业问题，你会如何高情商应对而不直接说“我不知道”？",
+          ideal_answer: "Giới thiệu ngắn gọn (trường, chuyên ngành Logistics, thế mạnh giao tiếp). Động lực chọn Sales Logistics: bản thân năng động, thích giao tiếp, chịu áp lực KPI và đặt mục tiêu thu nhập gắn với giá trị mang lại cho doanh nghiệp (tuyệt đối không nói sáo rỗng 'chỉ vào học hỏi kinh nghiệm'). Công việc Sales Logistics theo JD: tìm kiếm khách hàng xuất nhập khẩu, tư vấn tuyến & Incoterms, hỏi giá hãng tàu/đại lý để gửi Quotation (cước biển + Local Charges), đàm phán chốt Booking và phối hợp Ops/Docs theo dõi đến khi giao hàng. Khi gặp câu chuyên môn chưa chắc chắn: không nói 'em không biết', mà ứng biến khéo 'theo lý thuyết em được học thì..., không biết thực tế tại công ty mình có điểm nào khác không ạ?'."
+        },
+        {
+          question_id: "sales_sea_case_01",
+          domain: "SALES_LOGISTICS",
+          level: "Junior",
+          type: "case_study",
+          time_limit_sec: 180,
+          title: "[DN Sea] Đọc hiểu & Dịch Báo giá Cước biển (Quotation) + Incoterms Song ngữ Việt–Anh",
+          title_en: "[Enterprise Sea] Reading & Translating a Sea Freight Quotation + Incoterms (Bilingual)",
+          title_zh: "[海运企业真题] 海运报价单（Quotation）双语解读与 Incoterms 实战",
+          question_text: "Trong vòng phỏng vấn Tiếng Anh của doanh nghiệp Sea Freight, quản lý đưa bạn bảng Báo giá (Quotation) tuyến Cát Lái – Busan cho 01 container 40'HC (điều kiện FOB). Hãy: (1) Dịch & giải thích ngắn gọn các khoản phí trên bảng (O/F, THC, B/L, Seal, CIC) cho khách hàng; (2) Tính tổng chi phí Local Charges tại đầu xuất (VN) mà Shipper phải trả theo điều kiện FOB!",
+          spoken_vi: "Trong vòng phỏng vấn Tiếng Anh của doanh nghiệp vận tải biển, quản lý đưa bạn bảng Báo giá tuyến Cát Lái đi Busan cho một container 40 feet cao theo điều kiện FOB. Bạn hãy: Thứ nhất, giải thích ngắn gọn ý nghĩa các khoản phí như cước biển O/F, phụ phí xếp dỡ THC, phí chứng từ B/L, Seal và CIC cho khách hàng. Thứ hai, dùng bảng số liệu tính tổng chi phí Local Charges tại đầu xuất Việt Nam mà bên bán Shipper phải trả theo điều kiện FOB!",
+          question_text_en: "In the English round of a Sea Freight Sales interview, the manager hands you a Quotation for 1x40'HC from Cat Lai to Busan under FOB terms. First, translate and explain the charges (O/F, THC, B/L Fee, Seal, CIC) to the customer; second, calculate the total Origin Local Charges in Vietnam that the Shipper must pay under FOB!",
+          question_text_zh: "在海运销售英文面试环节，经理给你一份胡志明市吉莱港（Cat Lai）至釜山（Busan）1x40'HC 的 FOB 报价单。请：(1) 向客户解读报价单中的各项费用（O/F、THC、B/L、Seal、CIC）；(2) 计算在 FOB 条款下，发货人（Shipper）在起运港需支付的本地费用（Local Charges）总额！",
+          case_study_board: {
+            context: "Quotation Sea Freight | POL: Cat Lai (VNSGN) -> POD: Busan (KRPUS) | 01x40'HC | Term: FOB Cat Lai",
+            unit_hint: "Lưu ý FOB: Người mua (Consignee) trả O/F (cước biển); Người bán (Shipper) trả Local Charges đầu xuất = THC + B/L + Seal + CIC",
+            table_headers: ["Charge Item (Tên phí)", "Unit (Đơn vị)", "Rate (USD)", "Bên chịu phí (FOB)", "Ý nghĩa nghiệp vụ cần giải thích"],
+            table_rows: [
+              ["Ocean Freight (O/F)", "Per 40'HC", "$1,150", "Consignee (Buyer)", "Cước vận tải biển chính từ Cát Lái đến Busan"],
+              ["THC (Terminal Handling Charge)", "Per 40'HC", "$195", "Shipper (Seller)", "Phụ phí xếp dỡ container tại cảng xuất"],
+              ["B/L Fee (Bill of Lading)", "Per Set", "$45", "Shipper (Seller)", "Phí phát hành vận đơn đường biển"],
+              ["Seal Fee", "Per Cont", "$10", "Shipper (Seller)", "Phí kẹp chì niêm phong container"],
+              ["CIC (Container Imbalance Charge)", "Per 40'HC", "$60", "Shipper (Seller)", "Phụ phí mất cân đối vỏ container"]
+            ],
+            notes: [
+              "Doanh nghiệp thường yêu cầu ứng viên giới thiệu bản thân ngắn bằng Tiếng Anh và dịch nhanh 1–2 dòng từ bảng Quotation/chứng từ.",
+              "Theo FOB Incoterms 2020: Shipper lo thủ tục xuất khẩu & trả Local Charges đầu xuất; Consignee book tàu & trả Ocean Freight ($1,150)."
+            ]
+          },
+          case_study_board_en: {
+            context: "Sea Freight Quotation | POL: Cat Lai (VNSGN) -> POD: Busan (KRPUS) | 01x40'HC | Term: FOB Cat Lai",
+            unit_hint: "FOB Rule: Buyer pays Ocean Freight ($1,150); Seller (Shipper) pays Origin Local Charges = THC + B/L + Seal + CIC",
+            table_headers: ["Charge Item", "Unit", "Rate (USD)", "Payer under FOB", "Commercial Explanation"],
+            table_rows: [
+              ["Ocean Freight (O/F)", "Per 40'HC", "$1,150", "Consignee (Buyer)", "Main sea freight from Cat Lai to Busan"],
+              ["THC (Terminal Handling Charge)", "Per 40'HC", "$195", "Shipper (Seller)", "Port container handling charge at origin"],
+              ["B/L Fee (Bill of Lading)", "Per Set", "$45", "Shipper (Seller)", "Documentation fee for issuing Bill of Lading"],
+              ["Seal Fee", "Per Cont", "$10", "Shipper (Seller)", "Container security seal fee"],
+              ["CIC (Container Imbalance Charge)", "Per 40'HC", "$60", "Shipper (Seller)", "Equipment repositioning surcharge"]
+            ],
+            notes: [
+              "Interviewers often ask candidates to self-introduce in English and translate/explain key terms from this Quotation.",
+              "Under FOB: Shipper handles export customs & origin Local Charges; Consignee arranges main carriage and pays O/F."
+            ]
+          },
+          case_study_board_zh: {
+            context: "海运报价单 | 起运港: 吉莱港 (Cat Lai) -> 目的港: 釜山 (Busan) | 01x40'HC | 贸易条款: FOB",
+            unit_hint: "FOB 规则：买方付海运费 O/F ($1,150)；卖方付起运港本地费 Local Charges = THC + B/L + Seal + CIC",
+            table_headers: ["费用项目", "计费单位", "费率 (USD)", "FOB 付费方", "业务说明"],
+            table_rows: [
+              ["Ocean Freight (O/F)", "每 40'HC", "$1,150", "收货人 (买方)", "吉莱港至釜山主海运费"],
+              ["THC (码头操作费)", "每 40'HC", "$195", "发货人 (卖方)", "起运港集装箱装卸操作费"],
+              ["B/L Fee (提单费)", "每套", "$45", "发货人 (卖方)", "海运提单签发文件费"],
+              ["Seal Fee (封条费)", "每柜", "$10", "发货人 (卖方)", "集装箱铅封费"],
+              ["CIC (箱体不平衡附加费)", "每 40'HC", "$60", "发货人 (卖方)", "空箱调运附加费"]
+            ],
+            notes: [
+              "企业英文面试常要求候选人简短英文自我介绍并口头翻译报价单条款。",
+              "FOB 条款下发货人承担起运港本地费及出口报关，收货人承担主海运费。"
+            ]
+          },
+          expected_keywords: ["FOB", "Ocean Freight", "THC", "B/L Fee", "CIC", "310 USD", "1,150 USD", "Local Charges"],
+          keyword_hints_vi: [
+            "Tổng Local Charges đầu xuất Shipper phải trả theo FOB = 195 (THC) + 45 (B/L) + 10 (Seal) + 60 (CIC) = $310 USD",
+            "Ocean Freight ($1,150) do Consignee (người mua) thanh toán theo điều kiện FOB",
+            "Nêu rõ quy trình xuất hàng biển cơ bản: nhận Booking -> kéo rỗng đóng hàng -> hạ bãi CY trước Cut-off -> khai hải quan -> phát hành B/L"
+          ],
+          keyword_hints_en: [
+            "Total Origin Local Charges payable by Shipper under FOB = 195 + 45 + 10 + 60 = $310 USD",
+            "Main Ocean Freight ($1,150) is payable by the Consignee under FOB terms",
+            "Summarize export sea flow: Booking -> empty pickup & stuffing -> gate-in CY before Cut-off -> export customs -> B/L issuance"
+          ],
+          keyword_hints_zh: [
+            "FOB 项下发货人应付起运港本地费合计 = 195 + 45 + 10 + 60 = 310 美元",
+            "主海运费（1,150 美元）由收货人（买方）承担",
+            "简要说明海运出口流程：订舱 -> 提空箱装箱 -> 截关前还柜入堆场 CY -> 出口报关 -> 签发提单 B/L"
+          ],
+          followup_rule_regex: "(310|1,?150|195|thc|cic|fob|shipper|consignee)",
+          followup_probe_vi: "Khách hàng thắc mắc bằng Tiếng Anh tại sao mua FOB họ vẫn thấy trên bảng có dòng Local Charges $310. Bạn giải thích ngắn gọn (khuyến khích nói 1–2 câu Tiếng Anh) để chốt khách nhé!",
+          spoken_probe_vi: "Khách hàng thắc mắc tại sao theo điều kiện FOB mà bảng báo giá lại có khoản Local Charges 310 đô la Mỹ. Bạn giải thích ngắn gọn, có thể kèm một hai câu Tiếng Anh, để chốt khách nhé!",
+          followup_probe_en: "The buyer asks why $310 in Origin Local Charges appears on the quotation under FOB. How do you explain this clearly in English to close the booking?",
+          followup_probe_zh: "客户用英文询问为什么 FOB 报价单里会出现 310 美元的起运港本地费，请简明回应并促成成交！",
+          ideal_answer: "Theo điều kiện FOB Cát Lái: (1) Giải thích phí: O/F ($1,150) là cước biển chính do Consignee (người mua) thanh toán; các khoản đầu xuất do Shipper (người bán) chi trả gồm THC ($195 - phí xếp dỡ tại cảng), B/L Fee ($45 - phí chứng từ vận đơn), Seal Fee ($10 - phí chì niêm phong) và CIC ($60 - phụ phí mất cân đối vỏ container). (2) Tổng Local Charges đầu xuất Shipper trả = 195 + 45 + 10 + 60 = $310 USD. Giải thích tiếng Anh ngắn gọn: 'Under FOB Cat Lai, the buyer only pays the main Ocean Freight of $1,150, while the origin Local Charges totaling $310 (THC, B/L, Seal, and CIC) are covered by the Shipper at port of loading.'"
+        },
+        {
+          question_id: "sales_air_q01",
+          domain: "SALES_LOGISTICS",
+          level: "Intern/Fresher",
+          type: "warmup_star",
+          time_limit_sec: 150,
+          title: "[DN Air Cargo] Hiểu về Air Cargo, Mối quan hệ Forwarder–Shipper–Cnee (FOB), Hãng bay & Kho SCSC / TCS",
+          title_en: "[Enterprise Air Cargo] Air Cargo Fundamentals, Forwarder–Shipper–Consignee (FOB), Airlines & SCSC/TCS Terminals",
+          title_zh: "[空运企业真题] 空运概念、货代/发货人/收货人关系 (FOB)、航司与 SCSC/TCS 货站",
+          question_text: "Theo bạn, Air Cargo là gì và có ưu – nhược điểm nào so với vận tải biển? Hãy diễn tả mối liên hệ giữa Forwarder, Shipper và Consignee (Cnee) nếu áp dụng điều kiện FOB; đồng thời kể tên một số hãng hàng không (VN, VJ, TK, QR, EK...) và cho biết tại TP.HCM hiện có những kho hàng không nào khai thác hàng lên máy bay?",
+          spoken_vi: "Theo bạn, Air Cargo là gì và có ưu nhược điểm nào so với vận tải biển? Hãy diễn tả mối liên hệ giữa Forwarder, Shipper và Consignee nếu áp dụng điều kiện FOB; đồng thời kể tên một số hãng hàng không và cho biết tại Thành phố Hồ Chí Minh hiện có những kho hàng không nào khai thác hàng lên máy bay?",
+          question_text_en: "What is Air Cargo and what are its main pros and cons compared to sea freight? Describe the relationship between Forwarder, Shipper, and Consignee under FOB terms, name several major airlines (VN, VJ, TK, QR, EK), and identify the air cargo terminals operating in Ho Chi Minh City.",
+          question_text_zh: "什么是航空货运（Air Cargo）？与海运相比有何优缺点？请说明 FOB 条款下货代（Forwarder）、发货人（Shipper）与收货人（Consignee）三方职责，列举常见航空公司代码（VN、VJ、TK、QR、EK），并说出胡志明市机场负责装机操作的航空货站名称。",
+          expected_keywords: ["Air Cargo", "Tốc độ nhanh / Chi phí cao", "Forwarder - Shipper - Consignee", "FOB", "VN / VJ / TK / QR / EK", "SCSC (tư nhân)", "TCS (nhà nước)"],
+          keyword_hints_vi: [
+            "Ưu điểm Air Cargo: tốc độ cực nhanh, an toàn cho hàng giá trị cao/dễ hỏng; Nhược điểm: cước phí cao, giới hạn tải trọng/kích thước và chịu ảnh hưởng yếu tố chính trị/không phận",
+            "Quan hệ FOB: Shipper giao hàng & làm thủ tục xuất tại sân bay đi; Consignee chỉ định Forwarder và chịu cước Air chính; Forwarder kết nối book chỗ với hãng bay (VN Vietnam Airlines, VJ Vietjet, TK Turkish, QR Qatar, EK Emirates...)",
+            "Tại TP.HCM (Tân Sơn Nhất) có 2 kho khai thác hàng không: SCSC (tư nhân) và TCS (nhà nước)"
+          ],
+          keyword_hints_en: [
+            "Pros: fastest transit, high security; Cons: high freight cost, strict weight/size limits, sensitive to geopolitical airspace disruptions",
+            "FOB roles: Shipper delivers cargo & clears export; Consignee nominates Forwarder & pays main air freight; Forwarder books space with carriers (VN, VJ, TK, QR, EK)",
+            "Ho Chi Minh City (SGN) has 2 air cargo terminals: SCSC (private) and TCS (state-owned)"
+          ],
+          keyword_hints_zh: [
+            "优势：时效极快、安全性高；劣势：运费昂贵、受机型载重尺寸及地缘政治空域限制",
+            "FOB 关系：发货人负责出口报关与交货；收货人指定货代并承担空运费；货代向航司（VN、VJ、TK、QR、EK）订舱",
+            "胡志明市新山一机场有 2 个航空货站：SCSC（民营）与 TCS（国营）"
+          ],
+          followup_probe_vi: "Tại sao bạn lại thấy mảng Air Cargo hấp dẫn hơn làm việc ở mảng cảng biển (Sea), và trong quá trình thực tập bạn mong muốn cống hiến lâu dài như thế nào?",
+          spoken_probe_vi: "Tại sao bạn lại thấy mảng Air Cargo hấp dẫn hơn làm việc ở mảng cảng biển, và trong quá trình thực tập bạn mong muốn gắn bó, cống hiến lâu dài như thế nào?",
+          followup_probe_en: "Why does Air Cargo appeal to you more than sea port operations, and what long-term contribution do you aim for during and after your internship?",
+          followup_probe_zh: "为什么空运业务比海运港口更吸引您？实习期间您希望如何长期投入与成长？",
+          ideal_answer: "Air Cargo là dịch vụ vận chuyển hàng hóa bằng máy bay chở khách (belly cargo) hoặc máy bay chở hàng chuyên dụng (freighter). Ưu điểm: tốc độ nhanh nhất, phù hợp hàng khẩn/giá trị cao; Nhược điểm: chi phí cao, giới hạn kích thước/trọng lượng và chịu tác động từ chính trị/đóng không phận. Mối quan hệ theo FOB: Shipper giao hàng ra kho sân bay và hoàn tất thủ tục xuất; Consignee chịu cước bay chính và chỉ định Forwarder; Forwarder là cầu nối đặt chỗ với hãng bay như VN (Vietnam Airlines), VJ (Vietjet), TK (Turkish Airlines), QR (Qatar Airways), EK (Emirates). Tại TP.HCM (sân bay Tân Sơn Nhất) hiện có 2 kho nhận khai thác hàng lên máy bay là SCSC (tư nhân) và TCS (nhà nước)."
+        },
+        {
+          question_id: "sales_air_case_01",
+          domain: "SALES_LOGISTICS",
+          level: "Junior",
+          type: "case_study",
+          time_limit_sec: 180,
+          title: "[DN Air Cargo] Tính CBM, GW, NW, VW, CW & Phân biệt MAWB/HAWB, ETD/ETA/ATD/ATA, Cut-off, DG",
+          title_en: "[Enterprise Air Cargo] Computing CBM, GW, NW, VW, CW + MAWB/HAWB, ETD/ETA/ATD/ATA, Cut-off & DG",
+          title_zh: "[空运企业真题] 计算 CBM / GW / NW / VW / CW 及辨析 MAWB/HAWB、截单时间与危险品",
+          question_text: "Khách hàng cần xuất gấp 10 thùng linh kiện (General Cargo) qua kho SCSC (Tân Sơn Nhất) đi Frankfurt trên chuyến bay Qatar Airways (QR). Hãy dùng bảng số liệu và máy tính mini để: (1) Tính tổng CBM, Gross Weight (GW), Volume Weight (VW = D×R×C / 6000), xác định Chargeable Weight (CW) và tổng cước Air; (2) Phân biệt nhanh MAWB vs HAWB, ETD/ETA/ATD/ATA, Booking/Cut-off và General Cargo vs Dangerous Goods!",
+          spoken_vi: "Khách hàng cần xuất gấp 10 thùng linh kiện hàng thường General Cargo qua kho SCSC Tân Sơn Nhất đi Frankfurt trên chuyến bay Qatar Airways. Bạn hãy dùng bảng số liệu và máy tính để: Thứ nhất, tính tổng thể tích CBM, trọng lượng thực GW, trọng lượng thể tích VW theo công thức chia 6000, từ đó chốt trọng lượng tính cước CW và tổng tiền cước Air. Thứ hai, phân biệt nhanh MAWB với HAWB, bộ bốn mốc thời gian ETD, ETA, ATD, ATA, khái niệm Booking và Cut-off, cũng như sự khác nhau giữa General Cargo và Dangerous Goods!",
+          question_text_en: "A shipper needs to export 10 cartons of General Cargo via SCSC terminal (SGN) to Frankfurt on Qatar Airways (QR). Using the table and calculator: (1) calculate total CBM, Gross Weight (GW), Volume Weight (VW = L×W×H / 6000), determine Chargeable Weight (CW) and total air freight; (2) explain MAWB vs HAWB, ETD/ETA/ATD/ATA, Booking & Cut-off, and General Cargo vs Dangerous Goods!",
+          question_text_zh: "客户需通过胡志明市 SCSC 货站搭乘卡塔尔航空（QR）加急出口 10 箱普货（General Cargo）至法兰克福。请结合表格与计算器：(1) 计算总方数 CBM、毛重 GW、体积重 VW（长×宽×高/6000），确定计费重 CW 与总空运费；(2) 简述 MAWB 与 HAWB、ETD/ETA/ATD/ATA、订舱与截货时间（Cut-off）以及普货与危险品（DG）的区别！",
+          case_study_board: {
+            context: "Lô hàng Air Cargo | Kho khai thác: SCSC (Tân Sơn Nhất) | Hãng bay: QR (Qatar Airways) -> Frankfurt (FRA)",
+            unit_hint: "Tính: CBM = 10 × (0.6×0.5×0.4) | VW (kg) = 10 × (60×50×40) / 6000 | CW = max(GW, VW) | Cước = CW × $3.20",
+            table_headers: ["Thông số lô hàng Air", "Giá trị thực tế", "Công thức / Ghi chú nghiệp vụ"],
+            table_rows: [
+              ["Số lượng & Kích thước mỗi thùng", "10 thùng | 60 × 50 × 40 cm", "Đổi sang mét: 0.6 × 0.5 × 0.4 m/thùng"],
+              ["Trọng lượng Net Weight (NW)", "16.5 kg / thùng (Tổng 165 kg)", "Trọng lượng tịnh của hàng hóa (không tính bao bì)"],
+              ["Trọng lượng Gross Weight (GW)", "18.0 kg / thùng (Tổng 180 kg)", "Trọng lượng cả hàng + thùng carton bao bì"],
+              ["Hệ số quy đổi hàng Air (IATA)", "Chia 6,000 (cm³) hoặc × 166.67 (CBM)", "VW = (Dài × Rộng × Cao cm) / 6,000"],
+              ["Đơn giá cước Air (Air Freight Rate)", "$3.20 / kg CW", "Tính theo Chargeable Weight: CW = max(GW, VW)"]
+            ],
+            notes: [
+              "Bộ thuật ngữ bắt buộc của DN Air Cargo: MAWB (Master Air Waybill — hãng bay phát hành cho Forwarder) vs HAWB (House Air Waybill — Forwarder phát hành cho Shipper).",
+              "ETD/ETA = Thời gian dự kiến khởi hành/đến nơi (Estimated); ATD/ATA = Thời gian thực tế khởi hành/đến nơi (Actual).",
+              "Booking = Đặt chỗ trên chuyến bay; Cut-off = Giờ chốt hạ hàng vào kho SCSC/TCS & chốt chứng từ."
+            ]
+          },
+          case_study_board_en: {
+            context: "Air Cargo Shipment | Terminal: SCSC (SGN) | Airline: QR (Qatar Airways) -> Frankfurt (FRA)",
+            unit_hint: "Compute: CBM = 10 × (0.6×0.5×0.4) | VW (kg) = 10 × (60×50×40) / 6000 | CW = max(GW, VW) | Freight = CW × $3.20",
+            table_headers: ["Shipment Parameter", "Actual Value", "Formula / Operational Note"],
+            table_rows: [
+              ["Quantity & Dimensions per Carton", "10 ctns | 60 × 50 × 40 cm", "In meters: 0.6 × 0.5 × 0.4 m/carton"],
+              ["Net Weight (NW)", "16.5 kg/ctn (Total 165 kg)", "Product weight excluding packaging"],
+              ["Gross Weight (GW)", "18.0 kg/ctn (Total 180 kg)", "Product plus carton packaging weight"],
+              ["IATA Air Volumetric Divisor", "Divide by 6,000 (cm³) or × 166.67 (CBM)", "VW = (L × W × H cm) / 6,000"],
+              ["Air Freight Rate", "$3.20 / kg CW", "Billed on Chargeable Weight: CW = max(GW, VW)"]
+            ],
+            notes: [
+              "MAWB (Master AWB issued by Airline to Forwarder) vs HAWB (House AWB issued by Forwarder to Shipper).",
+              "ETD/ETA = Estimated Time of Departure/Arrival; ATD/ATA = Actual Time of Departure/Arrival.",
+              "Booking = Reserving aircraft cargo space; Cut-off = Deadline for terminal cargo acceptance & documents."
+            ]
+          },
+          case_study_board_zh: {
+            context: "空运货物 | 货站: SCSC (新山一机场) | 航司: QR (卡塔尔航空) -> 法兰克福 (FRA)",
+            unit_hint: "计算：CBM = 10 × (0.6×0.5×0.4) | VW = 10 × (60×50×40) / 6000 | CW = max(GW, VW) | 运费 = CW × $3.20",
+            table_headers: ["空运货物参数", "实际数值", "公式 / 业务说明"],
+            table_rows: [
+              ["件数与单箱尺寸", "10 箱 | 60 × 50 × 40 cm", "换算为米：0.6 × 0.5 × 0.4 m/箱"],
+              ["净重 Net Weight (NW)", "16.5 kg/箱 (总计 165 kg)", "不含外包装的货物净重"],
+              ["毛重 Gross Weight (GW)", "18.0 kg/箱 (总计 180 kg)", "货物加纸箱包装总重"],
+              ["IATA 空运体积系数", "除以 6,000 (cm³) 或 × 166.67 (CBM)", "VW = (长 × 宽 × 高 cm) / 6,000"],
+              ["空运单价", "$3.20 / kg CW", "按计费重 CW = max(GW, VW) 计费"]
+            ],
+            notes: [
+              "MAWB（主运单，航司签发给货代）vs HAWB（分运单，货代签发给发货人）。",
+              "ETD/ETA = 预计起飞/到达时间；ATD/ATA = 实际起飞/到达时间。",
+              "Booking = 订舱；Cut-off = 截货/截单截止时间。"
+            ]
+          },
+          expected_keywords: ["1.2 CBM", "GW 180 kg", "VW 200 kg", "CW 200 kg", "640 USD", "MAWB / HAWB", "ETD / ETA / ATD / ATA", "Booking / Cut-off", "General Cargo / Dangerous Goods"],
+          keyword_hints_vi: [
+            "1) Tổng CBM = 10 × (0.6 × 0.5 × 0.4) = 1.2 CBM; Tổng GW = 180 kg (NW = 165 kg)",
+            "2) Tổng VW = 10 × (60 × 50 × 40) / 6,000 = 200 kg -> So sánh GW (180) và VW (200) chọn số lớn hơn => CW = 200 kg => Tổng cước Air = 200 × $3.20 = $640 USD",
+            "3) MAWB (hãng bay cấp cho Forwarder) vs HAWB (Forwarder cấp cho Shipper); ETD/ETA (dự kiến) vs ATD/ATA (thực tế); General Cargo (hàng thường) vs Dangerous Goods (hàng nguy hiểm cần MSDS, nhãn DG & đóng gói chuẩn IATA)"
+          ],
+          keyword_hints_en: [
+            "1) Total CBM = 10 × (0.6 × 0.5 × 0.4) = 1.2 CBM; Total GW = 180 kg (NW = 165 kg)",
+            "2) Total VW = 10 × (60 × 50 × 40) / 6,000 = 200 kg -> CW = max(180, 200) = 200 kg -> Total Air Freight = 200 × $3.20 = $640 USD",
+            "3) MAWB (airline to forwarder) vs HAWB (forwarder to shipper); ETD/ETA vs ATD/ATA; General Cargo vs Dangerous Goods (requires MSDS & IATA DGR)"
+          ],
+          keyword_hints_zh: [
+            "1) 总方数 CBM = 10 × (0.6 × 0.5 × 0.4) = 1.2 CBM；总毛重 GW = 180 kg（净重 NW = 165 kg）",
+            "2) 总体积重 VW = 10 × (60 × 50 × 40) / 6,000 = 200 kg -> 计费重 CW = max(180, 200) = 200 kg -> 总运费 = 200 × $3.20 = 640 美元",
+            "3) 辨析 MAWB/HAWB、ETD/ETA/ATD/ATA、Booking/Cut-off 以及普货与危险品（需 MSDS 及 IATA DGR 包装）"
+          ],
+          followup_rule_regex: "(200|640|1\\.2|180|mawb|hawb|scsc|tcs|dg|dangerous)",
+          followup_probe_vi: "Nếu lô hàng này có chứa pin Lithium (thuộc nhóm Dangerous Goods) thay vì General Cargo, bạn cần lưu ý khách hàng chuẩn bị thêm chứng từ gì trước giờ Cut-off tại kho SCSC?",
+          spoken_probe_vi: "Nếu lô hàng này có chứa pin Lithium thuộc nhóm hàng nguy hiểm Dangerous Goods thay vì hàng thường General Cargo, bạn cần lưu ý khách hàng chuẩn bị thêm chứng từ gì trước giờ Cut-off tại kho SCSC?",
+          followup_probe_en: "If this shipment contained Lithium batteries classified as Dangerous Goods instead of General Cargo, what extra documents and checks must you advise the shipper before Cut-off at SCSC?",
+          followup_probe_zh: "如果这批货物含有属于危险品（DG）的锂电池而非普货，您在 SCSC 货站截货前需提醒客户补充哪些文件与要求？",
+          ideal_answer: "Bước 1 (Tính toán Air Cargo): Tổng CBM = 10 × (0.6 × 0.5 × 0.4) = 1.2 CBM. Tổng NW = 165 kg, tổng GW = 180 kg. Trọng lượng thể tích VW = 10 × (60 × 50 × 40) / 6,000 = 200 kg. Vì VW (200 kg) > GW (180 kg) nên Chargeable Weight (CW) = 200 kg. Tổng cước Air = 200 × $3.20 = $640 USD. Bước 2 (Thuật ngữ Air): MAWB là vận đơn chủ hãng bay cấp cho Forwarder, còn HAWB là vận đơn nhà Forwarder cấp cho Shipper; ETD/ETA là giờ dự kiến đi/đến còn ATD/ATA là giờ thực tế đi/đến; Booking là giữ chỗ chuyến bay và Cut-off là giờ chốt hạ hàng & chứng từ tại kho SCSC/TCS; General Cargo là hàng thông thường còn Dangerous Goods (DG) là hàng nguy hiểm (cháy nổ, hóa chất, pin Lithium) đòi hỏi MSDS, chứng thư DGD và đóng gói chuẩn IATA."
+        },
+        {
+          question_id: "sales_air_q03",
+          domain: "SALES_LOGISTICS",
+          level: "Senior",
+          type: "kpi_optimization",
+          time_limit_sec: 120,
+          title: "[DN Air Cargo] Tố chất thích nghi mảng Air Cargo & Định hướng cống hiến lâu dài",
+          title_en: "[Enterprise Air Cargo] Key Personal Traits for Air Cargo & Long-Term Commitment",
+          title_zh: "[空运企业真题] 空运岗位适配特质与长期职业承诺",
+          question_text: "Mảng Air Cargo có nhịp độ cực nhanh, chỉ cần trễ giờ Cut-off hoặc sai một con số trên AWB là hàng bị rớt chuyến ngay. Bạn nghĩ những đặc điểm cá nhân nào khiến bạn phù hợp với mảng Air Cargo, và bạn mong muốn đóng góp, gắn bó lâu dài với công ty như thế nào sau kỳ thực tập?",
+          spoken_vi: "Mảng Air Cargo có nhịp độ cực nhanh, chỉ cần trễ giờ Cut-off hoặc sai một con số trên vận đơn hàng không là hàng bị rớt chuyến ngay. Bạn nghĩ những đặc điểm cá nhân nào khiến bạn phù hợp với mảng Air Cargo, và bạn mong muốn đóng góp, gắn bó lâu dài với công ty như thế nào sau kỳ thực tập?",
+          question_text_en: "Air Cargo moves extremely fast—missing a Cut-off time or mistyping one digit on an AWB can offload the entire shipment. What personal traits make you well suited for Air Cargo, and how do you plan to contribute and grow long-term with the company after your internship?",
+          question_text_zh: "空运业务节奏极快，错过截货时间（Cut-off）或运单（AWB）填错一位数字就会导致拉货。您认为自身哪些特质适合空运岗位？实习结束后您希望如何与公司长期共同成长？",
+          expected_keywords: ["Nhanh nhẹn / Phản xạ nhanh", "Biết lên kế hoạch", "Tỉ mỉ cẩn thận", "Cống hiến lâu dài", "Chịu áp lực Cut-off"],
+          keyword_hints_vi: [
+            "Nhấn mạnh đúng 3 tố chất DN Air Cargo tìm kiếm: Nhanh nhẹn (xử lý gấp), Biết lên kế hoạch (bám sát lịch bay ETD/Cut-off), Tỉ mỉ cẩn thận (check chính xác GW/CW, HAWB/MAWB)",
+            "Thể hiện rõ tinh thần gắn bó, cống hiến lâu dài để lên chính thức (tạo niềm tin cho DN đầu tư đào tạo)"
+          ],
+          keyword_hints_en: [
+            "Highlight the 3 core Air Cargo traits: agility, structured planning around flight Cut-offs, and meticulous accuracy on weights/AWB",
+            "Demonstrate genuine long-term commitment and readiness to transition into a full-time revenue-generating Sales role"
+          ],
+          keyword_hints_zh: [
+            "突出空运核心三特质：敏捷高效、善于规划（紧盯航班与截货节点）、严谨细致（零差错核对重量与运单）",
+            "表达明确的长期留任与业绩贡献意愿，让企业愿意投入培养"
+          ],
+          followup_probe_vi: "Nếu một khách hàng báo gấp lúc 15:00 cần bay chuyến 22:00 tối nay qua kho TCS, 3 việc đầu tiên bạn lập kế hoạch kiểm tra ngay là gì?",
+          spoken_probe_vi: "Nếu một khách hàng báo gấp lúc 15 giờ cần bay chuyến 22 giờ tối nay qua kho TCS, ba việc đầu tiên bạn lập kế hoạch kiểm tra ngay là gì?",
+          followup_probe_en: "If a client calls urgently at 3:00 PM needing tonight's 10:00 PM flight via TCS terminal, what are the first three checks you plan immediately?",
+          followup_probe_zh: "如果客户下午 15:00 紧急来电要求今晚 22:00 经 TCS 货站起飞，您会立刻规划核查哪三件事？",
+          ideal_answer: "Ba tố chất cốt lõi phù hợp Air Cargo: (1) Nhanh nhẹn, xử lý tình huống kịp thời khi chuyến bay thay đổi ETD hoặc hàng cần xuất gấp; (2) Biết lên kế hoạch rõ ràng, luôn tính lùi từ giờ Cut-off kho SCSC/TCS để sắp xe vận tải và khai hải quan đúng hạn; (3) Tỉ mỉ, cẩn thận khi kiểm tra kích thước CBM, CW, chứng từ HAWB/MAWB và phân loại hàng DG. Về định hướng thực tập: mục tiêu không chỉ học việc ngắn hạn mà mong muốn nắm vững quy trình nhanh nhất, hỗ trợ team tìm kiếm khách hàng mới, tạo doanh số thực tế và gắn bó cống hiến lâu dài thành nhân viên chính thức tại công ty."
+        }
+      ]
     }
   ],
 

@@ -7830,3 +7830,90 @@ html[data-theme="dark"] .domain-case-preview {
     flex-shrink: 0;
   }
 }
+
+/* ============================================================================
+   DARK MODE FIX: Interview Room header pills, progress bar, stepper & action buttons
+   ============================================================================ */
+html[data-theme="dark"] .room-progress-title {
+  color: #CBD5E1 !important;
+  opacity: 1 !important;
+}
+
+html[data-theme="dark"] .room-progress-count {
+  color: #7DD3FC !important;
+}
+
+html[data-theme="dark"] .room-progress-track {
+  background: rgba(148, 163, 184, 0.18) !important;
+}
+
+html[data-theme="dark"] .room-progress-fill {
+  background: linear-gradient(90deg, #2877C7 0%, #49B9D5 100%) !important;
+}
+
+html[data-theme="dark"] .room-domain-pill {
+  background: rgba(40, 119, 199, 0.22) !important;
+  color: #BAE6FD !important;
+  border: 1px solid rgba(73, 185, 213, 0.42) !important;
+}
+
+html[data-theme="dark"] .room-level-pill {
+  background: rgba(148, 163, 184, 0.14) !important;
+  color: #E2E8F0 !important;
+  border: 1px solid rgba(148, 163, 184, 0.28) !important;
+}
+
+html[data-theme="dark"] .room-dialect-pill {
+  background: rgba(16, 185, 129, 0.16) !important;
+  color: #6EE7B7 !important;
+  border: 1px solid rgba(16, 185, 129, 0.4) !important;
+}
+
+html[data-theme="dark"] .question-stepper-pills {
+  background: rgba(15, 23, 42, 0.55) !important;
+  border-color: rgba(73, 185, 213, 0.18) !important;
+}
+
+html[data-theme="dark"] .q-step-pill {
+  background: transparent !important;
+  color: #94A3B8 !important;
+  border-color: transparent !important;
+}
+
+html[data-theme="dark"] .q-step-pill:hover {
+  color: #E2E8F0 !important;
+  background: rgba(73, 185, 213, 0.1) !important;
+}
+
+html[data-theme="dark"] .q-step-pill.active {
+  background: linear-gradient(135deg, #2877C7 0%, #1E62A8 100%) !important;
+  color: #FFFFFF !important;
+  border-color: #49B9D5 !important;
+  box-shadow: 0 0 12px rgba(73, 185, 213, 0.28) !important;
+}
+
+html[data-theme="dark"] .q-step-pill.done {
+  color: #6EE7B7 !important;
+}
+
+html[data-theme="dark"] .btn-finish-room {
+  background: linear-gradient(135deg, #2877C7 0%, #1E62A8 100%) !important;
+  color: #FFFFFF !important;
+  border: 1px solid rgba(73, 185, 213, 0.5) !important;
+}
+
+html[data-theme="dark"] .btn-finish-room:hover {
+  box-shadow: 0 0 16px rgba(73, 185, 213, 0.38) !important;
+}
+
+html[data-theme="dark"] .studio-pill-btn {
+  background: rgba(139, 92, 246, 0.16) !important;
+  color: #DDD6FE !important;
+  border: 1px solid rgba(167, 139, 250, 0.42) !important;
+}
+
+html[data-theme="dark"] .timer-chip {
+  background: rgba(15, 23, 42, 0.6) !important;
+  color: #E2E8F0 !important;
+  border-color: rgba(73, 185, 213, 0.22) !important;
+}

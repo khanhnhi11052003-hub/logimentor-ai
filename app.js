@@ -1218,7 +1218,7 @@
       .replace(/\(1\)/g, ". Thứ nhất, ")
       .replace(/\(2\)/g, ". Thứ hai, ")
       .replace(/\(3\)/g, ". Thứ ba, ")
-      .replace(/\(\s*[A-Za-z0-9\s\/&.,'-]{2,45}\s*\)/g, " ");
+      .replace(/\(\s*[A-Za-z][A-Za-z\s\/&'-]{1,44}\s*\)/g, " ");
 
     // 2. Ngày hội Sale & Xóa dấu phẩy hàng nghìn (VD: 11,500 -> 11500)
     s = s
@@ -1236,7 +1236,7 @@
       .replace(/(\d+)đ\/chuyến/gi, "$1 đồng một chuyến")
       .replace(/(\d+)đ\/kg/gi, "$1 đồng một ki lô gam")
       .replace(/(\d+)đ\/máy/gi, "$1 đồng một máy")
-      .replace(/(\d+)đ\b/gi, "$1 đồng")
+      .replace(/(\d+)đ(?=$|[\s,.;:!?)])/gi, "$1 đồng")
       .replace(/02x40'HC/gi, "2 công ten nơ 40 phít cao")
       .replace(/40'HC/gi, "công ten nơ 40 phít cao")
       .replace(/(\d{1,2}):00\s*[–-]\s*(\d{1,2}):00/g, "từ $1 giờ đến $2 giờ")
@@ -1305,6 +1305,15 @@
       [/\bDEM\/DET\b/gi, "phí lưu bãi và lưu vỏ công ten nơ"],
       [/\bFree DEM\b/gi, "miễn phí lưu bãi"],
       [/\bDEM\b/g, "phí lưu bãi"],
+      [/\bDET\b/g, "phí lưu vỏ công ten nơ"],
+      [/\bbãi\s+CY\b/gi, "bãi hạ công ten nơ"],
+      [/\bCY\b/g, "bãi hạ công ten nơ"],
+      [/\bkho\s+CFS\b/gi, "kho gom hàng lẻ"],
+      [/\bCFS\b/g, "kho gom hàng lẻ"],
+      [/\bLCL\/FCL\b/gi, "hàng lẻ và hàng nguyên công ten nơ"],
+      [/\bFCL\/LCL\b/gi, "hàng nguyên công ten nơ và hàng lẻ"],
+      [/\bFCL\b/g, "hàng nguyên công ten nơ"],
+      [/\bLCL\b/g, "hàng đóng ghép lẻ"],
       [/\bVNACCS\/VCIS\b/gi, "hệ thống hải quan điện tử"],
       [/\bVNACCS\b/gi, "hệ thống hải quan điện tử"],
       [/\bHS Code\b/gi, "mã số hàng hóa"],
@@ -1357,7 +1366,9 @@
       [/\bSLA\b/g, "cam kết chất lượng dịch vụ"],
       [/\bCOD\b/g, "tiền thu hộ"],
       [/\bROP\b/g, "điểm đặt hàng lại"],
+      [/\bDOS\b/g, "số ngày tồn kho đủ dùng"],
       [/\bATP\b/g, "tồn kho khả dụng"],
+      [/\bNFR\b/g, "tỷ lệ đơn hàng lỗi"],
       [/\bNDR\b/g, "đơn giao thất bại"],
       [/\bFADR\b/g, "tỷ lệ giao thành công lần đầu"],
       [/\bIRA\b/g, "độ chính xác tồn kho"],
@@ -1368,6 +1379,7 @@
       [/\bFEFO\b/g, "nguyên tắc hết hạn trước xuất trước"],
       [/\bFIFO\b/g, "nguyên tắc nhập trước xuất trước"],
       [/\bOTIF\b/g, "tỷ lệ giao đúng giờ và đủ hàng"],
+      [/\bFCA\b/g, "giao hàng cho người chuyên chở"],
       [/\bFOB\b/g, "giao hàng lên tàu"],
       [/\bCIF\b/g, "tiền hàng bảo hiểm và cước phí"],
       [/\bEXW\b/g, "giao tại xưởng"],
@@ -1399,7 +1411,7 @@
       [/\bTask\b/gi, "nhiệm vụ"],
       [/\b24\/7\b/g, "hai mươi bốn trên bảy"],
       [/\b1-1\b/g, "một kèm một"],
-      [/(\d+(?:[.,]\d+)?)\s*đ\b/gi, "$1 đồng"],
+      [/(\d+(?:[.,]\d+)?)\s*đ(?=$|[\s,.;:!?)])/gi, "$1 đồng"],
       [/(\d+(?:[.,]\d+)?)\s*kg\b/gi, "$1 ki lô gam"],
       [/(\d+(?:[.,]\d+)?)\s*km\b/gi, "$1 ki lô mét"],
       [/(\d+(?:[.,]\d+)?)\s*%/g, "$1 phần trăm"],
@@ -1411,8 +1423,12 @@
     }
 
     s = s
+      .replace(/[()]/g, ", ")
+      .replace(/([a-zàáảãạăằắẳẵặâầấẩẫậđèéẻẽẹêềếểễệìíỉĩịòóỏõọôồốổỗộơờớởỡợùúủũụưừứửữựỳýỷỹỵA-ZÀ-Ỹ])\/([a-zàáảãạăằắẳẵặâầấẩẫậđèéẻẽẹêềếểễệìíỉĩịòóỏõọôồốổỗộơờớởỡợùúủũụưừứửữựỳýỷỹỵA-ZÀ-Ỹ])/g, "$1 hoặc $2")
+      .replace(/(^|[\s,.;:!?])(phí|phụ phí|kho|bãi|hệ thống|phần mềm|mã|bảng|giấy|vận đơn|nguyên tắc|tỷ lệ|chỉ số|hàng|điều kiện)\s+\2(?=$|[\s,.;:!?])/gi, "$1$2")
       .replace(/\s*[—–]\s*/g, ". ")
       .replace(/([^\d\s])\s*:\s*/g, "$1, ")
+      .replace(/\s+,/g, ",")
       .replace(/,\s*,+/g, ", ")
       .replace(/\.\s*\.+/g, ". ")
       .replace(/([.!?]\s+)([a-zàáảãạăằắẳẵặâầấẩẫậđèéẻẽẹêềếểễệìíỉĩịòóỏõọôồốổỗộơờớởỡợùúủũụưừứửữựỳýỷỹỵ])/g, (_, p, c) => p + c.toUpperCase())

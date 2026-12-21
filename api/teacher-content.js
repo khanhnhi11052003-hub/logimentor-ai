@@ -9,6 +9,7 @@
  */
 
 import { verifyTeacherToken } from "./teacher-auth.js";
+import { enforceRateLimit } from "./_rate-limit.js";
 
 const SYS_CLASS_CODE = "__SYS_CONTENT__";
 const DEFAULT_SUPABASE_URL = "https://gcamnevqiwbdoqkfwexi.supabase.co";
@@ -113,6 +114,14 @@ export default async function handler(req, res) {
     }
 
     if (req.method === "POST") {
+      const allowed = await enforceRateLimit(req, res, {
+        namespace: "teacher-content-write",
+        maxRequests: 120,
+        windowMs: 10 * 60 * 1000,
+        scope: "ip"
+      });
+      if (!allowed) return;
+
       const teacherToken = String(req.headers["x-teacher-token"] || "");
       if (!verifyTeacherToken(teacherToken)) {
         return res.status(401).json({
@@ -176,11 +185,9 @@ export default async function handler(req, res) {
         ).trim();
         item.id = itemId;
 
+        // Luôn gắn hậu tố timestamp cho session_id để cập nhật lại Giáo án / Case Study không bị lỗi 409 trên RLS INSERT-only
         const rowPayload = {
-          session_id: (isGradeOverride || isAssignment ? `sys_${itemId}_${Date.now()}` : `sys_${itemId}`).slice(
-            0,
-            95
-          ),
+          session_id: `sys_${itemId}_${Date.now()}`.slice(0, 95),
           class_code: SYS_CLASS_CODE,
           mssv: isLesson ? "LESSON" : isGradeOverride ? "GRADE_OVR" : isAssignment ? "ASSIGNMENT" : "CASE",
           student_name: String(item.title || item.code || item.studentName || "Nội dung Giảng viên").slice(0, 120),

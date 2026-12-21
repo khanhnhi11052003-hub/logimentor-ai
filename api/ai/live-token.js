@@ -12,6 +12,7 @@
 import {
   enforceRateLimit,
   sanitizeUntrustedText,
+  resolveGeminiKeyPool,
   ANTI_PROMPT_INJECTION_CLAUSE
 } from "../_rate-limit.js";
 
@@ -160,15 +161,9 @@ export default async function handler(req, res) {
 
   try {
     const body = typeof req.body === "string" ? JSON.parse(req.body) : req.body || {};
-    const apiKey = (
-      req.headers["x-gemini-api-key"] ||
-      body.apiKey ||
-      process.env.GEMINI_API_KEY ||
-      process.env.GOOGLE_API_KEY ||
-      ""
-    ).trim();
+    const geminiKeys = resolveGeminiKeyPool(req, body);
 
-    if (!apiKey) {
+    if (geminiKeys.length === 0) {
       return res.status(400).json({
         ok: false,
         error: "MISSING_GEMINI_KEY",
@@ -197,24 +192,35 @@ export default async function handler(req, res) {
     let lastStatus = 500;
 
     for (const modelName of candidateModels) {
-      try {
-        const result = await mintEphemeralToken(apiKey, modelName, systemInstruction, voiceName);
-        if (result.ok) {
-          return res.status(200).json({
-            ok: true,
-            token: result.token,
-            wsUrl: result.wsUrl,
-            model: result.model,
-            voiceName: result.voiceName,
-            expireTime: result.expireTime,
-            systemInstruction
-          });
+      for (const activeKey of geminiKeys) {
+        try {
+          const result = await mintEphemeralToken(activeKey, modelName, systemInstruction, voiceName);
+          if (result.ok) {
+            return res.status(200).json({
+              ok: true,
+              token: result.token,
+              wsUrl: result.wsUrl,
+              model: result.model,
+              voiceName: result.voiceName,
+              expireTime: result.expireTime,
+              systemInstruction
+            });
+          }
+          lastStatus = result.status;
+          lastError = `${modelName}: ${result.error}`;
+          if (
+            result.status === 429 ||
+            result.status === 503 ||
+            result.status === 401 ||
+            result.status === 403
+          ) {
+            continue;
+          }
+          break;
+        } catch (err) {
+          lastError = `${modelName}: ${err?.message || String(err)}`;
+          break;
         }
-        lastStatus = result.status;
-        lastError = `${modelName}: ${result.error}`;
-        if (result.status === 401 || result.status === 403) break;
-      } catch (err) {
-        lastError = `${modelName}: ${err?.message || String(err)}`;
       }
     }
 

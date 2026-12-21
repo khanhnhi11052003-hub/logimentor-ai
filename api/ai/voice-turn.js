@@ -10,6 +10,7 @@
 import {
   enforceRateLimit,
   sanitizeUntrustedText,
+  resolveGeminiKeyPool,
   ANTI_PROMPT_INJECTION_CLAUSE
 } from "../_rate-limit.js";
 
@@ -63,15 +64,9 @@ export default async function handler(req, res) {
 
   try {
     const body = typeof req.body === "string" ? JSON.parse(req.body) : req.body || {};
-    const apiKey = (
-      req.headers["x-gemini-api-key"] ||
-      body.apiKey ||
-      process.env.GEMINI_API_KEY ||
-      process.env.GOOGLE_API_KEY ||
-      ""
-    ).trim();
+    const geminiKeys = resolveGeminiKeyPool(req, body);
 
-    if (!apiKey) {
+    if (geminiKeys.length === 0) {
       return res.status(400).json({
         error: "MISSING_GEMINI_KEY",
         message: "Missing GEMINI_API_KEY"
@@ -176,67 +171,73 @@ NHIỆM VỤ:
     let lastStatus = 500;
 
     for (const cfg of candidateConfigs) {
-      try {
-        const genConfig = {
-          maxOutputTokens: 2048,
-          responseMimeType: "application/json",
-          responseSchema: VOICE_TURN_SCHEMA
-        };
-        if (cfg.thinkingConfig) {
-          genConfig.thinkingConfig = cfg.thinkingConfig;
-        }
+      for (let keyIdx = 0; keyIdx < geminiKeys.length; keyIdx++) {
+        const activeKey = geminiKeys[keyIdx];
+        try {
+          const genConfig = {
+            maxOutputTokens: 2048,
+            responseMimeType: "application/json",
+            responseSchema: VOICE_TURN_SCHEMA
+          };
+          if (cfg.thinkingConfig) {
+            genConfig.thinkingConfig = cfg.thinkingConfig;
+          }
 
-        const resp = await fetch(
-          `https://generativelanguage.googleapis.com/v1beta/models/${cfg.model}:generateContent`,
-          {
-            method: "POST",
-            signal: AbortSignal.timeout(12000),
-            headers: {
-              "Content-Type": "application/json",
-              "x-goog-api-key": apiKey
-            },
-            body: JSON.stringify({
-              system_instruction: {
-                parts: [{ text: hardenedSystemPrompt }]
+          const resp = await fetch(
+            `https://generativelanguage.googleapis.com/v1beta/models/${cfg.model}:generateContent`,
+            {
+              method: "POST",
+              signal: AbortSignal.timeout(12000),
+              headers: {
+                "Content-Type": "application/json",
+                "x-goog-api-key": activeKey
               },
-              contents: [{ role: "user", parts }],
-              generationConfig: genConfig
-            })
+              body: JSON.stringify({
+                system_instruction: {
+                  parts: [{ text: hardenedSystemPrompt }]
+                },
+                contents: [{ role: "user", parts }],
+                generationConfig: genConfig
+              })
+            }
+          );
+
+          if (!resp.ok) {
+            lastStatus = resp.status;
+            lastErr = await resp.text();
+            // Nếu file audio từ mic trình duyệt bị rỗng/lỗi (400) mà có sẵn draftText, gỡ audio để chấm tiếp bằng text sạch
+            if (resp.status === 400 && hasAudioPart && String(draftText || "").trim()) {
+              const textOnlyParts = parts.filter(p => !p.inlineData);
+              parts.length = 0;
+              textOnlyParts.forEach(p => parts.push(p));
+              hasAudioPart = false;
+              keyIdx -= 1;
+              continue;
+            }
+            if (resp.status === 429 || resp.status === 503 || resp.status === 401 || resp.status === 403) {
+              continue;
+            }
+            break;
           }
-        );
 
-        if (!resp.ok) {
-          lastStatus = resp.status;
-          lastErr = await resp.text();
-          // Nếu file audio từ mic trình duyệt bị rỗng/lỗi (400) mà có sẵn draftText, gỡ audio để chấm tiếp bằng text sạch
-          if (resp.status === 400 && hasAudioPart && String(draftText || "").trim()) {
-            const textOnlyParts = parts.filter(p => !p.inlineData);
-            parts.length = 0;
-            textOnlyParts.forEach(p => parts.push(p));
-            hasAudioPart = false;
-            continue;
+          const data = await resp.json();
+          const rawJson = (data?.candidates?.[0]?.content?.parts || [])
+            .filter(p => !p.thought)
+            .map(p => p.text || "")
+            .join("")
+            .trim();
+          if (!rawJson) break;
+
+          const parsed = JSON.parse(rawJson);
+          if (alreadyAskedFollowup) {
+            parsed.needs_followup = false;
           }
-          if (resp.status === 401 || resp.status === 403) break;
-          continue;
+          res.setHeader("X-VoiceTurn-Model", cfg.model);
+          return res.status(200).json(parsed);
+        } catch (loopErr) {
+          lastErr = loopErr?.message || String(loopErr);
+          break;
         }
-
-        const data = await resp.json();
-        const rawJson = (data?.candidates?.[0]?.content?.parts || [])
-          .filter(p => !p.thought)
-          .map(p => p.text || "")
-          .join("")
-          .trim();
-        if (!rawJson) continue;
-
-        const parsed = JSON.parse(rawJson);
-        if (alreadyAskedFollowup) {
-          parsed.needs_followup = false;
-        }
-        res.setHeader("X-VoiceTurn-Model", cfg.model);
-        return res.status(200).json(parsed);
-      } catch (loopErr) {
-        lastErr = loopErr?.message || String(loopErr);
-        continue;
       }
     }
 

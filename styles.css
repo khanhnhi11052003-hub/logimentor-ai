@@ -8003,3 +8003,13 @@ html[data-theme="dark"] .mobile-sheet-bar-row strong {
 html[data-theme="dark"] .sheet-grabber {
   background: rgba(148, 163, 184, 0.45) !important;
 }
+
+html[data-theme="dark"] .qs-icon-box,
+html[data-theme="dark"] #btnChooseTeacherLogin > div > div:first-child {
+  background: rgba(79, 70, 229, 0.22) !important;
+  color: #A5B4FC !important;
+  border: 1px solid rgba(129, 140, 248, 0.32) !important;
+}
+html[data-theme="dark"] #teacherAuthModal .qs-badge {
+  color: #A5B4FC !important;
+}

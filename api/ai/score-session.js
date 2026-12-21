@@ -4,7 +4,7 @@
  * Tương thích chuẩn Serverless Function (Vercel / Next.js Pages API / Node HTTP).
  */
 
-import { enforceRateLimit, sanitizeUntrustedText } from "../_rate-limit.js";
+import { enforceRateLimit, sanitizeUntrustedText, resolveGeminiKeyPool } from "../_rate-limit.js";
 
 const LOGISTICS_SCORING_SYSTEM_PROMPT = `Bạn là một Giám đốc Tuyển dụng & Chuyên gia cấp cao ngành Logistics & Chuỗi cung ứng với 15 năm kinh nghiệm.
 Nhiệm vụ của bạn là chấm điểm buổi phỏng vấn của ứng viên một cách khách quan, sắc bén, bám sát thực tế vận hành tại Việt Nam và quốc tế.
@@ -265,12 +265,9 @@ export default async function handler(req, res) {
 
   try {
     const body = typeof req.body === "string" ? JSON.parse(req.body) : req.body || {};
-    const apiKey =
-      req.headers["x-gemini-api-key"] ||
-      process.env.GEMINI_API_KEY ||
-      process.env.GOOGLE_API_KEY;
+    const geminiKeys = resolveGeminiKeyPool(req, body);
 
-    if (!apiKey) {
+    if (geminiKeys.length === 0) {
       return res.status(400).json({
         error: "Missing GEMINI_API_KEY in server environment or x-gemini-api-key header."
       });
@@ -323,51 +320,65 @@ export default async function handler(req, res) {
     let lastErrText = "";
 
     for (const cfg of candidateConfigs) {
-      try {
-        const genConfig = {
-          maxOutputTokens: 8192,
-          responseMimeType: "application/json",
-          responseSchema: SCORE_SESSION_RESPONSE_SCHEMA
-        };
-        if (cfg.thinkingConfig) genConfig.thinkingConfig = cfg.thinkingConfig;
+      let succeeded = false;
+      for (const activeKey of geminiKeys) {
+        try {
+          const genConfig = {
+            maxOutputTokens: 8192,
+            responseMimeType: "application/json",
+            responseSchema: SCORE_SESSION_RESPONSE_SCHEMA
+          };
+          if (cfg.thinkingConfig) genConfig.thinkingConfig = cfg.thinkingConfig;
 
-        geminiResp = await fetch(
-          `https://generativelanguage.googleapis.com/v1beta/models/${cfg.model}:generateContent`,
-          {
-            method: "POST",
-            signal: AbortSignal.timeout(20000),
-            headers: {
-              "Content-Type": "application/json",
-              "x-goog-api-key": apiKey
-            },
-            body: JSON.stringify({
-              system_instruction: {
-                parts: [{ text: LOGISTICS_SCORING_SYSTEM_PROMPT }]
+          geminiResp = await fetch(
+            `https://generativelanguage.googleapis.com/v1beta/models/${cfg.model}:generateContent`,
+            {
+              method: "POST",
+              signal: AbortSignal.timeout(20000),
+              headers: {
+                "Content-Type": "application/json",
+                "x-goog-api-key": activeKey
               },
-              contents: [
-                {
-                  role: "user",
-                  parts: [
-                    {
-                      text: `Dữ liệu buổi phỏng vấn cần chấm điểm:\n${userPromptPayload}`
-                    }
-                  ]
-                }
-              ],
-              generationConfig: genConfig
-            })
-          }
-        );
+              body: JSON.stringify({
+                system_instruction: {
+                  parts: [{ text: LOGISTICS_SCORING_SYSTEM_PROMPT }]
+                },
+                contents: [
+                  {
+                    role: "user",
+                    parts: [
+                      {
+                        text: `Dữ liệu buổi phỏng vấn cần chấm điểm:\n${userPromptPayload}`
+                      }
+                    ]
+                  }
+                ],
+                generationConfig: genConfig
+              })
+            }
+          );
 
-        if (geminiResp.ok) {
-          usedModel = cfg.model;
+          if (geminiResp.ok) {
+            usedModel = cfg.model;
+            succeeded = true;
+            break;
+          }
+          lastErrText = `${cfg.model} (${geminiResp.status}): ${await geminiResp.text()}`;
+          if (
+            geminiResp.status === 429 ||
+            geminiResp.status === 503 ||
+            geminiResp.status === 401 ||
+            geminiResp.status === 403
+          ) {
+            continue;
+          }
+          break;
+        } catch (e) {
+          lastErrText = `${cfg.model}: ${e?.message || String(e)}`;
           break;
         }
-        lastErrText = `${cfg.model} (${geminiResp.status}): ${await geminiResp.text()}`;
-        if (geminiResp.status === 401 || geminiResp.status === 403) break;
-      } catch (e) {
-        lastErrText = `${cfg.model}: ${e?.message || String(e)}`;
       }
+      if (succeeded) break;
     }
 
     if (!geminiResp || !geminiResp.ok) {

@@ -4,6 +4,8 @@
  * Giúp toàn bộ sinh viên tự động được kích hoạt chế độ "AI Voice Studio (Gemini 4 Live & 3.8)" ngay khi mở trang!
  */
 
+import { resolveGeminiKeyPool } from "../_rate-limit.js";
+
 export default async function handler(req, res) {
   res.setHeader("Access-Control-Allow-Origin", "*");
   res.setHeader("Access-Control-Allow-Methods", "GET, OPTIONS");
@@ -13,10 +15,8 @@ export default async function handler(req, res) {
     return res.status(200).end();
   }
 
-  const hasServerKey = Boolean(
-    (process.env.GEMINI_API_KEY && process.env.GEMINI_API_KEY.trim()) ||
-      (process.env.GOOGLE_API_KEY && process.env.GOOGLE_API_KEY.trim())
-  );
+  const geminiPool = resolveGeminiKeyPool(req);
+  const hasServerKey = geminiPool.length > 0;
   const hasElevenLabsKey = Boolean(
     process.env.ELEVENLABS_API_KEY && process.env.ELEVENLABS_API_KEY.trim()
   );

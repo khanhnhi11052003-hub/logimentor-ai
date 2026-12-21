@@ -11,7 +11,7 @@
  */
 
 import { verifyTeacherToken } from "./teacher-auth.js";
-import { enforceRateLimit } from "./_rate-limit.js";
+import { enforceRateLimit, sanitizeUntrustedText } from "./_rate-limit.js";
 
 function getSupabaseConfig() {
   const url = (process.env.SUPABASE_URL || "https://gcamnevqiwbdoqkfwexi.supabase.co").replace(/\/+$/, "");
@@ -56,7 +56,10 @@ export default async function handler(req, res) {
           message: "Vui lòng đăng nhập quyền Giảng viên để xem dữ liệu lớp học."
         });
       }
-      const classCode = (req.query?.class_code || "").trim();
+      const classCode = String(req.query?.class_code || "")
+        .replace(/[(),'"\\]/g, "")
+        .trim()
+        .slice(0, 32);
       const params = new URLSearchParams({
         select: "*",
         order: "created_at.desc",
@@ -108,14 +111,14 @@ export default async function handler(req, res) {
       }
 
       const payload = {
-        session_id: String(body.session_id || `sess_${Date.now()}`).slice(0, 80),
+        session_id: sanitizeUntrustedText(body.session_id || `sess_${Date.now()}`, 80),
         class_code: cleanClassCode,
-        mssv: String(body.mssv || "SV-DEMO").trim().slice(0, 32),
-        student_name: String(body.student_name || "Sinh viên Logistics").trim().slice(0, 120),
-        student_email: String(body.student_email || "").trim().slice(0, 120),
-        track_id: String(body.track_id || "WMS").trim().slice(0, 32),
-        level: String(body.level || "Junior").trim().slice(0, 32),
-        language: String(body.language || "vi").trim().slice(0, 12),
+        mssv: sanitizeUntrustedText(body.mssv || "SV-DEMO", 32) || "SV-DEMO",
+        student_name: sanitizeUntrustedText(body.student_name || "Sinh viên Logistics", 120) || "Sinh viên Logistics",
+        student_email: sanitizeUntrustedText(body.student_email || "", 120),
+        track_id: sanitizeUntrustedText(body.track_id || "WMS", 32) || "WMS",
+        level: sanitizeUntrustedText(body.level || "Junior", 32) || "Junior",
+        language: sanitizeUntrustedText(body.language || "vi", 12) || "vi",
         total_score: Math.max(0, Math.min(100, Math.round(Number(body.total_score) || 0))),
         radar_scores: body.radar_scores || {
           domain_knowledge: 0,
@@ -125,7 +128,7 @@ export default async function handler(req, res) {
         },
         matched_keywords: Array.isArray(body.matched_keywords) ? body.matched_keywords.slice(0, 30) : [],
         missing_keywords: Array.isArray(body.missing_keywords) ? body.missing_keywords.slice(0, 30) : [],
-        feedback: String(body.feedback || "").slice(0, 1000)
+        feedback: sanitizeUntrustedText(body.feedback || "", 1000)
       };
 
       let resp = await fetch(baseEndpoint, {

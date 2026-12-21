@@ -4,6 +4,8 @@
  * khi máy tính/điện thoại người dùng không có sẵn giọng Web Speech API tiếng Việt.
  */
 
+import { enforceRateLimit } from "./_rate-limit.js";
+
 export default async function handler(req, res) {
   res.setHeader("Access-Control-Allow-Origin", "*");
   res.setHeader("Access-Control-Allow-Methods", "GET, OPTIONS");
@@ -11,8 +13,17 @@ export default async function handler(req, res) {
     return res.status(200).end();
   }
 
+  const allowed = await enforceRateLimit(req, res, {
+    namespace: "tts-fallback-proxy",
+    maxRequests: 180,
+    windowMs: 10 * 60 * 1000,
+    scope: "ip"
+  });
+  if (!allowed) return;
+
   const text = String(req.query?.q || "").trim().slice(0, 200);
-  const tl = String(req.query?.tl || "vi").trim().slice(0, 10);
+  const rawTl = String(req.query?.tl || "vi").trim().slice(0, 10);
+  const tl = /^[a-z]{2,3}(?:-[a-z0-9]{2,8})?$/i.test(rawTl) ? rawTl : "vi";
 
   if (!text) {
     return res.status(400).json({ error: "Missing query text (q)" });

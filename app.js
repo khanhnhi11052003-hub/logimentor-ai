@@ -985,8 +985,9 @@
         );
 
     const prepared = prepareCleanSpokenScript(rawSpoken, state.selectedLang);
+    const firstChunk = buildStudioSentenceChunks(prepared, state.selectedLang)[0] || prepared;
     fetchGeminiStudioAudioUrl(
-      prepared,
+      firstChunk,
       state.selectedLang,
       state.selectedLevel,
       state.studioVoice
@@ -3505,28 +3506,41 @@ Hãy đóng vai Quản lý Vận hành phỏng vấn: nhận xét ngắn gọn 1
       })
       .join("");
 
-    const docs = Array.isArray(board.documents) ? board.documents : [];
-    const hasDocs = docs.length > 0 || Boolean(board.docUrl);
+    const docs =
+      Array.isArray(board.documents) && board.documents.length > 0
+        ? board.documents
+        : Array.isArray(q?.case_study_board?.documents)
+        ? q.case_study_board.documents
+        : [];
+    const cleanDocUrl = String(board.docUrl || q?.case_study_board?.docUrl || "").trim();
+    const hasDocs = docs.length > 0 || Boolean(cleanDocUrl);
     const docsMount = document.getElementById("caseDocsMount");
     const tabBtnDocs = document.getElementById("csTabBtnDocs");
 
     if (tabBtnDocs) {
       tabBtnDocs.style.display = hasDocs ? "inline-flex" : "none";
-      if (docs.length > 0) {
-        tabBtnDocs.textContent = `📄 Chứng từ (${docs.length})`;
-      } else {
-        tabBtnDocs.textContent = "📄 Chứng từ";
-      }
+      const docBaseLabel = isEn ? "📄 Documents" : isZh ? "📄 业务单证" : "📄 Chứng từ";
+      tabBtnDocs.textContent = docs.length > 0 ? `${docBaseLabel} (${docs.length})` : docBaseLabel;
     }
 
     if (docsMount) {
+      const viewerHeadTitle = isEn
+        ? "🔍 LIVE TRADE DOCUMENTS — SWITCH TABS TO INSPECT DISCREPANCIES"
+        : isZh
+        ? "🔍 真实业务单证 — 点击标签页核对单证差异"
+        : "🔍 BỘ CHỨNG TỪ THỰC TẾ — BẤM TỪNG TAB ĐỂ SOI LỆCH";
+      const viewerCountLabel = isEn
+        ? `${docs.length} docs`
+        : isZh
+        ? `${docs.length} 份单证`
+        : `${docs.length} chứng từ`;
       const docsHtml =
         docs.length > 0
           ? `
           <div class="doc-viewer-box">
             <div class="doc-viewer-head">
-              <span>🔍 BỘ CHỨNG TỪ THỰC TẾ — BẤM TỪNG TAB ĐỂ SOI LỆCH</span>
-              <span>${docs.length} chứng từ</span>
+              <span>${viewerHeadTitle}</span>
+              <span>${viewerCountLabel}</span>
             </div>
             <div class="doc-tabs-bar">
               ${docs
@@ -3570,23 +3584,32 @@ Hãy đóng vai Quản lý Vận hành phỏng vấn: nhận xét ngắn gọn 1
         `
           : "";
 
-      const cleanDocUrl = String(board.docUrl || "").trim();
       const isImageDoc =
         /^data:image\//i.test(cleanDocUrl) ||
         /\.(png|jpe?g|webp|gif|svg)(\?.*)?$/i.test(cleanDocUrl);
+      const imgHeadText = isEn
+        ? "🖼️ Attached Document Preview — Click image to zoom in"
+        : isZh
+        ? "🖼️ 附加单证预览 — 点击图片放大查看细节"
+        : "🖼️ Ảnh Chứng từ Đính kèm — Nhấp vào ảnh để phóng to soi chi tiết";
+      const extLinkText = isEn
+        ? "📎 Open Original Lecturer Document Attachment ↗"
+        : isZh
+        ? "📎 打开教师原始单证附件 ↗"
+        : "📎 Mở tệp Chứng từ gốc đính kèm của Giảng viên ↗";
       const inlineImageHtml =
         cleanDocUrl && isImageDoc
           ? `
           <div class="doc-image-preview-card">
             <div class="doc-image-preview-head">
-              <span>🖼️ Ảnh Chứng từ Đính kèm — Nhấp vào ảnh để phóng to soi chi tiết</span>
+              <span>${imgHeadText}</span>
             </div>
             <img src="${escapeHtml(cleanDocUrl)}" alt="Chứng từ Case Study" class="doc-image-preview-img" data-zoom-doc="1" loading="lazy" />
           </div>
         `
           : "";
       const externalDocHtml = cleanDocUrl
-        ? `<a class="doc-external-link" href="${escapeHtml(cleanDocUrl)}" target="_blank" rel="noopener noreferrer">📎 Mở tệp Chứng từ gốc đính kèm của Giảng viên ↗</a>`
+        ? `<a class="doc-external-link" href="${escapeHtml(cleanDocUrl)}" target="_blank" rel="noopener noreferrer">${extLinkText}</a>`
         : "";
 
       docsMount.innerHTML = `${docsHtml}${inlineImageHtml}${externalDocHtml}`;
@@ -5306,7 +5329,16 @@ QUY TẮC:
     "Giờ cấm tải": "Cập nhật lại khung giờ cấm tải xe >2.5 tấn tại TP.HCM & Hà Nội.",
     "Load Factor": "Nhắc cách tính hệ số lấp đầy trọng tải (kg) và thể tích (CBM).",
     "Safety Buffer": "Giải thích công thức tồn kho đệm (ATP) khi chạy Flash Sale đa sàn.",
+    "Safety Stock": "Ôn lại công thức tồn kho an toàn và điểm đặt hàng lại (ROP) khi Lead Time biến động.",
+    "Overselling": "Giải thích cơ chế khóa tồn kho khả dụng (ATP) thời gian thực để chống bán vượt tồn đa sàn.",
     "DEM/DET": "Phân biệt rõ phí lưu bãi (DEM) và lưu vỏ container (DET) khi chậm thông quan.",
+    "C/O Form E": "Hướng dẫn nghiệp vụ đăng ký nợ C/O trên VNACCS để giải phóng hàng trước và hoàn thuế trong 30 ngày.",
+    "Local Charges": "Phân biệt nghĩa vụ trả Ocean Freight (Consignee) và Local Charges đầu xuất (Shipper) theo FOB.",
+    "THC": "Nhắc rõ THC là phụ phí xếp dỡ container tại cảng thuộc nhóm Local Charges.",
+    "CIC": "Giải thích phụ phí mất cân đối vỏ container (CIC) thường tăng cao vào mùa cao điểm xuất khẩu.",
+    "MAWB / HAWB": "Phân biệt vận đơn chủ MAWB (hãng bay cấp cho Forwarder) và vận đơn thứ cấp HAWB (Forwarder cấp cho Shipper).",
+    "CW 200 kg": "Ôn lại quy đổi IATA hàng Air: VW = (Dài × Rộng × Cao cm) / 6000 và lấy CW = max(GW, VW).",
+    "SCSC": "Nhắc SV nhớ 2 kho hàng không tại Tân Sơn Nhất: SCSC (kho tư nhân) và TCS (kho nhà nước).",
     "VGM": "Nhấn mạnh hạn nộp phiếu xác nhận khối lượng toàn phần trước giờ Cut-off.",
     "Root Cause Analysis": "Rèn tư duy 5-Why tìm nguyên nhân gốc thay vì chỉ xử lý bề mặt."
   };
@@ -5877,6 +5909,7 @@ QUY TẮC:
       "So buoi da tap",
       "Diem AI goc (0-100)",
       "Diem chot Hoc phan (0-100)",
+      "Tien bo Truoc-Sau (Delta)",
       "Nhan xet Giang vien",
       "Kien thuc nghiep vu",
       "Xu ly tinh huong",
@@ -5887,13 +5920,21 @@ QUY TẮC:
     ];
 
     const csvEscape = val => {
-      const str = String(val === null || val === undefined ? "" : val).replace(/"/g, '""');
-      return `"${str}"`;
+      let str = String(val === null || val === undefined ? "" : val);
+      // Chống OWASP CSV Formula Injection khi mở trên Microsoft Excel (giữ nguyên số âm hợp lệ như -5)
+      if (/^[=+\-@]/.test(str) && !/^[+-]?\d+(?:\.\d+)?$/.test(str)) {
+        str = `'${str}`;
+      }
+      return `"${str.replace(/"/g, '""')}"`;
     };
 
     const lines = [headers.map(csvEscape).join(",")];
     rows.forEach((st, idx) => {
       const r = st.radarScores || {};
+      const hasDelta = (Number(st.sessionsCount) || 1) >= 2 && Number.isFinite(st.scoreDelta);
+      const deltaStr = hasDelta
+        ? `${Math.round(st.scoreDelta) >= 0 ? "+" : ""}${Math.round(st.scoreDelta)}d (${st.baselineScore} -> ${st.totalScore})`
+        : "";
       const line = [
         idx + 1,
         st.mssv,
@@ -5904,6 +5945,7 @@ QUY TẮC:
         st.sessionsCount || 1,
         st.aiOriginalScore ?? st.totalScore ?? 0,
         st.totalScore || 0,
+        deltaStr,
         st.teacherNote || "",
         r.domain_knowledge || 0,
         r.case_study_solving || 0,
@@ -6637,9 +6679,20 @@ QUY TẮC:
     DATA.tracks.forEach(track => {
       if (!Array.isArray(track.questions)) return;
       track.questions = track.questions.filter(q => !q.isCustomTeacherCase);
-      const trackCases = customCases.filter(c => c.trackId === track.id);
+      const trackCases = customCases.filter(
+        c => String(c.trackId || "").trim().toLowerCase() === String(track.id || "").trim().toLowerCase()
+      );
       trackCases.forEach(c => {
         const board = parseCaseTableRows(c.tableRaw, c.docUrl);
+        const kws = Array.isArray(c.keywords) ? c.keywords : [];
+        const kwPreview = kws.slice(0, 4).join(", ");
+        const defaultHints =
+          kws.length > 0
+            ? [
+                `Từ khóa trọng tâm Giảng viên yêu cầu: ${kws.join(", ")}`,
+                "Trình bày rõ 4 bước Situation – Task – Action – Result kèm con số tính toán cụ thể."
+              ]
+            : ["Trình bày mạch lạc theo 4 bước STAR kèm số liệu định lượng và biện pháp kiểm soát rủi ro."];
         const qObj = {
           question_id: c.id,
           domain: track.code,
@@ -6653,8 +6706,21 @@ QUY TẮC:
           spoken_vi: c.prompt,
           question_text_en: c.prompt,
           question_text_zh: c.prompt,
-          expected_keywords: c.keywords || [],
-          ideal_answer: c.idealAnswer || "Trình bày đầy đủ 4 bước Situation, Task, Action, Result kèm số liệu định lượng và thuật ngữ chuyên môn.",
+          expected_keywords: kws,
+          keyword_hints_vi: defaultHints,
+          keyword_hints_en: defaultHints,
+          keyword_hints_zh: defaultHints,
+          followup_probe_vi: kwPreview
+            ? `Bạn hãy làm rõ thêm số liệu tính toán và phương án kiểm soát rủi ro liên quan đến (${kwPreview}) trong tình huống này nhé!`
+            : "Bạn hãy nêu cụ thể hơn các con số định lượng và phương án dự phòng rủi ro khi triển khai thực tế nhé!",
+          spoken_probe_vi:
+            "Bạn hãy làm rõ thêm các con số tính toán định lượng và phương án kiểm soát rủi ro thực tế trong tình huống của giảng viên nhé!",
+          followup_probe_en:
+            "Could you clarify the quantitative figures and your operational risk mitigation plan for this lecturer scenario?",
+          followup_probe_zh: "请进一步说明您在该教师实务案例中的定量计算结果与风险管控预案！",
+          ideal_answer:
+            c.idealAnswer ||
+            "Trình bày đầy đủ 4 bước Situation, Task, Action, Result kèm số liệu định lượng và thuật ngữ chuyên môn.",
           isCustomTeacherCase: true
         };
         if (board) {

@@ -1899,6 +1899,73 @@
     return resolvedUrl;
   }
 
+  // Tách đoạn văn dài thành các cụm câu hoàn chỉnh (~130-215 ký tự) để gemini-3.8-flash-tts sinh trong ~3-4s/cụm,
+  // tải ngầm tuần tự cụm sau trong lúc cụm trước đang phát (~6-10s) => 0ms độ trễ nối câu, không bao giờ timeout hay rớt giọng robot!
+  function buildStudioSentenceChunks(script, language) {
+    const maxChunk = language === "zh" ? 95 : 215;
+    const minChunk = language === "zh" ? 24 : 58;
+    if (!script || script.length <= maxChunk) return [script];
+
+    const rawSentences =
+      language === "zh"
+        ? script.split(/(?<=[。！？；])\s*/).filter(Boolean)
+        : script.split(/(?<=[.!?])\s+/).filter(Boolean);
+
+    const chunks = [];
+    let buf = "";
+    const pushSplitLong = piece => {
+      let rem = piece.trim();
+      while (rem.length > maxChunk + 35) {
+        const sliceArea = rem.slice(minChunk, maxChunk);
+        const punctMatch =
+          language === "zh"
+            ? sliceArea.match(/[，、：；][^，、：；]*$/)
+            : sliceArea.match(/[,;:]\s+[^,;:]*$/);
+        let cut = maxChunk;
+        if (punctMatch && punctMatch.index !== undefined) {
+          cut = minChunk + punctMatch.index + 1;
+        } else if (language !== "zh") {
+          const lastSpace = rem.lastIndexOf(" ", maxChunk);
+          if (lastSpace > minChunk) cut = lastSpace;
+        }
+        chunks.push(rem.slice(0, cut).trim());
+        rem = rem.slice(cut).trim();
+      }
+      if (rem) chunks.push(rem);
+    };
+
+    for (const sent of rawSentences) {
+      const s = sent.trim();
+      if (!s) continue;
+      if (!buf) {
+        if (s.length > maxChunk + 35) {
+          pushSplitLong(s);
+        } else {
+          buf = s;
+        }
+      } else if (buf.length + 1 + s.length <= maxChunk || buf.length < minChunk) {
+        const candidate = language === "zh" ? `${buf}${s}` : `${buf} ${s}`;
+        if (candidate.length > maxChunk + 45) {
+          chunks.push(buf);
+          pushSplitLong(s);
+          buf = "";
+        } else {
+          buf = candidate;
+        }
+      } else {
+        chunks.push(buf);
+        if (s.length > maxChunk + 35) {
+          pushSplitLong(s);
+          buf = "";
+        } else {
+          buf = s;
+        }
+      }
+    }
+    if (buf) chunks.push(buf);
+    return chunks.length ? chunks : [script];
+  }
+
   function prefetchNextQuestionStudioAudio(nextIdx) {
     if (!isStudioTtsEngine() || !hasStudioTtsCapability()) return;
     const nextQ = state.questionsPlan[nextIdx];
@@ -1916,9 +1983,11 @@
       ? `接下来进入第 ${nextIdx + 1} 题：${qPrompt}`
       : adaptMentorToneByRegion(`Tiếp theo là câu hỏi số ${nextIdx + 1}: ${qPrompt}`);
     const prepared = prepareCleanSpokenScript(rawNextSpoken, state.selectedLang);
+    // Chỉ prefetch cụm câu đầu tiên (<=215 ký tự) để khớp 100% cacheKey của speakMentorText và không lãng phí quota
+    const firstChunk = buildStudioSentenceChunks(prepared, state.selectedLang)[0] || prepared;
     setTimeout(() => {
       fetchGeminiStudioAudioUrl(
-        prepared,
+        firstChunk,
         state.selectedLang,
         state.selectedLevel,
         state.studioVoice
@@ -2022,75 +2091,9 @@
       const fullCacheKey = `${providerTag}|${lang}|${voiceName}|${preparedScript}`;
       const isAlreadyCached = geminiTtsBlobCache.has(fullCacheKey);
 
-      // Tách đoạn văn dài thành các cụm câu hoàn chỉnh (~130-215 ký tự) để gemini-3.8-flash-tts sinh trong ~3-4s/cụm,
-      // tải ngầm tuần tự cụm sau trong lúc cụm trước đang phát (~6-10s) => 0ms độ trễ nối câu, không bao giờ timeout hay rớt giọng robot!
-      const buildStudioSentenceChunks = (script, language) => {
-        if (isAlreadyCached) return [script];
-        const maxChunk = language === "zh" ? 95 : 215;
-        const minChunk = language === "zh" ? 24 : 58;
-        if (script.length <= maxChunk) return [script];
-
-        const rawSentences =
-          language === "zh"
-            ? script.split(/(?<=[。！？；])\s*/).filter(Boolean)
-            : script.split(/(?<=[.!?])\s+/).filter(Boolean);
-
-        const chunks = [];
-        let buf = "";
-        const pushSplitLong = piece => {
-          let rem = piece.trim();
-          while (rem.length > maxChunk + 35) {
-            const sliceArea = rem.slice(minChunk, maxChunk);
-            const punctMatch =
-              language === "zh"
-                ? sliceArea.match(/[，、：；][^，、：；]*$/)
-                : sliceArea.match(/[,;:]\s+[^,;:]*$/);
-            let cut = maxChunk;
-            if (punctMatch && punctMatch.index !== undefined) {
-              cut = minChunk + punctMatch.index + 1;
-            } else if (language !== "zh") {
-              const lastSpace = rem.lastIndexOf(" ", maxChunk);
-              if (lastSpace > minChunk) cut = lastSpace;
-            }
-            chunks.push(rem.slice(0, cut).trim());
-            rem = rem.slice(cut).trim();
-          }
-          if (rem) chunks.push(rem);
-        };
-
-        for (const sent of rawSentences) {
-          const s = sent.trim();
-          if (!s) continue;
-          if (!buf) {
-            if (s.length > maxChunk + 35) {
-              pushSplitLong(s);
-            } else {
-              buf = s;
-            }
-          } else if (buf.length + 1 + s.length <= maxChunk || buf.length < minChunk) {
-            const candidate = language === "zh" ? `${buf}${s}` : `${buf} ${s}`;
-            if (candidate.length > maxChunk + 45) {
-              chunks.push(buf);
-              pushSplitLong(s);
-              buf = "";
-            } else {
-              buf = candidate;
-            }
-          } else {
-            chunks.push(buf);
-            if (s.length > maxChunk + 35) {
-              pushSplitLong(s);
-              buf = "";
-            } else {
-              buf = s;
-            }
-          }
-        }
-        if (buf) chunks.push(buf);
-        return chunks.length ? chunks : [script];
-      };
-
-      const studioChunks = buildStudioSentenceChunks(preparedScript, lang);
+      const studioChunks = isAlreadyCached
+        ? [preparedScript]
+        : buildStudioSentenceChunks(preparedScript, lang);
       const fetchChunkWithTimeout = chunkText =>
         Promise.race([
           fetchGeminiStudioAudioUrl(chunkText, lang, state.selectedLevel, state.studioVoice),
@@ -3395,9 +3398,11 @@ Hãy đóng vai Quản lý Vận hành phỏng vấn: nhận xét ngắn gọn 1
         : `Tiếp theo là câu hỏi số ${qIdx + 1}: ${q.spoken_vi || qPrompt}`;
       const adaptedLead = adaptMentorToneByRegion(cleanLeadSpoken);
       const adaptedBaseNext = adaptMentorToneByRegion(baseNextSpoken);
-      // Kích hoạt tải sẵn câu hỏi tiếp theo song song trong lúc câu khen ngắn đang phát
+      // Kích hoạt tải sẵn cụm câu đầu của câu hỏi tiếp theo song song trong lúc câu khen ngắn đang phát
+      const preparedNext = prepareCleanSpokenScript(adaptedBaseNext, state.selectedLang);
+      const firstNextChunk = buildStudioSentenceChunks(preparedNext, state.selectedLang)[0] || preparedNext;
       fetchGeminiStudioAudioUrl(
-        prepareCleanSpokenScript(adaptedBaseNext, state.selectedLang),
+        firstNextChunk,
         state.selectedLang,
         state.selectedLevel,
         state.studioVoice

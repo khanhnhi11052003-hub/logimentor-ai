@@ -478,13 +478,17 @@ export default async function handler(req, res) {
 
   try {
     const body = typeof req.body === "string" ? JSON.parse(req.body) : req.body || {};
-    const apiKey = (
-      req.headers["x-gemini-api-key"] ||
-      body.apiKey ||
-      process.env.GEMINI_API_KEY ||
-      process.env.GOOGLE_API_KEY ||
-      ""
-    ).trim();
+    const rawPool = [
+      req.headers["x-gemini-api-key"],
+      body.apiKey,
+      process.env.GEMINI_API_KEY,
+      process.env.GOOGLE_API_KEY,
+      process.env.GEMINI_API_KEY_2,
+      process.env.GEMINI_API_KEY_3,
+      ...(String(process.env.GEMINI_API_KEYS || "").split(","))
+    ];
+    const geminiKeys = [...new Set(rawPool.map(k => String(k || "").trim()).filter(Boolean))];
+    const apiKey = geminiKeys[0] || "";
 
     const elevenKey = (
       req.headers["x-elevenlabs-api-key"] ||
@@ -610,7 +614,8 @@ export default async function handler(req, res) {
     }
 
     // Nhánh 2: Chuỗi Gemini TTS chính (Ưu tiên bản đầy đủ 3.8 Flash TTS giàu ngữ điệu 6 thanh điệu tự nhiên -> 3.8 Flash-Lite TTS -> 2.5 Preview)
-    if (apiKey) {
+    // Hỗ trợ xoay vòng nhiều GEMINI_API_KEY (GEMINI_API_KEYS / GEMINI_API_KEY_2 / GEMINI_API_KEY_3) khi chạm 429/403
+    if (geminiKeys.length > 0) {
       const geminiPlan = [
         { type: "interactions", model: "gemini-3.8-flash-tts" },
         { type: "interactions", model: "gemini-3.8-flash-lite-tts" },
@@ -618,45 +623,49 @@ export default async function handler(req, res) {
       ];
 
       for (const step of geminiPlan) {
-        for (let attempt = 0; attempt < 2; attempt++) {
-          try {
-            const result =
-              step.type === "interactions"
-                ? await synthesizeGemini38Interactions({
-                    apiKey,
-                    modelName: step.model,
-                    rawText,
-                    stylePrefix,
-                    voiceName
-                  })
-                : await synthesizeGemini25Legacy({
-                    apiKey,
-                    modelName: step.model,
-                    fullPrompt,
-                    voiceName
-                  });
+        for (let keyIdx = 0; keyIdx < geminiKeys.length; keyIdx++) {
+          const activeGeminiKey = geminiKeys[keyIdx];
+          for (let attempt = 0; attempt < 2; attempt++) {
+            try {
+              const result =
+                step.type === "interactions"
+                  ? await synthesizeGemini38Interactions({
+                      apiKey: activeGeminiKey,
+                      modelName: step.model,
+                      rawText,
+                      stylePrefix,
+                      voiceName
+                    })
+                  : await synthesizeGemini25Legacy({
+                      apiKey: activeGeminiKey,
+                      modelName: step.model,
+                      fullPrompt,
+                      voiceName
+                    });
 
-            if (result.ok) return sendSuccess(result);
+              if (result.ok) return sendSuccess(result);
 
-            lastStatus = result.status;
-            lastErrorText = `${step.model}: ${result.error}`;
-            if (result.status === 401 || result.status === 403) break;
-            if ((result.status === 429 || result.status === 503) && attempt === 0) {
-              await sleepMs(500 + Math.floor(Math.random() * 350));
-              continue;
+              lastStatus = result.status;
+              lastErrorText = `${step.model}: ${result.error}`;
+              if (result.status === 401 || result.status === 403) break;
+              if ((result.status === 429 || result.status === 503) && attempt === 0) {
+                if (geminiKeys.length > 1) break; // Chuyển ngay sang key dự phòng kế tiếp không cần chờ
+                await sleepMs(500 + Math.floor(Math.random() * 350));
+                continue;
+              }
+              break;
+            } catch (gemErr) {
+              lastErrorText = `${step.model}: ${gemErr?.message || String(gemErr)}`;
+              const isTimeout = /timeout|abort/i.test(lastErrorText);
+              if (!isTimeout && attempt === 0) {
+                if (geminiKeys.length > 1) break;
+                await sleepMs(400);
+                continue;
+              }
+              break;
             }
-            break;
-          } catch (loopErr) {
-            lastErrorText = `${step.model}: ${loopErr?.message || String(loopErr)}`;
-            const isTimeout = /timeout|abort/i.test(lastErrorText);
-            if (!isTimeout && attempt === 0) {
-              await sleepMs(400);
-              continue;
-            }
-            break;
           }
         }
-        if (lastStatus === 401 || lastStatus === 403) break;
       }
     }
 

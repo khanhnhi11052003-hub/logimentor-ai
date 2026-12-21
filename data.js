@@ -1245,6 +1245,38 @@ window.LOGISTICS_DATA = {
           case_study_board: {
             context: "Quotation Sea Freight | POL: Cat Lai (VNSGN) -> POD: Busan (KRPUS) | 01x40'HC | Term: FOB Cat Lai",
             unit_hint: "Lưu ý FOB: Người mua (Consignee) trả O/F (cước biển); Người bán (Shipper) trả Local Charges đầu xuất = THC + B/L + Seal + CIC",
+            documents: [
+              {
+                doc_code: "SEA-QUOT",
+                tab_label: "📄 Sea Quotation",
+                doc_title: "SEA FREIGHT QUOTATION SHEET (FCL EXPORT)",
+                doc_no: "Quote Ref: VFL-SEA-202612-08 · Valid till: 31/12/2026",
+                issuer: "VIETFLOW GLOBAL FORWARDING CO., LTD.",
+                stamp: "FOB CAT LAI",
+                fields: [
+                  { label: "Tuyến vận chuyển (POL → POD)", value: "Cat Lai Port (VNSGN) → Busan New Port (KRPUS)" },
+                  { label: "Loại cont & Sản lượng", value: "01 x 40'HC (FCL — Dry General Cargo)" },
+                  { label: "Điều kiện thương mại", value: "FOB Cat Lai Port, Vietnam (Incoterms 2020)" },
+                  { label: "Ocean Freight (O/F)", value: "USD 1,150.00 / 40'HC", alert: "💡 Do Consignee (Buyer Hàn Quốc) thanh toán theo FOB" },
+                  { label: "Origin Local Charges", value: "THC $195 + B/L $45 + Seal $10 + CIC $60", alert: "⚠️ Shipper Việt Nam chịu trách nhiệm thanh toán đầu xuất" }
+                ]
+              },
+              {
+                doc_code: "BOOKING-BL",
+                tab_label: "🚢 Booking & Cut-off",
+                doc_title: "BOOKING CONFIRMATION & DRAFT B/L NOTE",
+                doc_no: "BKG No: HDMU88492011 · Carrier: HMM",
+                issuer: "HMM (HYUNDAI MERCHANT MARINE) VIETNAM",
+                stamp: "SPACE CONFIRMED",
+                fields: [
+                  { label: "Shipper (Người gửi hàng)", value: "SAIGON HOME FURNITURE EXPORT JSC" },
+                  { label: "Consignee (Người nhận hàng)", value: "BUSAN LIVING IMPORTS CO., LTD. (FREIGHT COLLECT)" },
+                  { label: "Tàu / Chuyến & ETD", value: "HMM MIRACLE V.019E · ETD: 26/12/2026" },
+                  { label: "SI Cut-off / CY Cut-off", value: "SI: 24/12 11:00 · Hạ bãi CY Cát Lái trước: 24/12 17:00" },
+                  { label: "Điều khoản cước trên B/L", value: "OCEAN FREIGHT COLLECT · ORIGIN CHARGES PREPAID" }
+                ]
+              }
+            ],
             table_headers: ["Charge Item (Tên phí)", "Unit (Đơn vị)", "Rate (USD)", "Bên chịu phí (FOB)", "Ý nghĩa nghiệp vụ cần giải thích"],
             table_rows: [
               ["Ocean Freight (O/F)", "Per 40'HC", "$1,150", "Consignee (Buyer)", "Cước vận tải biển chính từ Cát Lái đến Busan"],
@@ -1364,6 +1396,37 @@ window.LOGISTICS_DATA = {
           case_study_board: {
             context: "Lô hàng Air Cargo | Kho khai thác: SCSC (Tân Sơn Nhất) | Hãng bay: QR (Qatar Airways) -> Frankfurt (FRA)",
             unit_hint: "Tính: CBM = 10 × (0.6×0.5×0.4) | VW (kg) = 10 × (60×50×40) / 6000 | CW = max(GW, VW) | Cước = CW × $3.20",
+            documents: [
+              {
+                doc_code: "AIR-AWB",
+                tab_label: "✈️ Draft HAWB / MAWB",
+                doc_title: "DRAFT HOUSE AIR WAYBILL (HAWB) & MAWB REF",
+                doc_no: "MAWB: 157-89402135 (Qatar Airways) · HAWB: VFL-SGN-0942",
+                issuer: "VIETFLOW AIR CARGO DIVISION (IATA AGENT)",
+                stamp: "GENERAL CARGO",
+                fields: [
+                  { label: "Sân bay đi / đến (Airport)", value: "SGN (Tan Son Nhat) → FRA (Frankfurt Main, Germany)" },
+                  { label: "Chuyến bay & ETD / ETA", value: "QR8955 · ETD: 25/12 23:40 → ETA: 26/12 10:15" },
+                  { label: "Số kiện & Trọng lượng khai báo", value: "10 Cartons · N.W: 165.0 KGS · G.W: 180.0 KGS" },
+                  { label: "Phân loại hàng hóa", value: "Precision Electronic Housings (NON-DG / General Cargo)" },
+                  { label: "Đơn giá cước Air (Rate/kg)", value: "USD 3.20 / KG Chargeable Weight (CW)" }
+                ]
+              },
+              {
+                doc_code: "SCSC-SLIP",
+                tab_label: "📦 Phiếu cân đo SCSC",
+                doc_title: "SCSC CARGO TERMINAL — DIMENSION & WEIGHT SLIP",
+                doc_no: "Slip No: SCSC-2612-7741 · Terminal: SCSC (Kho Tư Nhân TSN)",
+                issuer: "SAIGON CARGO SERVICE CORPORATION (SCSC)",
+                stamp: "CUT-OFF: 17:00",
+                fields: [
+                  { label: "Kho tiếp nhận khai thác", value: "SCSC Terminal — 30 Phan Thúc Duyện, Tân Bình (Phân biệt kho nhà nước TCS)" },
+                  { label: "Kết quả cân Gross Weight (GW)", value: "10 Cartons × 18.0 kg = 180.0 KGS" },
+                  { label: "Kết quả đo kích thước (Dims)", value: "10 Cartons × (60 × 50 × 40 cm) = 1.20 CBM", alert: "⚠️ Quy đổi IATA (/6000) ra VW lớn hơn GW — phải lấy CW = max(GW, VW)!" },
+                  { label: "Giờ chốt hạ hàng (Cargo Cut-off)", value: "Trước 17:00 ngày 25/12 (6 tiếng trước giờ ETD)" }
+                ]
+              }
+            ],
             table_headers: ["Thông số lô hàng Air", "Giá trị thực tế", "Công thức / Ghi chú nghiệp vụ"],
             table_rows: [
               ["Số lượng & Kích thước mỗi thùng", "10 thùng | 60 × 50 × 40 cm", "Đổi sang mét: 0.6 × 0.5 × 0.4 m/thùng"],

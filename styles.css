@@ -8013,3 +8013,122 @@ html[data-theme="dark"] #btnChooseTeacherLogin > div > div:first-child {
 html[data-theme="dark"] #teacherAuthModal .qs-badge {
   color: #A5B4FC !important;
 }
+
+/* Before-After Progress Delta Chip (Lecturer Portal) & Inline Visual Document Zoom */
+.t-delta-chip {
+  display: inline-flex;
+  align-items: center;
+  margin-left: 5px;
+  padding: 2px 6px;
+  border-radius: 999px;
+  font-size: 0.68rem;
+  font-weight: 700;
+  vertical-align: middle;
+}
+.t-delta-chip.pos {
+  background: #DCFCE7;
+  color: #15803D;
+  border: 1px solid #86EFAC;
+}
+.t-delta-chip.neg {
+  background: #FEF3C7;
+  color: #B45309;
+  border: 1px solid #FCD34D;
+}
+.t-delta-chip.flat {
+  background: #F1F5F9;
+  color: #475569;
+  border: 1px solid #CBD5E1;
+}
+html[data-theme="dark"] .t-delta-chip.pos {
+  background: rgba(16, 185, 129, 0.18) !important;
+  color: #6EE7B7 !important;
+  border-color: rgba(16, 185, 129, 0.4) !important;
+}
+html[data-theme="dark"] .t-delta-chip.neg {
+  background: rgba(245, 158, 11, 0.18) !important;
+  color: #FCD34D !important;
+  border-color: rgba(245, 158, 11, 0.4) !important;
+}
+html[data-theme="dark"] .t-delta-chip.flat {
+  background: rgba(148, 163, 184, 0.16) !important;
+  color: #CBD5E1 !important;
+  border-color: rgba(148, 163, 184, 0.32) !important;
+}
+
+.doc-image-preview-card {
+  margin-top: 0.65rem;
+  border: 1px solid #CBD5E1;
+  border-radius: 10px;
+  overflow: hidden;
+  background: #F8FAFC;
+}
+.doc-image-preview-head {
+  padding: 0.45rem 0.75rem;
+  font-size: 0.74rem;
+  font-weight: 700;
+  color: #334155;
+  background: #EEF2FF;
+  border-bottom: 1px solid #CBD5E1;
+}
+.doc-image-preview-img {
+  display: block;
+  width: 100%;
+  max-height: 320px;
+  object-fit: contain;
+  cursor: zoom-in;
+  background: #FFFFFF;
+}
+html[data-theme="dark"] .doc-image-preview-card {
+  background: #0D203B !important;
+  border-color: rgba(73, 185, 213, 0.28) !important;
+}
+html[data-theme="dark"] .doc-image-preview-head {
+  background: #132C50 !important;
+  color: #BAE6FD !important;
+  border-bottom-color: rgba(73, 185, 213, 0.24) !important;
+}
+html[data-theme="dark"] .doc-image-preview-img {
+  background: #091526 !important;
+}
+
+.doc-zoom-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 9999;
+  display: none;
+  align-items: center;
+  justify-content: center;
+  padding: 1.25rem;
+  background: rgba(9, 21, 38, 0.86);
+  backdrop-filter: blur(4px);
+}
+.doc-zoom-overlay.open {
+  display: flex;
+}
+.doc-zoom-inner {
+  position: relative;
+  max-width: min(94vw, 1120px);
+  max-height: 90vh;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 0.5rem;
+}
+.doc-zoom-close {
+  padding: 0.4rem 0.85rem;
+  border-radius: 8px;
+  border: 1px solid rgba(255, 255, 255, 0.28);
+  background: rgba(15, 23, 42, 0.9);
+  color: #FFFFFF;
+  font-size: 0.8rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+.doc-zoom-full-img {
+  max-width: 100%;
+  max-height: 82vh;
+  border-radius: 10px;
+  box-shadow: 0 20px 50px rgba(0, 0, 0, 0.55);
+  background: #FFFFFF;
+}

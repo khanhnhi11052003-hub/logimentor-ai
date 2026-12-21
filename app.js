@@ -304,7 +304,7 @@
       mssv: prof.mssv || `SV-${String(Date.now()).slice(-4)}`,
       student_name: prof.name || "Sinh viên Thực hành",
       student_email: prof.email || "sinhvien@edu.vn",
-      track_id: sess.trackId || "WMS",
+      track_id: String(sess.trackId || "WMS").trim().toUpperCase(),
       level: sess.level || "Junior",
       language: sess.language || "vi",
       total_score: Number(ev.total_score) || 0,
@@ -2428,8 +2428,8 @@
         const chosenMime =
           preferredMimes.find(m => MediaRecorder.isTypeSupported && MediaRecorder.isTypeSupported(m)) || "";
         const recOptions = chosenMime
-          ? { mimeType: chosenMime, audioBitsPerSecond: 32000 }
-          : { audioBitsPerSecond: 32000 };
+          ? { mimeType: chosenMime, audioBitsPerSecond: 24000 }
+          : { audioBitsPerSecond: 24000 };
         mediaRecorder = new MediaRecorder(mediaStream, recOptions);
         mediaRecorder.ondataavailable = e => {
           if (e.data && e.data.size > 0) recordedChunks.push(e.data);
@@ -3570,11 +3570,52 @@ Hãy đóng vai Quản lý Vận hành phỏng vấn: nhận xét ngắn gọn 1
         `
           : "";
 
-      const externalDocHtml = board.docUrl
-        ? `<a class="doc-external-link" href="${escapeHtml(board.docUrl)}" target="_blank" rel="noopener noreferrer">📎 Mở tệp Chứng từ gốc đính kèm của Giảng viên ↗</a>`
+      const cleanDocUrl = String(board.docUrl || "").trim();
+      const isImageDoc =
+        /^data:image\//i.test(cleanDocUrl) ||
+        /\.(png|jpe?g|webp|gif|svg)(\?.*)?$/i.test(cleanDocUrl);
+      const inlineImageHtml =
+        cleanDocUrl && isImageDoc
+          ? `
+          <div class="doc-image-preview-card">
+            <div class="doc-image-preview-head">
+              <span>🖼️ Ảnh Chứng từ Đính kèm — Nhấp vào ảnh để phóng to soi chi tiết</span>
+            </div>
+            <img src="${escapeHtml(cleanDocUrl)}" alt="Chứng từ Case Study" class="doc-image-preview-img" data-zoom-doc="1" loading="lazy" />
+          </div>
+        `
+          : "";
+      const externalDocHtml = cleanDocUrl
+        ? `<a class="doc-external-link" href="${escapeHtml(cleanDocUrl)}" target="_blank" rel="noopener noreferrer">📎 Mở tệp Chứng từ gốc đính kèm của Giảng viên ↗</a>`
         : "";
 
-      docsMount.innerHTML = `${docsHtml}${externalDocHtml}`;
+      docsMount.innerHTML = `${docsHtml}${inlineImageHtml}${externalDocHtml}`;
+      const zoomImg = docsMount.querySelector("[data-zoom-doc]");
+      if (zoomImg) {
+        zoomImg.addEventListener("click", () => {
+          let overlay = document.getElementById("docZoomLightboxOverlay");
+          if (!overlay) {
+            overlay = document.createElement("div");
+            overlay.id = "docZoomLightboxOverlay";
+            overlay.className = "doc-zoom-overlay";
+            overlay.innerHTML = `
+              <div class="doc-zoom-inner">
+                <button type="button" class="doc-zoom-close" aria-label="Đóng">✕ Đóng chứng từ</button>
+                <img class="doc-zoom-full-img" alt="Phóng to chứng từ" />
+              </div>
+            `;
+            overlay.addEventListener("click", ev => {
+              if (ev.target === overlay || ev.target.closest(".doc-zoom-close")) {
+                overlay.classList.remove("open");
+              }
+            });
+            document.body.appendChild(overlay);
+          }
+          const fullImg = overlay.querySelector(".doc-zoom-full-img");
+          if (fullImg) fullImg.src = cleanDocUrl;
+          overlay.classList.add("open");
+        });
+      }
       docsMount.querySelectorAll("[data-doc-tab]").forEach(btn => {
         btn.addEventListener("click", () => {
           const targetIdx = btn.getAttribute("data-doc-tab");
@@ -5453,18 +5494,22 @@ QUY TẮC:
       const aiScore = Number(st.totalScore) || 0;
       if (ovr && Number.isFinite(Number(ovr.overrideScore))) {
         const finalScore = Math.max(0, Math.min(100, Math.round(Number(ovr.overrideScore))));
+        const hasBaseline = (Number(st.sessionsCount) || 1) >= 2 && Number.isFinite(Number(st.baselineScore));
         return {
           ...st,
           aiOriginalScore: aiScore,
           totalScore: finalScore,
+          scoreDelta: hasBaseline ? finalScore - Number(st.baselineScore) : null,
           hasTeacherOverride: true,
           teacherNote: String(ovr.teacherNote || "").trim(),
           overrideUpdatedAt: ovr.updatedAt || ""
         };
       }
+      const hasBaseline = (Number(st.sessionsCount) || 1) >= 2 && Number.isFinite(Number(st.baselineScore));
       return {
         ...st,
         aiOriginalScore: aiScore,
+        scoreDelta: hasBaseline ? aiScore - Number(st.baselineScore) : null,
         hasTeacherOverride: false,
         teacherNote: ""
       };
@@ -5472,6 +5517,8 @@ QUY TẮC:
   }
 
   function getMergedTeacherRoster() {
+    const normalizeTrackCode = raw => String(raw || "WMS").trim().toUpperCase();
+
     // 1. Nếu đã kết nối Supabase Cloud và có bài làm thật từ các máy sinh viên -> nhóm theo MSSV
     if (state.isCloudConnected && Array.isArray(state.cloudTeacherSessions) && state.cloudTeacherSessions.length > 0) {
       const grouped = new Map();
@@ -5480,15 +5527,18 @@ QUY TẮC:
         const existing = grouped.get(key);
         const matched = Array.isArray(row.matched_keywords) ? row.matched_keywords : [];
         const missing = Array.isArray(row.missing_keywords) ? row.missing_keywords : [];
+        const rowScore = Number(row.total_score) || 0;
         if (!existing) {
           grouped.set(key, {
             mssv: row.mssv || "SV-CLOUD",
             name: row.student_name || "Sinh viên",
             email: row.student_email || "sinhvien@edu.vn",
-            trackId: row.track_id || "WMS",
+            trackId: normalizeTrackCode(row.track_id),
             level: row.level || "Junior",
             sessionsCount: 1,
-            totalScore: Number(row.total_score) || 0,
+            totalScore: rowScore,
+            baselineScore: rowScore,
+            scoreDelta: null,
             radarScores: row.radar_scores || {
               domain_knowledge: 0,
               case_study_solving: 0,
@@ -5503,6 +5553,9 @@ QUY TẮC:
           });
         } else {
           existing.sessionsCount += 1;
+          // cloudTeacherSessions sắp xếp created_at.desc nên bản ghi cũ nhất gặp sau cùng là điểm đầu vào (Baseline)
+          existing.baselineScore = rowScore;
+          existing.scoreDelta = existing.totalScore - existing.baselineScore;
           matched.forEach(k => {
             if (!existing.matchedKeywords.includes(k)) existing.matchedKeywords.push(k);
           });
@@ -5514,11 +5567,17 @@ QUY TẮC:
       return applyTeacherOverridesToRoster(Array.from(grouped.values()));
     }
 
-    // 2. Fallback khi chạy Local / Demo (chưa kết nối Cloud): gộp phiên vừa luyện cục bộ + danh sách mẫu
-    const baseRoster = Array.isArray(DATA.teacherDemoClassRoster) ? DATA.teacherDemoClassRoster : [];
-    const localSessions = getSavedSessions();
+    // 2. Fallback khi chạy Local / Demo (chưa kết nối Cloud): gộp phiên vừa luyện cục bộ theo MSSV/Email + danh sách mẫu
+    const baseRoster = (Array.isArray(DATA.teacherDemoClassRoster) ? DATA.teacherDemoClassRoster : []).map(r => ({
+      ...r,
+      trackId: normalizeTrackCode(r.trackId)
+    }));
+    const localSessions = [...getSavedSessions()].sort(
+      (a, b) => new Date(b.createdAt || 0).getTime() - new Date(a.createdAt || 0).getTime()
+    );
 
-    const localMapped = localSessions.map((sess, idx) => {
+    const localGrouped = new Map();
+    localSessions.forEach((sess, idx) => {
       const ev = sess.evaluation || {};
       const radar = ev.radar_scores || {
         domain_knowledge: 70,
@@ -5534,34 +5593,53 @@ QUY TẮC:
         (q.missing_keywords || []).forEach(k => missingSet.add(k));
       });
       const prof = sess.studentProfile || {};
-      const firstFeedback = qEvals[0]?.feedback || (ev.executive_summary?.weaknesses?.[0]) || "Phiên luyện tập trực tiếp từ trình duyệt.";
-      return {
-        mssv: prof.mssv || `SV-LIVE-${String(idx + 1).padStart(2, "0")}`,
-        name: prof.name || `Sinh viên Thực hành #${idx + 1} (Vừa luyện)`,
-        email: prof.email || "sinhvien.demo@edu.vn",
-        trackId: sess.trackId || "WMS",
-        level: sess.level || "Junior",
-        sessionsCount: 1,
-        totalScore: Number(ev.total_score) || 70,
-        radarScores: radar,
-        matchedKeywords: Array.from(matchedSet),
-        missingKeywords: Array.from(missingSet),
-        lastDate: (sess.createdAt || new Date().toISOString()).slice(0, 10),
-        feedback: firstFeedback,
-        isLiveSession: true
-      };
+      const mssvVal = prof.mssv || `SV-LIVE-${String(idx + 1).padStart(2, "0")}`;
+      const key = (prof.mssv || prof.email || sess.sessionId || mssvVal).toUpperCase();
+      const sessScore = Number(ev.total_score) || 70;
+      const firstFeedback =
+        qEvals[0]?.feedback || ev.executive_summary?.weaknesses?.[0] || "Phiên luyện tập trực tiếp từ trình duyệt.";
+      const existing = localGrouped.get(key);
+      if (!existing) {
+        localGrouped.set(key, {
+          mssv: mssvVal,
+          name: prof.name || `Sinh viên Thực hành #${idx + 1} (Vừa luyện)`,
+          email: prof.email || "sinhvien.demo@edu.vn",
+          trackId: normalizeTrackCode(sess.trackId),
+          level: sess.level || "Junior",
+          sessionsCount: 1,
+          totalScore: sessScore,
+          baselineScore: sessScore,
+          scoreDelta: null,
+          radarScores: radar,
+          matchedKeywords: Array.from(matchedSet),
+          missingKeywords: Array.from(missingSet),
+          lastDate: (sess.createdAt || new Date().toISOString()).slice(0, 10),
+          feedback: firstFeedback,
+          isLiveSession: true
+        });
+      } else {
+        existing.sessionsCount += 1;
+        existing.baselineScore = sessScore;
+        existing.scoreDelta = existing.totalScore - existing.baselineScore;
+        matchedSet.forEach(k => {
+          if (!existing.matchedKeywords.includes(k)) existing.matchedKeywords.push(k);
+        });
+        missingSet.forEach(k => {
+          if (!existing.missingKeywords.includes(k)) existing.missingKeywords.push(k);
+        });
+      }
     });
 
-    return applyTeacherOverridesToRoster([...localMapped, ...baseRoster]);
+    return applyTeacherOverridesToRoster([...Array.from(localGrouped.values()), ...baseRoster]);
   }
 
   function getFilteredTeacherRoster() {
     const all = getMergedTeacherRoster();
-    const domainFilter = el.teacherDomainFilter ? el.teacherDomainFilter.value : "ALL";
+    const domainFilter = el.teacherDomainFilter ? el.teacherDomainFilter.value.trim().toUpperCase() : "ALL";
     const search = el.teacherSearchInput ? el.teacherSearchInput.value.trim().toLowerCase() : "";
 
     return all.filter(st => {
-      const matchDomain = domainFilter === "ALL" || st.trackId === domainFilter;
+      const matchDomain = domainFilter === "ALL" || String(st.trackId || "").trim().toUpperCase() === domainFilter;
       const matchQuery =
         !search ||
         st.name.toLowerCase().includes(search) ||
@@ -5634,6 +5712,13 @@ QUY TẮC:
             const gvBadge = st.hasTeacherOverride
               ? `<span class="t-gv-badge" title="Điểm gốc AI: ${st.aiOriginalScore}/100 — Đã hiệu chỉnh bởi Giảng viên">GV</span>`
               : "";
+            const hasDelta = (Number(st.sessionsCount) || 1) >= 2 && Number.isFinite(st.scoreDelta);
+            const deltaVal = hasDelta ? Math.round(st.scoreDelta) : 0;
+            const deltaCls = deltaVal > 0 ? "pos" : deltaVal < 0 ? "neg" : "flat";
+            const deltaSign = deltaVal > 0 ? `▲ +${deltaVal}đ` : deltaVal < 0 ? `▼ ${deltaVal}đ` : "= 0đ";
+            const deltaChip = hasDelta
+              ? `<span class="t-delta-chip ${deltaCls} tabular-nums" title="Tiến bộ so với lần đầu (${st.baselineScore}đ → ${score}đ qua ${st.sessionsCount} lượt luyện)">${deltaSign}</span>`
+              : "";
             return `
               <tr>
                 <td>
@@ -5646,7 +5731,7 @@ QUY TẮC:
                 </td>
                 <td style="text-align:center;" class="tabular-nums">${Number(st.sessionsCount) || 1}</td>
                 <td style="text-align:center;">
-                  <span class="t-score-pill ${scoreCls} tabular-nums">${score}</span>${gvBadge}
+                  <span class="t-score-pill ${scoreCls} tabular-nums">${score}</span>${gvBadge}${deltaChip}
                 </td>
                 <td class="t-radar-mini tabular-nums">
                   ${r.domain_knowledge || 0} · ${r.case_study_solving || 0} · ${r.kpi_data_thinking || 0} · ${r.communication_star || 0}
@@ -5710,9 +5795,20 @@ QUY TẮC:
 
     if (el.teacherActionInsightBox) {
       const topGapName = sortedGaps[0]?.[0] || "các chỉ số KPI";
+      const multiTried = filtered.filter(s => (Number(s.sessionsCount) || 1) >= 2 && Number.isFinite(s.scoreDelta));
+      const avgDeltaText =
+        multiTried.length > 0
+          ? (() => {
+              const avgD = (
+                multiTried.reduce((acc, s) => acc + Number(s.scoreDelta || 0), 0) / multiTried.length
+              ).toFixed(1);
+              const prefix = Number(avgD) >= 0 ? `+${avgD}` : `${avgD}`;
+              return `<br/>📈 <strong>Đo lường tiến bộ Trước – Sau:</strong> Có <strong>${multiTried.length} sinh viên</strong> luyện tập ≥2 lần, mức cải thiện điểm trung bình đạt <strong>${prefix} điểm</strong> so với lần đầu.`;
+            })()
+          : "";
       el.teacherActionInsightBox.innerHTML = `
         <strong>💡 Gợi ý giảng dạy cho Thầy/Cô buổi tới:</strong><br/>
-        Trục năng lực thấp nhất của lớp hiện là <strong>${escapeHtml(weakest.label)} (${weakest.avg}/100)</strong> và kiến thức bị thiếu nhiều nhất là <strong>${escapeHtml(topGapName)}</strong>. Thầy/Cô có thể dành 15 phút đầu giờ chữa mẫu 1 Case Study về chủ đề này.
+        Trục năng lực thấp nhất của lớp hiện là <strong>${escapeHtml(weakest.label)} (${weakest.avg}/100)</strong> và kiến thức bị thiếu nhiều nhất là <strong>${escapeHtml(topGapName)}</strong>. Thầy/Cô có thể dành 15 phút đầu giờ chữa mẫu 1 Case Study về chủ đề này.${avgDeltaText}
       `;
     }
   }

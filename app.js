@@ -1733,14 +1733,23 @@
   let audioElementUnlocked = false;
 
   function unlockPersistentAudio() {
-    if (audioElementUnlocked) return;
+    if (
+      audioElementUnlocked ||
+      state.isAiSpeaking ||
+      !persistentTtsAudio.paused ||
+      (persistentTtsAudio.src && persistentTtsAudio.src.startsWith("blob:"))
+    ) {
+      return;
+    }
     try {
       persistentTtsAudio.muted = true;
       persistentTtsAudio.src = "data:audio/wav;base64,UklGRigAAABXQVZFZm10IBIAAAABAAEARKwAAIhYAQACABAAAABkYXRhAgAAAAEA";
       const p = persistentTtsAudio.play();
       if (p && typeof p.then === "function") {
         p.then(() => {
-          persistentTtsAudio.pause();
+          if (!state.isAiSpeaking && !persistentTtsAudio.src.startsWith("blob:")) {
+            persistentTtsAudio.pause();
+          }
           persistentTtsAudio.muted = false;
           audioElementUnlocked = true;
         }).catch(() => {
@@ -2132,7 +2141,14 @@
             activeAudioEl = persistentTtsAudio;
             persistentTtsAudio.onended = () => resolve(true);
             persistentTtsAudio.onerror = () => reject(new Error("Audio playback error"));
-            persistentTtsAudio.play().catch(reject);
+            const playRes = persistentTtsAudio.play();
+            if (playRes && typeof playRes.then === "function") {
+              playRes
+                .then(() => {
+                  audioElementUnlocked = true;
+                })
+                .catch(reject);
+            }
           });
 
         startBargeInMonitor();

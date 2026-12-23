@@ -75,6 +75,7 @@
 html {
   font-size: 16px;
   scroll-behavior: smooth;
+  overflow-x: clip;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
 }
@@ -90,7 +91,10 @@ body {
   line-height: 1.58;
   min-height: 100vh;
   position: relative;
-  overflow-x: hidden;
+  overflow-x: clip;
+  overflow-y: auto;
+  touch-action: pan-y;
+  -webkit-overflow-scrolling: touch;
 }
 
 /* Ambient Aurora Glow — Navy, Blue & Cyan Lighting */
@@ -4784,7 +4788,7 @@ a {
 html,
 body {
   max-width: 100%;
-  overflow-x: hidden;
+  overflow-x: clip;
 }
 
 .mobile-only-login {
@@ -6503,6 +6507,14 @@ html.lenis body {
   .hero-particle-caption {
     font-size: 0.68rem;
     padding-bottom: 0.55rem;
+  }
+  .hero-particle-radial-glow {
+    opacity: 0.45;
+    width: 300px;
+    height: 140px;
+  }
+  .hero-particle-fallback-title {
+    filter: brightness(0.84);
   }
 }
 

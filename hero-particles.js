@@ -97,10 +97,20 @@
     const isLandingOnHome = !hash || hash === "#" || hash === "#/";
     let isSplashActive = isLandingOnHome;
 
+    let lenis = null;
+    function syncLenisState() {
+      if (!lenis) return;
+      const homeVisible = viewHome ? viewHome.classList.contains("active") : true;
+      const anyModalOpen = Boolean(document.querySelector(".modal-overlay.open"));
+      if (homeVisible && !anyModalOpen && !isSplashActive) lenis.start();
+      else lenis.stop();
+    }
+
     function dismissSplash() {
       if (!isSplashActive) return;
       isSplashActive = false;
       stage.classList.add("splash-dismissed");
+      syncLenisState();
       setTimeout(() => {
         stage.style.display = "none";
       }, 800);
@@ -115,11 +125,12 @@
       skipBtn.addEventListener("click", dismissSplash);
     }
     stage.addEventListener("wheel", dismissSplash, { passive: true, once: true });
+    stage.addEventListener("touchmove", dismissSplash, { passive: true, once: true });
 
     // ==================== HỆ THỐNG HẠT 3D (THREE.JS HOẶC CANVAS 2D FALLBACK) ====================
     if (isLandingOnHome) {
       const isMobile = window.innerWidth < 680;
-      const TOTAL_PARTICLES = isMobile ? 5500 : 10000;
+      const TOTAL_PARTICLES = isMobile ? 3400 : 10000;
       const TEXT_COUNT = Math.floor(TOTAL_PARTICLES * 0.82);
 
       let renderer = null;
@@ -172,13 +183,20 @@
             targetPos[i3 + 2] = (Math.random() - 0.5) * 7.5;
 
             const nx = Math.max(0, Math.min(1, (gp.x + worldWordWidth / 2) / worldWordWidth));
-            if (Math.random() < 0.42) {
-              colors[i3] = 0.95; colors[i3 + 1] = 0.97; colors[i3 + 2] = 0.99;
+            const whiteRatio = isMobile ? 0.16 : 0.42;
+            if (Math.random() < whiteRatio) {
+              // Trên mobile hạ độ chói trắng xuống xanh băng dịu mắt tránh lóa OLED
+              if (isMobile) {
+                colors[i3] = 0.72; colors[i3 + 1] = 0.86; colors[i3 + 2] = 0.96;
+              } else {
+                colors[i3] = 0.95; colors[i3 + 1] = 0.97; colors[i3 + 2] = 0.99;
+              }
             } else {
               // Cyan (#49B9D5) -> Blue (#2877C7)
-              colors[i3] = 0.286 + (0.157 - 0.286) * nx * 0.65;
-              colors[i3 + 1] = 0.725 + (0.467 - 0.725) * nx * 0.65;
-              colors[i3 + 2] = 0.835 + (0.78 - 0.835) * nx * 0.65;
+              const toneScale = isMobile ? 0.76 : 1.0;
+              colors[i3] = (0.286 + (0.157 - 0.286) * nx * 0.65) * toneScale;
+              colors[i3 + 1] = (0.725 + (0.467 - 0.725) * nx * 0.65) * toneScale;
+              colors[i3 + 2] = (0.835 + (0.78 - 0.835) * nx * 0.65) * toneScale;
             }
           } else {
             const ringAngle = Math.random() * Math.PI * 2;
@@ -256,11 +274,11 @@
         geometry.setAttribute("color", new THREE.BufferAttribute(colors, 3));
 
         const material = new THREE.PointsMaterial({
-          size: isMobile ? 2.75 : 3.1,
+          size: isMobile ? 1.85 : 3.0,
           map: createGlowSpriteTexture(THREE),
           vertexColors: true,
           transparent: true,
-          opacity: 0.95,
+          opacity: isMobile ? 0.72 : 0.92,
           depthWrite: false,
           blending: THREE.AdditiveBlending
         });
@@ -304,10 +322,13 @@
           }
           posAttr.needsUpdate = true;
 
-          const baseSize = isMobile ? 2.75 : 3.1;
-          const glowBoost = animState.glowPulse * (1.25 + 0.35 * Math.sin(elapsed * 4.5));
+          const baseSize = isMobile ? 1.85 : 3.0;
+          const pulseAmp = isMobile ? 0.45 : 1.2;
+          const glowBoost = animState.glowPulse * (pulseAmp + (isMobile ? 0.14 : 0.35) * Math.sin(elapsed * 4.5));
           material.size = baseSize + glowBoost;
-          material.opacity = Math.min(1, 0.86 + animState.glowPulse * 0.14);
+          material.opacity = isMobile
+            ? Math.min(0.76, 0.64 + animState.glowPulse * 0.12)
+            : Math.min(0.96, 0.84 + animState.glowPulse * 0.12);
 
           rootGroup.rotation.y = animState.introRotationY + Math.sin(elapsed * 0.4) * 0.12 + smoothMouseX * 0.16;
           rootGroup.rotation.x = Math.cos(elapsed * 0.3) * 0.04 - smoothMouseY * 0.1;
@@ -361,14 +382,18 @@
     }
 
     // ==================== LENIS SMOOTH SCROLL + GSAP SCROLLTRIGGER TRÊN TRANG CHỦ ====================
-    let lenis = null;
-    if (Lenis) {
+    // Chỉ bật Lenis trên thiết bị dùng chuột; màn hình cảm ứng (mobile/tablet) dùng cuộn tự nhiên của trình duyệt để không bao giờ bị kẹt cuộn dọc!
+    const isTouchDevice =
+      window.matchMedia("(pointer: coarse)").matches ||
+      "ontouchstart" in window ||
+      (navigator.maxTouchPoints || 0) > 0;
+
+    if (Lenis && !isTouchDevice) {
       try {
         lenis = new Lenis({
           duration: 1.0,
           smoothWheel: true,
-          wheelMultiplier: 1.0,
-          touchMultiplier: 1.5
+          wheelMultiplier: 1.0
         });
         if (gsap && ScrollTrigger) {
           gsap.registerPlugin(ScrollTrigger);
@@ -407,20 +432,13 @@
       });
     }
 
-    function syncLenisState() {
-      if (!lenis) return;
-      const homeVisible = viewHome ? viewHome.classList.contains("active") : true;
-      const anyModalOpen = Boolean(document.querySelector(".modal-overlay.open"));
-      if (homeVisible && !anyModalOpen && !isSplashActive) lenis.start();
-      else lenis.stop();
-    }
-
     const observer = new MutationObserver(syncLenisState);
     if (viewHome) observer.observe(viewHome, { attributes: true, attributeFilter: ["class"] });
     document.querySelectorAll(".modal-overlay").forEach(m => {
       m.setAttribute("data-lenis-prevent", "true");
       observer.observe(m, { attributes: true, attributeFilter: ["class"] });
     });
+    syncLenisState();
 
     function rafLenis(time) {
       if (lenis && !isSplashActive) lenis.raf(time);

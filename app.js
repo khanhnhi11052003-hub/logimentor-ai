@@ -2614,13 +2614,20 @@
       try {
         const headers = { "Content-Type": "application/json" };
         if (state.geminiApiKey) headers["x-gemini-api-key"] = state.geminiApiKey;
-        const resp = await fetch("/api/ai/voice-turn", {
-          method: "POST",
-          headers,
-          body: JSON.stringify(payload)
-        });
-        if (resp.ok) {
-          return await resp.json();
+        const turnCtrl = new AbortController();
+        const turnTimer = setTimeout(() => turnCtrl.abort(), shouldAttachAudio ? 14000 : 10500);
+        try {
+          const resp = await fetch("/api/ai/voice-turn", {
+            method: "POST",
+            headers,
+            signal: turnCtrl.signal,
+            body: JSON.stringify(payload)
+          });
+          if (resp.ok) {
+            return await resp.json();
+          }
+        } finally {
+          clearTimeout(turnTimer);
         }
       } catch (_) {}
     }

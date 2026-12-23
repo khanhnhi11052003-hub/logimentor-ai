@@ -21,22 +21,22 @@ const VOICE_TURN_SCHEMA = {
     transcript: {
       type: "STRING",
       description:
-        "Bản phiên âm sạch sẽ, chính xác câu trả lời giọng nói của ứng viên, viết đúng các thuật ngữ chuyên ngành Logistics và con số."
+        "If audio is attached, transcribe accurately preserving Logistics terms and numbers. If NO audio is attached, return empty string \"\" to save latency."
     },
     needs_followup: {
       type: "BOOLEAN",
       description:
-        "Đặt true nếu câu trả lời của ứng viên còn quá ngắn, thiếu con số tính toán trọng tâm của Case Study hoặc bỏ sót ý chính và chưa từng hỏi phụ ở câu này. Đặt false nếu ứng viên đã trả lời khá đầy đủ hoặc đã hỏi phụ rồi."
+        "True only if candidate missed key metrics/logic and alreadyAskedFollowup is false; otherwise false."
     },
     display_reply: {
       type: "STRING",
       description:
-        "Lời phản hồi ngắn gọn (1-3 câu) hiển thị trên khung chat của Mentor: khen đúng ý ứng viên vừa nêu, sau đó hỏi thêm 1 câu gợi mở sát nghiệp vụ (nếu needs_followup=true) hoặc lời khích lệ chuyển câu (nếu needs_followup=false). BẮT BUỘC giữ nguyên chính xác các thuật ngữ chuyên ngành Logistics chuẩn quốc tế (CIF, FOB, FCA, EXW, DDP, CY, CFS, Incoterms 2020, WMS, TMS, OMS, ATP, FEFO, FIFO, B/L, C/O Form E, HS Code, DEM/DET, Local Charges, Safety Stock, ROP, DOS, Fill Rate, Load Factor, Cost per Drop, NDR, FADR, NFR, Overselling, SLA, OTIF, CBM, TEU, LCL/FCL, POD, SKU, 3PL/4PL...). TUYỆT ĐỐI CẤM phiên âm bồi tiếng Việt (như 'Xi-đúp', 'Ép-xê-ay', 'Ép-o-bê', 'bãi xê-i')."
+        "1-2 SHORT natural sentences (max 150 chars): briefly acknowledge 1 point/number, then ask 1 crisp follow-up (if needs_followup=true) or 1 short encouraging transition (if false). Keep standard Logistics terms (CIF, FOB, FCA, CY, CFS, WMS, TMS, OMS, ATP, FEFO, DEM/DET, MAWB/HAWB, CW, SLA, OTIF). NO phonetic slang like 'Xi-đúp'."
     },
     spoken_reply: {
       type: "STRING",
       description:
-        "Kịch bản lời nói tự nhiên dành cho bộ đọc giọng nói AI (1-3 câu). Giữ nguyên các thuật ngữ chuyên ngành quốc tế chuẩn (CIF, FOB, FCA, CY, ATP, Incoterms, WMS, TMS, FEFO, DEM/DET, NFR, SLA, OTIF...) hoặc dùng cụm từ tiếng Việt chuẩn học thuật (phí lưu bãi, vận đơn đường biển, tồn kho khả dụng); TUYỆT ĐỐI CẤM tự bịa chữ phiên âm bồi có gạch ngang như 'Xi-đúp', 'Ép-o-bê', 'Ép-xê-ay', 'xê-i', 'ây-ti-pi'."
+        "1-2 SHORT natural spoken sentences (target 80-130 chars, max 150 chars) for fast TTS playback. Natural conversational tone, NO phonetic slang like 'Xi-đúp' or 'Ép-o-bê'."
     }
   }
 };
@@ -175,7 +175,7 @@ NHIỆM VỤ:
         const activeKey = geminiKeys[keyIdx];
         try {
           const genConfig = {
-            maxOutputTokens: 2048,
+            maxOutputTokens: hasAudioPart ? 768 : 384,
             responseMimeType: "application/json",
             responseSchema: VOICE_TURN_SCHEMA
           };
@@ -187,7 +187,7 @@ NHIỆM VỤ:
             `https://generativelanguage.googleapis.com/v1beta/models/${cfg.model}:generateContent`,
             {
               method: "POST",
-              signal: AbortSignal.timeout(12000),
+              signal: AbortSignal.timeout(hasAudioPart ? 11000 : 7500),
               headers: {
                 "Content-Type": "application/json",
                 "x-goog-api-key": activeKey
@@ -229,6 +229,9 @@ NHIỆM VỤ:
           if (!rawJson) break;
 
           const parsed = JSON.parse(rawJson);
+          if (!hasAudioPart && (!parsed.transcript || !String(parsed.transcript).trim())) {
+            parsed.transcript = String(draftText || "").trim();
+          }
           if (alreadyAskedFollowup) {
             parsed.needs_followup = false;
           }

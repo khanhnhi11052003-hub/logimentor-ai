@@ -165,8 +165,9 @@ NHIỆM VỤ:
 
     const candidateConfigs = [
       { model: "gemini-3.5-flash-lite", thinkingConfig: { thinkingLevel: "MINIMAL" } },
+      { model: "gemini-3.8-flash", thinkingConfig: { thinkingLevel: "LOW" } },
       { model: "gemini-3.6-flash", thinkingConfig: { thinkingLevel: "LOW" } },
-      { model: "gemini-3.8-flash", thinkingConfig: { thinkingLevel: "LOW" } }
+      { model: "gemini-2.5-flash" }
     ];
     let lastErr = "";
     let lastStatus = 500;
@@ -215,9 +216,12 @@ NHIỆM VỤ:
               keyIdx -= 1;
               continue;
             }
-            if (resp.status === 429 || resp.status === 503 || resp.status === 401 || resp.status === 403) {
+            const isInvalidKey400 =
+              resp.status === 400 && /API_KEY_INVALID|API key not valid/i.test(lastErr);
+            if (resp.status === 429 || resp.status === 401 || resp.status === 403 || isInvalidKey400) {
               continue;
             }
+            // Với 503 (model quá tải tạm thời), nhảy ngay sang model kế tiếp thay vì thử lại cùng model đang nghẽn
             break;
           }
 

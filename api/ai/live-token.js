@@ -209,11 +209,13 @@ export default async function handler(req, res) {
           }
           lastStatus = result.status;
           lastError = `${modelName}: ${result.error}`;
+          const isInvalidKey400 =
+            result.status === 400 && /API_KEY_INVALID|API key not valid/i.test(lastError);
           if (
             result.status === 429 ||
-            result.status === 503 ||
             result.status === 401 ||
-            result.status === 403
+            result.status === 403 ||
+            isInvalidKey400
           ) {
             continue;
           }

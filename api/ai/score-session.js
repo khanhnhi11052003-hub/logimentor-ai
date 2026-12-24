@@ -317,8 +317,9 @@ export default async function handler(req, res) {
 
     const candidateConfigs = [
       { model: "gemini-3.5-flash-lite", thinkingConfig: { thinkingLevel: "MINIMAL" } },
+      { model: "gemini-3.8-flash", thinkingConfig: { thinkingLevel: "LOW" } },
       { model: "gemini-3.6-flash", thinkingConfig: { thinkingLevel: "LOW" } },
-      { model: "gemini-3.8-flash", thinkingConfig: { thinkingLevel: "LOW" } }
+      { model: "gemini-2.5-flash" }
     ];
     let geminiResp = null;
     let usedModel = "";
@@ -369,11 +370,13 @@ export default async function handler(req, res) {
             break;
           }
           lastErrText = `${cfg.model} (${geminiResp.status}): ${await geminiResp.text()}`;
+          const isInvalidKey400 =
+            geminiResp.status === 400 && /API_KEY_INVALID|API key not valid/i.test(lastErrText);
           if (
             geminiResp.status === 429 ||
-            geminiResp.status === 503 ||
             geminiResp.status === 401 ||
-            geminiResp.status === 403
+            geminiResp.status === 403 ||
+            isInvalidKey400
           ) {
             continue;
           }

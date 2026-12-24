@@ -643,8 +643,15 @@ export default async function handler(req, res) {
 
               lastStatus = result.status;
               lastErrorText = `${step.model}: ${result.error}`;
-              if (result.status === 401 || result.status === 403) break;
-              if ((result.status === 429 || result.status === 503) && attempt === 0) {
+              const isInvalidKey400 =
+                result.status === 400 && /API_KEY_INVALID|API key not valid/i.test(String(result.error || ""));
+              if (result.status === 401 || result.status === 403 || isInvalidKey400) break;
+              if (result.status === 503) {
+                // Model đang quá tải tạm thời -> chuyển ngay sang model TTS kế tiếp để không vượt trần thời gian
+                keyIdx = geminiKeys.length;
+                break;
+              }
+              if (result.status === 429 && attempt === 0) {
                 if (geminiKeys.length > 1) break; // Chuyển ngay sang key dự phòng kế tiếp không cần chờ
                 await sleepMs(500 + Math.floor(Math.random() * 350));
                 continue;

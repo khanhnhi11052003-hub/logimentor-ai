@@ -167,9 +167,9 @@ NHIỆM VỤ:
 
     const candidateConfigs = [
       { api: "generateContent", model: "gemini-3.5-flash-lite", thinkingConfig: { thinkingLevel: "MINIMAL" } },
-      { api: "interactions", model: "gemini-4-hydrogen" },
+      { api: "generateContent", model: "gemini-3.6-flash", thinkingConfig: { thinkingLevel: "MINIMAL" } },
       { api: "generateContent", model: "gemini-3.8-flash", thinkingConfig: { thinkingLevel: "LOW" } },
-      { api: "generateContent", model: "gemini-3.6-flash", thinkingConfig: { thinkingLevel: "LOW" } }
+      { api: "interactions", model: "gemini-4-hydrogen", thinkingLevel: "low" }
     ];
     let lastErr = "";
     let lastStatus = 500;
@@ -189,7 +189,8 @@ NHIỆM VỤ:
               systemInstruction: hardenedSystemPrompt,
               userText: serializedUserPayload,
               schema: VOICE_TURN_SCHEMA,
-              timeoutMs: 7000
+              thinkingLevel: cfg.thinkingLevel || "low",
+              timeoutMs: 6500
             });
             if (!interRes.ok) {
               lastStatus = interRes.status;
@@ -285,7 +286,8 @@ NHIỆM VỤ:
           return res.status(200).json(parsed);
         } catch (loopErr) {
           lastErr = loopErr?.message || String(loopErr);
-          if (geminiKeys.length > 1) continue;
+          const isTimeout = /timeout|abort/i.test(lastErr);
+          if (!isTimeout && geminiKeys.length > 1) continue;
           break;
         }
       }

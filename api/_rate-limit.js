@@ -275,11 +275,15 @@ export async function callGeminiInteractionsJson({
   systemInstruction = "",
   userText = "",
   schema = null,
-  timeoutMs = 7000
+  thinkingLevel = "low",
+  timeoutMs = 7500
 }) {
   const body = {
     model,
-    input: systemInstruction ? `${systemInstruction}\n\nUSER_INPUT:\n${userText}` : userText
+    input: systemInstruction ? `${systemInstruction}\n\nUSER_INPUT:\n${userText}` : userText,
+    generation_config: {
+      thinking_level: thinkingLevel
+    }
   };
   if (schema) {
     body.response_format = {

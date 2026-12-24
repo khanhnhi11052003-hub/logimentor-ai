@@ -318,9 +318,9 @@ export default async function handler(req, res) {
 
     const candidateConfigs = [
       { api: "generateContent", model: "gemini-3.5-flash-lite", thinkingConfig: { thinkingLevel: "MINIMAL" } },
-      { api: "interactions", model: "gemini-4-hydrogen" },
+      { api: "generateContent", model: "gemini-3.6-flash", thinkingConfig: { thinkingLevel: "MINIMAL" } },
       { api: "generateContent", model: "gemini-3.8-flash", thinkingConfig: { thinkingLevel: "LOW" } },
-      { api: "generateContent", model: "gemini-3.6-flash", thinkingConfig: { thinkingLevel: "LOW" } }
+      { api: "interactions", model: "gemini-4-hydrogen", thinkingLevel: "low" }
     ];
     let rawScoreJson = "";
     let lastStatus = 500;
@@ -338,6 +338,7 @@ export default async function handler(req, res) {
               systemInstruction: LOGISTICS_SCORING_SYSTEM_PROMPT,
               userText: `Dữ liệu buổi phỏng vấn cần chấm điểm:\n${userPromptPayload}`,
               schema: SCORE_SESSION_RESPONSE_SCHEMA,
+              thinkingLevel: cfg.thinkingLevel || "low",
               timeoutMs: 18000
             });
             if (interRes.ok) {
@@ -424,7 +425,8 @@ export default async function handler(req, res) {
           break;
         } catch (e) {
           lastErrText = `${cfg.model}: ${e?.message || String(e)}`;
-          if (geminiKeys.length > 1) continue;
+          const isTimeout = /timeout|abort/i.test(lastErrText);
+          if (!isTimeout && geminiKeys.length > 1) continue;
           break;
         }
       }

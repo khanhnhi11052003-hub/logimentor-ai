@@ -5,6 +5,7 @@
  */
 
 import { enforceRateLimit } from "./_rate-limit.js";
+import { synthesizeEdgeNeuralStudio } from "./_edge-neural-tts.js";
 
 export default async function handler(req, res) {
   res.setHeader("Access-Control-Allow-Origin", "*");
@@ -21,13 +22,37 @@ export default async function handler(req, res) {
   });
   if (!allowed) return;
 
-  const text = String(req.query?.q || "").trim().slice(0, 200);
+  const text = String(req.query?.q || "").trim().slice(0, 350);
   const rawTl = String(req.query?.tl || "vi").trim().slice(0, 10);
   const tl = /^[a-z]{2,3}(?:-[a-z0-9]{2,8})?$/i.test(rawTl) ? rawTl : "vi";
+  const gender = String(req.query?.gender || "").toLowerCase() === "female" ? "female" : "male";
+  const voiceName = String(req.query?.voice || "").trim();
 
   if (!text) {
     return res.status(400).json({ error: "Missing query text (q)" });
   }
+
+  // Ưu tiên số 1: Giọng Neural NamMinh / HoaiMy / Multilingual khóa chuẩn giới tính Nam/Nữ
+  try {
+    const shortLang = tl.toLowerCase().startsWith("en")
+      ? "en"
+      : tl.toLowerCase().startsWith("zh")
+      ? "zh"
+      : "vi";
+    const neural = await synthesizeEdgeNeuralStudio({
+      rawText: text,
+      lang: shortLang,
+      voiceName,
+      gender
+    });
+    if (neural.ok) {
+      res.setHeader("Content-Type", "audio/mpeg");
+      res.setHeader("X-TTS-Provider", "azure_neural");
+      res.setHeader("X-Gemini-Voice", neural.model);
+      res.setHeader("Cache-Control", "public, max-age=86400");
+      return res.status(200).send(neural.buffer);
+    }
+  } catch (_) {}
 
   try {
     const ttsUrl = `https://translate.googleapis.com/translate_tts?ie=UTF-8&client=tw-ob&tl=${encodeURIComponent(

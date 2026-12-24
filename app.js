@@ -591,6 +591,9 @@
   }
 
   function hasStudioTtsCapability() {
+    if (window.location.protocol === "http:" || window.location.protocol === "https:") {
+      return true;
+    }
     if (state.ttsEngine === "fpt_ai_vn") {
       return hasFptAiCapability() || hasGeminiCapability() || hasElevenLabsCapability();
     }
@@ -1871,9 +1874,15 @@
   document.addEventListener("pointerdown", unlockPersistentAudio, { passive: true });
   document.addEventListener("keydown", unlockPersistentAudio, { passive: true });
 
-  // Persistent IndexedDB TTS Audio Cache (Phát tức thì < 30ms cho các câu hỏi cố định, 0 tốn API)
-  const TTS_IDB_NAME = "logimentor_tts_audio_db_v1";
+  // Persistent IndexedDB TTS Audio Cache v2 (Xóa sạch cache v1 cũ từng lưu bản flash-lite-tts lỗi dấu)
+  const TTS_IDB_OLD_NAME = "logimentor_tts_audio_db_v1";
+  const TTS_IDB_NAME = "logimentor_tts_audio_db_v2";
   const TTS_IDB_STORE = "wav_blobs";
+  try {
+    if (window.indexedDB && typeof window.indexedDB.deleteDatabase === "function") {
+      window.indexedDB.deleteDatabase(TTS_IDB_OLD_NAME);
+    }
+  } catch (_) {}
 
   function openTtsIdb() {
     return new Promise(resolve => {
@@ -2436,8 +2445,14 @@
     });
 
     const tl = lang === "en" ? "en" : lang === "zh" ? "zh-CN" : "vi";
+    const resolvedFallbackVoice = resolveStudioVoiceName(state.selectedLevel, state.studioVoice);
+    const fallbackGender = ["Aoede", "Kore", "Leda", "Zephyr"].includes(resolvedFallbackVoice)
+      ? "female"
+      : "male";
     const audioQueue = chunks.filter(Boolean).map(chunk => {
-      const url = `/api/tts?tl=${encodeURIComponent(tl)}&q=${encodeURIComponent(chunk)}`;
+      const url = `/api/tts?tl=${encodeURIComponent(tl)}&gender=${fallbackGender}&voice=${encodeURIComponent(
+        resolvedFallbackVoice
+      )}&q=${encodeURIComponent(chunk)}`;
       const a = new Audio(url);
       a.preload = "auto";
       a.playbackRate = userRate || 1.0;

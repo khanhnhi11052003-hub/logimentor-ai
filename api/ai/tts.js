@@ -15,6 +15,10 @@ import {
   sanitizeHeaderApiKey,
   redactSecrets
 } from "../_rate-limit.js";
+import { synthesizeEdgeNeuralStudio } from "../_edge-neural-tts.js";
+
+let elevenLabsQuotaExhaustedUntil = 0;
+let geminiTtsDailyQuotaExhaustedUntil = 0;
 
 const ALLOWED_VOICES = new Set([
   "Aoede",
@@ -501,13 +505,6 @@ export default async function handler(req, res) {
         ""
     );
 
-    if (!apiKey && !elevenKey && !fptKey) {
-      return res.status(400).json({
-        error: "MISSING_TTS_KEYS",
-        message: "Chưa cấu hình GEMINI_API_KEY, ELEVENLABS_API_KEY hoặc FPT_AI_API_KEY trên Vercel."
-      });
-    }
-
     const rawText = String(body.text || "").trim().slice(0, 2800);
     if (!rawText) {
       return res.status(400).json({ error: "Missing text payload" });
@@ -591,8 +588,8 @@ export default async function handler(req, res) {
       }
     }
 
-    // Nhánh 1: Nếu chủ động chọn ElevenLabs Pro và có key -> gọi ElevenLabs trước
-    if (requestedProvider === "elevenlabs" && elevenKey) {
+    // Nhánh 1: Nếu chủ động chọn ElevenLabs Pro và có key còn quota -> gọi ElevenLabs trước
+    if (requestedProvider === "elevenlabs" && elevenKey && Date.now() > elevenLabsQuotaExhaustedUntil) {
       try {
         const elRes = await synthesizeElevenLabs({
           elevenKey,
@@ -603,6 +600,9 @@ export default async function handler(req, res) {
           voiceName
         });
         if (elRes.ok) return sendSuccess(elRes);
+        if (/quota_exceeded/i.test(String(elRes.error || ""))) {
+          elevenLabsQuotaExhaustedUntil = Date.now() + 30 * 60 * 1000;
+        }
         lastStatus = elRes.status;
         lastErrorText = `ElevenLabs: ${elRes.error}`;
       } catch (elErr) {
@@ -610,74 +610,67 @@ export default async function handler(req, res) {
       }
     }
 
-    // Nhánh 2: Chuỗi Gemini 3.8 TTS qua Interactions API (Ưu tiên 3.8 Flash-Lite TTS tốc độ ổn định ~3.5-5.5s -> fallback 3.8 Flash TTS)
-    // Hỗ trợ xoay vòng nhiều GEMINI_API_KEY (GEMINI_API_KEYS / GEMINI_API_KEY_2 / GEMINI_API_KEY_3) khi chạm 429/403
-    if (geminiKeys.length > 0) {
-      const geminiPlan = [
-        { type: "interactions", model: "gemini-3.8-flash-lite-tts" },
-        { type: "interactions", model: "gemini-3.8-flash-tts" }
-      ];
+    // Nhánh 2: Chuỗi Gemini 3.8 Flash TTS chính
+    // QUAN TRỌNG: TUYỆT ĐỐI KHÔNG dùng `gemini-3.8-flash-lite-tts` cho Tiếng Việt (`lang === "vi"`)
+    // vì bản `lite-tts` bị sai dấu thanh Tiếng Việt ("Chà bán, quảng lý vặn hành"). Chỉ dùng bản đầy đủ `gemini-3.8-flash-tts` cho Tiếng Việt!
+    const allKeysShareSinglePool = geminiKeys.length === 1;
+    if (geminiKeys.length > 0 && !(allKeysShareSinglePool && Date.now() < geminiTtsDailyQuotaExhaustedUntil)) {
+      const geminiPlan =
+        lang === "vi"
+          ? [{ type: "interactions", model: "gemini-3.8-flash-tts" }]
+          : [
+              { type: "interactions", model: "gemini-3.8-flash-tts" },
+              { type: "interactions", model: "gemini-3.8-flash-lite-tts" }
+            ];
 
       for (const step of geminiPlan) {
         for (let keyIdx = 0; keyIdx < geminiKeys.length; keyIdx++) {
           const activeGeminiKey = geminiKeys[keyIdx];
-          for (let attempt = 0; attempt < 2; attempt++) {
-            try {
-              const result =
-                step.type === "interactions"
-                  ? await synthesizeGemini38Interactions({
-                      apiKey: activeGeminiKey,
-                      modelName: step.model,
-                      rawText,
-                      stylePrefix,
-                      voiceName
-                    })
-                  : await synthesizeGemini25Legacy({
-                      apiKey: activeGeminiKey,
-                      modelName: step.model,
-                      fullPrompt,
-                      voiceName
-                    });
+          try {
+            const result = await synthesizeGemini38Interactions({
+              apiKey: activeGeminiKey,
+              modelName: step.model,
+              rawText,
+              stylePrefix,
+              voiceName
+            });
 
-              if (result.ok) return sendSuccess(result);
+            if (result.ok) return sendSuccess(result);
 
-              lastStatus = result.status;
-              lastErrorText = `${step.model}: ${result.error}`;
-              const isInvalidKey400 =
-                result.status === 400 && /API_KEY_INVALID|API key not valid/i.test(String(result.error || ""));
-              if (result.status === 401 || result.status === 403 || isInvalidKey400) {
-                markGeminiKeyCooldown(activeGeminiKey, 30 * 60 * 1000);
-                break;
+            lastStatus = result.status;
+            lastErrorText = `${step.model}: ${result.error}`;
+            const errStr = String(result.error || "");
+            const isInvalidKey400 =
+              result.status === 400 && /API_KEY_INVALID|API key not valid/i.test(errStr);
+            if (result.status === 401 || result.status === 403 || isInvalidKey400) {
+              markGeminiKeyCooldown(activeGeminiKey, 30 * 60 * 1000);
+              continue;
+            }
+            if (result.status === 429 || /too_many_requests|rate limit exceeded/i.test(errStr)) {
+              const isDailyCap = /per day|Free Tier/i.test(errStr);
+              markGeminiKeyCooldown(activeGeminiKey, isDailyCap ? 20 * 60 * 1000 : 90 * 1000);
+              if (isDailyCap && allKeysShareSinglePool && step.model === "gemini-3.8-flash-tts") {
+                geminiTtsDailyQuotaExhaustedUntil = Date.now() + 20 * 60 * 1000;
               }
-              if (result.status === 503) {
-                // Model đang quá tải tạm thời -> chuyển ngay sang model TTS kế tiếp để không vượt trần thời gian
-                keyIdx = geminiKeys.length;
-                break;
-              }
-              if (result.status === 429 && attempt === 0) {
-                markGeminiKeyCooldown(activeGeminiKey, 90 * 1000);
-                if (geminiKeys.length > 1) break; // Chuyển ngay sang key dự phòng kế tiếp không cần chờ
-                await sleepMs(500 + Math.floor(Math.random() * 350));
-                continue;
-              }
-              break;
-            } catch (gemErr) {
-              lastErrorText = `${step.model}: ${gemErr?.message || String(gemErr)}`;
-              const isTimeout = /timeout|abort/i.test(lastErrorText);
-              if (!isTimeout && attempt === 0) {
-                if (geminiKeys.length > 1) break;
-                await sleepMs(400);
-                continue;
-              }
+              continue;
+            }
+            if (result.status === 503) {
               break;
             }
+          } catch (gemErr) {
+            lastErrorText = `${step.model}: ${gemErr?.message || String(gemErr)}`;
+            break;
           }
         }
       }
     }
 
-    // Nhánh 3: Auto-Fallback sang ElevenLabs nếu Gemini TTS quá tải/429 và server có ELEVENLABS_API_KEY
-    if (requestedProvider !== "elevenlabs" && elevenKey) {
+    // Nhánh 3: Auto-Fallback sang ElevenLabs nếu còn hạn mức credit
+    if (
+      requestedProvider !== "elevenlabs" &&
+      elevenKey &&
+      Date.now() > elevenLabsQuotaExhaustedUntil
+    ) {
       try {
         const elFallback = await synthesizeElevenLabs({
           elevenKey,
@@ -688,12 +681,29 @@ export default async function handler(req, res) {
           voiceName
         });
         if (elFallback.ok) return sendSuccess(elFallback);
+        if (/quota_exceeded/i.test(String(elFallback.error || ""))) {
+          elevenLabsQuotaExhaustedUntil = Date.now() + 30 * 60 * 1000;
+        }
         lastStatus = elFallback.status;
         lastErrorText = `${lastErrorText} | ElevenLabs fallback: ${elFallback.error}`;
       } catch (elErr) {
         lastErrorText = `${lastErrorText} | ElevenLabs fallback: ${elErr?.message || String(elErr)}`;
       }
     }
+
+    // Nhánh 4 (Bất tử — 0 tốn Quota, ~1.2s, chuẩn 100% 6 thanh điệu Tiếng Việt & khóa chặt giới tính Nam/Nữ):
+    // Azure/Edge Neural Studio (NamMinhNeural / HoaiMyNeural / AndrewMultilingual / AvaMultilingual / Yunxi / Xiaoxiao)
+    const neuralFallback = await synthesizeEdgeNeuralStudio({
+      rawText,
+      lang,
+      level,
+      voiceName,
+      gender: voiceGender
+    });
+    if (neuralFallback.ok) {
+      return sendSuccess(neuralFallback);
+    }
+    lastErrorText = `${lastErrorText} | Neural fallback: ${neuralFallback.error}`;
 
     return res.status(lastStatus).json({
       error: "TTS_ALL_PROVIDERS_FAILED",

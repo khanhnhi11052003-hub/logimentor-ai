@@ -15,12 +15,22 @@
     localStorage.getItem("logimentor_provider") ||
     "gemini";
 
-  const savedGeminiKey =
+  function sanitizeClientGeminiKey(raw) {
+    const str = String(raw || "").trim();
+    if (!str) return "";
+    const match = str.match(/(?:AIza[0-9A-Za-z_-]{20,80}|AQ\.[0-9A-Za-z._-]{20,160})/);
+    if (match) return match[0];
+    const cleaned = str.replace(/[\r\n]+/g, "").replace(/^['"`]+|['"`]+$/g, "").trim();
+    return /^[\x21-\x7E]{16,180}$/.test(cleaned) ? cleaned : "";
+  }
+
+  const savedGeminiKey = sanitizeClientGeminiKey(
     sessionStorage.getItem("logimentor_gemini_key") ||
-    localStorage.getItem("logimentor_gemini_key") ||
-    sessionStorage.getItem("logivoice_gemini_key") ||
-    localStorage.getItem("logivoice_gemini_key") ||
-    "";
+      localStorage.getItem("logimentor_gemini_key") ||
+      sessionStorage.getItem("logivoice_gemini_key") ||
+      localStorage.getItem("logivoice_gemini_key") ||
+      ""
+  );
 
   const savedSttEngine =
     sessionStorage.getItem("logimentor_stt_engine") ||
@@ -227,8 +237,56 @@
     return getTrackById(state.selectedTrackId);
   }
 
+  const VOICE_PERSONA_OVERRIDES = {
+    Aoede: {
+      name: "Chị Minh Anh — Cố vấn Nhân sự Logistics",
+      spokenNameVi: "chị Minh Anh, cố vấn tuyển dụng ngành hậu cần và chuỗi cung ứng",
+      nameEn: "Sarah Minh — Senior Logistics Talent Coach",
+      spokenNameEn: "Sarah, your Senior Logistics Talent Coach",
+      nameZh: "林明英 — 资深物流招聘顾问",
+      spokenNameZh: "林明英，资深物流与供应链招聘顾问"
+    },
+    Kore: {
+      name: "Chị Thảo Vy — Trưởng phòng Vận hành Logistics",
+      spokenNameVi: "chị Thảo Vy, Trưởng phòng Vận hành hậu cần",
+      nameEn: "Chloe Vy — Logistics Operations Lead",
+      spokenNameEn: "Chloe, your Logistics Operations Lead",
+      nameZh: "陈草薇 — 物流运营主管",
+      spokenNameZh: "陈草薇，物流运营主管"
+    },
+    Charon: {
+      name: "Anh Hoàng Nam — Quản lý Vận hành",
+      spokenNameVi: "anh Hoàng Nam, Quản lý Vận hành",
+      nameEn: "Alex Nam — Logistics Operations Manager",
+      spokenNameEn: "Alex, your Logistics Operations Manager",
+      nameZh: "陈浩南 — 物流运营经理",
+      spokenNameZh: "陈浩南，物流运营经理"
+    },
+    Orus: {
+      name: "Anh Quốc Bảo — Giám đốc Chuỗi cung ứng",
+      spokenNameVi: "anh Quốc Bảo, Giám đốc Chuỗi cung ứng",
+      nameEn: "David Bao — Supply Chain Director",
+      spokenNameEn: "David, your Supply Chain Director",
+      nameZh: "张国宝 — 供应链总监",
+      spokenNameZh: "张国宝，跨国企业供应链总监"
+    },
+    Puck: {
+      name: "Anh Minh Khôi — Chuyên gia Giải pháp Logistics",
+      spokenNameVi: "anh Minh Khôi, Chuyên gia Giải pháp hậu cần",
+      nameEn: "Ryan Khoi — Logistics Solutions Lead",
+      spokenNameEn: "Ryan, your Logistics Solutions Lead",
+      nameZh: "黎明凯 — 物流解决方案专家",
+      spokenNameZh: "黎明凯，物流解决方案专家"
+    }
+  };
+
   function getActiveMentor() {
-    return DATA.mentorsByLevel[state.selectedLevel] || DATA.mentorsByLevel.Junior;
+    const base = DATA.mentorsByLevel[state.selectedLevel] || DATA.mentorsByLevel.Junior;
+    const override =
+      state.studioVoice && state.studioVoice !== "auto"
+        ? VOICE_PERSONA_OVERRIDES[state.studioVoice]
+        : null;
+    return override ? { ...base, ...override } : base;
   }
 
   // ==================== GAMIFICATION: STREAK & SESSIONS ====================
@@ -1235,14 +1293,15 @@
       .replace(/\(3\)/g, ". Thứ ba, ")
       .replace(/\(\s*[A-Za-z][A-Za-z\s\/&'-]{1,44}\s*\)/g, " ");
 
-    // 2. Ngày hội Sale & Xóa dấu phẩy hàng nghìn (VD: 11,500 -> 11500)
+    // 2. Ngày hội Sale & Xóa dấu phân cách hàng nghìn (VD: 11,500 hoặc 1.200.000 -> 11500 / 1200000)
     s = s
       .replace(/\b11\/11\b/g, "11 tháng 11")
       .replace(/\b12\/12\b/g, "12 tháng 12")
       .replace(/(\d),(?=\d{3}\b)/g, "$1")
-      .replace(/(\d),(?=\d{3})/g, "$1");
+      .replace(/(\d),(?=\d{3})/g, "$1")
+      .replace(/(\d)\.(?=\d{3}(?:\.\d{3})*(?!\d))/g, "$1");
 
-    // 3. Chuyển đổi tiền tệ, đơn vị, giờ giấc và toán tử so sánh sang lời nói tiếng Việt tự nhiên
+    // 3. Chuyển đổi tiền tệ, đơn vị, tỷ lệ theo thời gian, giờ giấc và toán tử so sánh sang lời nói tiếng Việt tự nhiên
     s = s
       .replace(/\$(\d+(?:\.\d+)?)/g, "$1 đô la Mỹ")
       .replace(/\bUSD\b/gi, "đô la Mỹ")
@@ -1252,6 +1311,9 @@
       .replace(/(\d+)đ\/kg/gi, "$1 đồng một ki lô gam")
       .replace(/(\d+)đ\/máy/gi, "$1 đồng một máy")
       .replace(/(\d+)đ(?=$|[\s,.;:!?)])/gi, "$1 đồng")
+      .replace(/\b(\d+\s*)?(phút|giờ|ngày|tuần|tháng|năm|ca|chuyến)\s*\/\s*lần\b/gi, "$1$2 một lần")
+      .replace(/\b(đơn|thùng|kiện|xe|chuyến|tấn|mã)\s*\/\s*(ngày|giờ|ca|tuần|tháng|năm|chuyến|xe)\b/gi, "$1 mỗi $2")
+      .replace(/\bkm\s*\/\s*(?:h|giờ)\b/gi, "ki lô mét một giờ")
       .replace(/02x40'HC/gi, "2 công ten nơ 40 phít cao")
       .replace(/40'HC/gi, "công ten nơ 40 phít cao")
       .replace(/(\d{1,2}):00\s*[–-]\s*(\d{1,2}):00/g, "từ $1 giờ đến $2 giờ")
@@ -1264,7 +1326,9 @@
       .replace(/<=\s*(\d+)/g, "tối đa $1")
       .replace(/>\s*(\d+(?:\.\d+)?)\s*tấn/gi, "trên $1 tấn")
       .replace(/(\d+(?:\.\d+)?)\s*CBM\b/gi, "$1 mét khối")
-      .replace(/(\d+(?:\.\d+)?)\s*kg\b/gi, "$1 ki lô gam");
+      .replace(/(\d+(?:\.\d+)?)\s*kg\b/gi, "$1 ki lô gam")
+      .replace(/(\d+)\.(\d+)/g, "$1 phẩy $2")
+      .replace(/\bưu\s*[–—-]\s*nhược\s*điểm\b/gi, "ưu và nhược điểm");
 
     // 4. Việt hóa mượt mà các từ viết tắt & thuật ngữ chuyên ngành còn sót lại để giọng Việt đọc chuẩn 100%
     const viSpokenReplacements = [
@@ -1388,6 +1452,32 @@
       [/\bFADR\b/g, "tỷ lệ giao thành công lần đầu"],
       [/\bIRA\b/g, "độ chính xác tồn kho"],
       [/\bPOD\b/g, "biên bản giao nhận"],
+      [/\bsúng\s+PDA\b/gi, "máy quét mã vạch cầm tay"],
+      [/\bLogistics\s+BA\b/gi, "chuyên viên phân tích nghiệp vụ hậu cần"],
+      [/\bphân\s+tích\s+ABC\b/gi, "phân tích nhóm A B C"],
+      [/\bVN,\s*VJ,\s*TK,\s*QR,\s*EK\b/g, "Vietnam Airlines, Vietjet, Turkish Airlines, Qatar Airways, Emirates"],
+      [/\bPKG-(\d+)\b/g, "mã bao bì $1"],
+      [/\bAIRFRY-(\d+)\b/g, "nồi chiên $1"],
+      [/\bMILK-(\d+)\b/g, "sữa tươi $1"],
+      [/\bBEEF-(\d+)\b/g, "thịt bò $1"],
+      [/\bngày\s+Sale\s+đôi\b/gi, "ngày hội mua sắm đôi"],
+      [/\bngày\s+Sale\b/gi, "ngày hội mua sắm"],
+      [/\bphòng\s+Sales?\b/gi, "phòng kinh doanh"],
+      [/\bGiám\s+đốc\s+Sales?\b/gi, "Giám đốc kinh doanh"],
+      [/\bFMCG\b/gi, "hàng tiêu dùng nhanh"],
+      [/\bCFO\b/g, "giám đốc tài chính"],
+      [/\bCEO\b/g, "tổng giám đốc"],
+      [/\bSOP\b/g, "quy trình vận hành chuẩn"],
+      [/\bMOQ\b/g, "số lượng đặt hàng tối thiểu"],
+      [/\bTCO\b/g, "tổng chi phí sở hữu"],
+      [/\bVGM\b/g, "phiếu xác nhận khối lượng toàn phần"],
+      [/\bMBL\b/g, "vận đơn chủ đường biển"],
+      [/\bHBL\b/g, "vận đơn thứ cấp đường biển"],
+      [/\bDAP\b/g, "giao hàng tại nơi đến"],
+      [/\bECUS5?\b/gi, "phần mềm khai báo hải quan"],
+      [/\bBA\b/g, "chuyên viên phân tích nghiệp vụ"],
+      [/\bvs\.?\b/gi, "và"],
+      [/\bSales?\b/gi, "kinh doanh"],
       [/\bPDA\b/g, "máy quét mã vạch cầm tay"],
       [/\bUAT\b/g, "kiểm thử nghiệm thu"],
       [/\bBRD\b/g, "tài liệu đặc tả nghiệp vụ"],
@@ -1438,11 +1528,13 @@
     }
 
     s = s
+      .replace(/\s*&\s*/g, " và ")
       .replace(/[()]/g, ", ")
       .replace(/([a-zàáảãạăằắẳẵặâầấẩẫậđèéẻẽẹêềếểễệìíỉĩịòóỏõọôồốổỗộơờớởỡợùúủũụưừứửữựỳýỷỹỵA-ZÀ-Ỹ])\/([a-zàáảãạăằắẳẵặâầấẩẫậđèéẻẽẹêềếểễệìíỉĩịòóỏõọôồốổỗộơờớởỡợùúủũụưừứửữựỳýỷỹỵA-ZÀ-Ỹ])/g, "$1 hoặc $2")
-      .replace(/(^|[\s,.;:!?])(phí|phụ phí|kho|bãi|hệ thống|phần mềm|mã|bảng|giấy|vận đơn|nguyên tắc|tỷ lệ|chỉ số|hàng|điều kiện)\s+\2(?=$|[\s,.;:!?])/gi, "$1$2")
-      .replace(/\s*[—–]\s*/g, ". ")
+      .replace(/(^|[\s,.;:!?])(phí|phụ phí|kho|bãi|hệ thống|phần mềm|mã|bảng|giấy|vận đơn|nguyên tắc|tỷ lệ|chỉ số|hàng|điều kiện|tài liệu|kiểm thử|tồn kho|quy trình|chuyên viên)\s+\2(?=$|[\s,.;:!?])/gi, "$1$2")
+      .replace(/\s*[—–]\s*/g, ", ")
       .replace(/([^\d\s])\s*:\s*/g, "$1, ")
+      .replace(/[,;:]\s*\.\s+/g, ". ")
       .replace(/\s+,/g, ",")
       .replace(/,\s*,+/g, ", ")
       .replace(/\.\s*\.+/g, ". ")
@@ -1673,6 +1765,9 @@
   function stopAllAiSpeech() {
     speechTokenCounter++;
     state.isAiSpeaking = false;
+    if (typeof window.__setLiveEngineMutedForTts === "function") {
+      window.__setLiveEngineMutedForTts(false);
+    }
     stopBargeInMonitor();
     if (speechPauseTimer) {
       clearTimeout(speechPauseTimer);
@@ -2053,13 +2148,16 @@
       return;
     }
 
-    // EchoGate: Khóa micro ngay lập tức trước khi AI cất tiếng để chống vọng loa ngoài
+    // EchoGate: Khóa micro (cả Turn-based lẫn Live WebSocket) ngay trước khi AI cất tiếng để chống vọng loa ngoài
     if (state.isMicRecording) {
       stopMicRecording();
     }
     stopAllAiSpeech();
     const myToken = ++speechTokenCounter;
     state.isAiSpeaking = true;
+    if (typeof window.__setLiveEngineMutedForTts === "function") {
+      window.__setLiveEngineMutedForTts(true);
+    }
 
     const lang = state.selectedLang;
     const userRate = Number(state.voiceRate) || 1.0;
@@ -2073,6 +2171,9 @@
     const finishSpeaking = () => {
       if (myToken !== speechTokenCounter) return;
       state.isAiSpeaking = false;
+      if (typeof window.__setLiveEngineMutedForTts === "function") {
+        window.__setLiveEngineMutedForTts(false);
+      }
       // EchoGate Cooldown: Giữ cửa sổ chống vọng 420ms cho đuôi âm thanh phòng/loa ngoài
       state.echoGateUntilMs = Date.now() + 420;
       stopBargeInMonitor();
@@ -2310,6 +2411,11 @@
             if (acc) chunks.push(acc);
             if (p.length <= maxChunkLen) {
               acc = p;
+            } else if (lang === "zh") {
+              for (let ci = 0; ci < p.length; ci += maxChunkLen) {
+                chunks.push(p.slice(ci, ci + maxChunkLen));
+              }
+              acc = "";
             } else {
               const words = p.split(/\s+/);
               let wAcc = "";
@@ -2329,7 +2435,7 @@
       }
     });
 
-    const tl = lang === "en" ? "en" : "vi";
+    const tl = lang === "en" ? "en" : lang === "zh" ? "zh-CN" : "vi";
     const audioQueue = chunks.filter(Boolean).map(chunk => {
       const url = `/api/tts?tl=${encodeURIComponent(tl)}&q=${encodeURIComponent(chunk)}`;
       const a = new Audio(url);
@@ -5000,21 +5106,21 @@ QUY TẮC:
     const rings = [25, 50, 75, 100]
       .map(lv => {
         const poly = axes.map((_, i) => pt(i, lv).join(",")).join(" ");
-        return `<polygon points="${poly}" fill="none" stroke="#E2E8F0" stroke-width="1" />`;
+        return `<polygon class="radar-grid-ring" points="${poly}" fill="none" stroke="#E2E8F0" stroke-width="1" />`;
       })
       .join("");
 
     const lines = axes
       .map((_, i) => {
         const [x, y] = pt(i, 100);
-        return `<line x1="${cx}" y1="${cy}" x2="${x}" y2="${y}" stroke="#CBD5E1" stroke-width="1" />`;
+        return `<line class="radar-axis-line" x1="${cx}" y1="${cy}" x2="${x}" y2="${y}" stroke="#CBD5E1" stroke-width="1" />`;
       })
       .join("");
 
     const labels = axes
       .map((ax, i) => {
         const [lx, ly] = pt(i, 140);
-        return `<text x="${lx}" y="${ly}" fill="#142B4A" font-size="12" font-weight="700" text-anchor="middle" dominant-baseline="middle">${ax.label} (${ax.val})</text>`;
+        return `<text class="radar-axis-label" x="${lx}" y="${ly}" fill="#142B4A" font-size="12" font-weight="700" text-anchor="middle" dominant-baseline="middle">${ax.label} (${ax.val})</text>`;
       })
       .join("");
 
@@ -5197,8 +5303,8 @@ QUY TẮC:
       .map(val => {
         const y = padT + ((100 - val) / 100) * plotH;
         return `
-          <line x1="${padL}" y1="${y.toFixed(1)}" x2="${w - padR}" y2="${y.toFixed(1)}" stroke="#E2E8F0" stroke-dasharray="${val === 80 ? "4 3" : "none"}" stroke-width="1"/>
-          <text x="${padL - 8}" y="${(y + 3).toFixed(1)}" text-anchor="end" font-size="10" fill="#64748B">${val}</text>
+          <line class="journey-grid-line" x1="${padL}" y1="${y.toFixed(1)}" x2="${w - padR}" y2="${y.toFixed(1)}" stroke="#E2E8F0" stroke-dasharray="${val === 80 ? "4 3" : "none"}" stroke-width="1"/>
+          <text class="journey-y-label" x="${padL - 8}" y="${(y + 3).toFixed(1)}" text-anchor="end" font-size="10" fill="#64748B">${val}</text>
         `;
       })
       .join("");
@@ -5208,8 +5314,8 @@ QUY TẮC:
         const color = c.score >= 80 ? "#059669" : c.score >= 60 ? "#2877C7" : "#DC2626";
         return `
           <circle cx="${c.x.toFixed(1)}" cy="${c.y.toFixed(1)}" r="6" fill="${color}" stroke="#FFFFFF" stroke-width="2"/>
-          <text x="${c.x.toFixed(1)}" y="${(c.y - 10).toFixed(1)}" text-anchor="middle" font-size="11" font-weight="800" fill="#142B4A">${c.score}</text>
-          <text x="${c.x.toFixed(1)}" y="${h - 10}" text-anchor="middle" font-size="11" font-weight="700" fill="#475569">${c.label}</text>
+          <text class="journey-score-label" x="${c.x.toFixed(1)}" y="${(c.y - 10).toFixed(1)}" text-anchor="middle" font-size="11" font-weight="800" fill="#142B4A">${c.score}</text>
+          <text class="journey-x-label" x="${c.x.toFixed(1)}" y="${h - 10}" text-anchor="middle" font-size="11" font-weight="700" fill="#475569">${c.label}</text>
         `;
       })
       .join("");
@@ -6263,8 +6369,69 @@ QUY TẮC:
       }
     });
 
+    const stopPreviewSpeechIfOutsideRoom = () => {
+      if (state.currentView !== "interview") {
+        stopAllAiSpeech();
+      }
+    };
+
+    const playVoicePreviewWithFallback = async (rawSampleText, voicePref) => {
+      const lang = state.selectedLang || "vi";
+      const prepared = prepareCleanSpokenScript(rawSampleText, lang);
+      const audioUrl = isStudioTtsEngine()
+        ? await fetchGeminiStudioAudioUrl(prepared, lang, state.selectedLevel, voicePref)
+        : null;
+      if (audioUrl) {
+        stopAllAiSpeech();
+        persistentTtsAudio.pause();
+        persistentTtsAudio.muted = false;
+        persistentTtsAudio.src = audioUrl;
+        activeAudioEl = persistentTtsAudio;
+        await persistentTtsAudio.play();
+        audioElementUnlocked = true;
+        return true;
+      }
+      // Dự phòng mượt qua Web Speech Neural hoặc /api/tts khi chọn chế độ Trình duyệt hoặc mạng chập chờn
+      stopAllAiSpeech();
+      const myToken = ++speechTokenCounter;
+      state.isAiSpeaking = true;
+      const voices = await ensureVoicesLoaded();
+      const resolvedVoice = resolveStudioVoiceName(state.selectedLevel, voicePref);
+      const preferMale = ["Charon", "Orus", "Puck", "Fenrir"].includes(resolvedVoice);
+      const { multilingualViVoice, viVoice, enVoice, zhVoice } = pickBestVoices(voices, preferMale);
+      const chosenBrowserVoice =
+        lang === "en" ? enVoice : lang === "zh" ? zhVoice : multilingualViVoice || viVoice;
+      if (synth && chosenBrowserVoice) {
+        const u = new SpeechSynthesisUtterance(prepared);
+        u.voice = chosenBrowserVoice;
+        u.lang = chosenBrowserVoice.lang;
+        u.rate = 1.0;
+        u.onend = () => {
+          if (myToken === speechTokenCounter) state.isAiSpeaking = false;
+        };
+        u.onerror = () => {
+          if (myToken === speechTokenCounter) {
+            playSeamlessAudioStream(prepared, lang, 1.0, myToken, () => {
+              state.isAiSpeaking = false;
+            });
+          }
+        };
+        synth.speak(u);
+        return true;
+      }
+      playSeamlessAudioStream(prepared, lang, 1.0, myToken, () => {
+        state.isAiSpeaking = false;
+      });
+      return true;
+    };
+
     [el.btnCloseQuickStart, el.btnCancelQuickStart].forEach(b => {
-      if (b) b.addEventListener("click", () => el.quickStartModal?.classList.remove("open"));
+      if (b) {
+        b.addEventListener("click", () => {
+          stopPreviewSpeechIfOutsideRoom();
+          el.quickStartModal?.classList.remove("open");
+        });
+      }
     });
 
     const qsTrackSel = document.getElementById("qsTrackSelect");
@@ -6297,32 +6464,23 @@ QUY TẮC:
         const chosenVoice = qsVoiceSel ? qsVoiceSel.value : state.studioVoice;
         state.studioVoice = chosenVoice || "auto";
         if (el.studioVoiceSelect) el.studioVoiceSelect.value = state.studioVoice;
+        try {
+          sessionStorage.setItem("logimentor_studio_voice", state.studioVoice);
+          localStorage.setItem("logimentor_studio_voice", state.studioVoice);
+        } catch (_) {}
         const origLabel = btnQsTestVoice.textContent;
         btnQsTestVoice.textContent = "⏳ Đang phát...";
         btnQsTestVoice.disabled = true;
         try {
           const isEn = state.selectedLang === "en";
           const isZh = state.selectedLang === "zh";
+          const mentor = getActiveMentor();
           const sampleText = isEn
-            ? "Hello! I am your Logistics AI Mentor. Let's practice together."
+            ? `Hello! I am ${mentor.spokenNameEn || mentor.nameEn}. Let's practice together.`
             : isZh
-            ? "您好！我是您的物流 AI 面试导师，我们开始练习吧！"
-            : "Chào bạn! Mình là AI Mentor ngành hậu cần. Mình cùng bắt đầu luyện phỏng vấn nhé!";
-          const audioUrl = await fetchGeminiStudioAudioUrl(
-            sampleText,
-            state.selectedLang,
-            state.selectedLevel,
-            state.studioVoice
-          );
-          if (audioUrl) {
-            stopAllAiSpeech();
-            persistentTtsAudio.pause();
-            persistentTtsAudio.muted = false;
-            persistentTtsAudio.src = audioUrl;
-            activeAudioEl = persistentTtsAudio;
-            await persistentTtsAudio.play();
-            audioElementUnlocked = true;
-          }
+            ? `您好！我是${mentor.spokenNameZh || mentor.nameZh}，我们开始练习吧！`
+            : `Chào bạn! Mình là ${mentor.spokenNameVi || mentor.name}. Mình cùng bắt đầu luyện phỏng vấn nhé!`;
+          await playVoicePreviewWithFallback(sampleText, state.studioVoice);
         } catch (_) {
         } finally {
           btnQsTestVoice.textContent = origLabel;
@@ -6474,7 +6632,9 @@ QUY TẮC:
         const prevFptKey = state.fptApiKey;
 
         const chosenEngine = el.ttsEngineSelect ? el.ttsEngineSelect.value : state.ttsEngine;
-        const tempGeminiKey = el.geminiApiKeyInput ? el.geminiApiKeyInput.value.trim() : state.geminiApiKey;
+        const tempGeminiKey = el.geminiApiKeyInput
+          ? sanitizeClientGeminiKey(el.geminiApiKeyInput.value)
+          : state.geminiApiKey;
         const tempElevenKey = el.elevenLabsApiKeyInput ? el.elevenLabsApiKeyInput.value.trim() : state.elevenLabsApiKey;
         const fptInputEl = document.getElementById("fptApiKeyInput");
         const tempFptKey = fptInputEl ? fptInputEl.value.trim() : state.fptApiKey;
@@ -6486,7 +6646,7 @@ QUY TẮC:
         if (tempFptKey) state.fptApiKey = tempFptKey;
         const chosenVoice = el.studioVoiceSelect ? el.studioVoiceSelect.value : state.studioVoice;
 
-        if (!hasStudioTtsCapability()) {
+        if (isStudioTtsEngine(chosenEngine) && !hasStudioTtsCapability()) {
           state.ttsEngine = prevEngine;
           state.ttsProvider = prevProvider;
           state.geminiApiKey = prevGeminiKey;
@@ -6500,28 +6660,20 @@ QUY TẮC:
         el.btnTestStudioVoice.textContent = "⏳ Đang tạo giọng...";
         el.btnTestStudioVoice.disabled = true;
 
+        const prevVoice = state.studioVoice;
+        state.studioVoice = chosenVoice || "auto";
+        const mentor = getActiveMentor();
+        state.studioVoice = prevVoice;
+
         const sampleText =
           state.selectedLang === "en"
-            ? "Hello! Welcome to your Logistics interview session. Take a deep breath, and whenever you're ready, walk me through your approach."
+            ? `Hello! I am ${mentor.spokenNameEn || mentor.nameEn}. Welcome to your Logistics interview session.`
             : state.selectedLang === "zh"
-            ? "您好！欢迎来到物流与供应链模拟面试。请放松心情，准备好后就可以向我分享您的解决思路。"
-            : "Chào bạn! Rất vui được đồng hành cùng bạn trong buổi phỏng vấn thực chiến hôm nay. Bạn cứ bình tĩnh suy nghĩ và chia sẻ hướng xử lý của mình nhé!";
+            ? `您好！我是${mentor.spokenNameZh || mentor.nameZh}。欢迎来到物流与供应链模拟面试。`
+            : `Chào bạn! Mình là ${mentor.spokenNameVi || mentor.name}. Rất vui được đồng hành cùng bạn trong buổi phỏng vấn hôm nay!`;
 
         try {
-          const wavUrl = await fetchGeminiStudioAudioUrl(
-            prepareCleanSpokenScript(sampleText, state.selectedLang),
-            state.selectedLang,
-            state.selectedLevel,
-            chosenVoice
-          );
-          if (wavUrl) {
-            stopAllAiSpeech();
-            const a = new Audio(wavUrl);
-            activeAudioEl = a;
-            await a.play();
-          } else {
-            alert("Không tạo được âm thanh thử nghiệm. Bạn vui lòng kiểm tra lại kết nối hoặc cấu hình API Key nâng cao nhé!");
-          }
+          await playVoicePreviewWithFallback(sampleText, chosenVoice);
         } catch (_) {
         } finally {
           // Khôi phục state cũ nếu người dùng chỉ nghe thử mà chưa bấm "Lưu cài đặt"
@@ -6537,16 +6689,22 @@ QUY TẮC:
     }
 
     [el.btnCloseApiModal, el.btnCancelApiModal].forEach(b => {
-      if (b) b.addEventListener("click", () => el.apiConfigModal?.classList.remove("open"));
+      if (b) {
+        b.addEventListener("click", () => {
+          stopPreviewSpeechIfOutsideRoom();
+          el.apiConfigModal?.classList.remove("open");
+        });
+      }
     });
     if (el.btnSaveApiModal) {
       el.btnSaveApiModal.addEventListener("click", () => {
         state.ttsEngine = el.ttsEngineSelect ? el.ttsEngineSelect.value : "gemini_studio";
         state.ttsProvider = mapEngineToTtsProvider(state.ttsEngine);
         state.studioVoice = el.studioVoiceSelect ? el.studioVoiceSelect.value : "auto";
+        if (qsVoiceSel) qsVoiceSel.value = state.studioVoice;
         state.sttEngine = el.sttEngineSelect ? el.sttEngineSelect.value : "gemini_audio";
         state.aiProvider = el.aiProviderSelect ? el.aiProviderSelect.value : "gemini";
-        state.geminiApiKey = el.geminiApiKeyInput ? el.geminiApiKeyInput.value.trim() : "";
+        state.geminiApiKey = el.geminiApiKeyInput ? sanitizeClientGeminiKey(el.geminiApiKeyInput.value) : "";
         state.elevenLabsApiKey = el.elevenLabsApiKeyInput ? el.elevenLabsApiKeyInput.value.trim() : "";
         const fptInputEl = document.getElementById("fptApiKeyInput");
         state.fptApiKey = fptInputEl ? fptInputEl.value.trim() : "";
@@ -6587,10 +6745,21 @@ QUY TẮC:
         refreshNavbarGamificationPills();
         el.apiConfigModal?.classList.remove("open");
 
-        // Nếu đang ở trong phòng phỏng vấn, đọc lại ngay câu hiện tại bằng giọng Studio mới!
-        if (state.currentView === "interview" && state.lastAiSpokenText) {
-          unlockAudioPlayback();
-          speakMentorText(state.lastAiSpokenText);
+        // Nếu đang ở trong phòng phỏng vấn, cập nhật tên Mentor & đọc lại câu hiện tại bằng giọng mới!
+        if (state.currentView === "interview") {
+          const updatedMentor = getActiveMentor();
+          if (el.mentorNameLabel) {
+            el.mentorNameLabel.textContent =
+              state.selectedLang === "en"
+                ? updatedMentor.nameEn || updatedMentor.name
+                : state.selectedLang === "zh"
+                ? updatedMentor.nameZh || updatedMentor.name
+                : updatedMentor.name;
+          }
+          if (state.lastAiSpokenText) {
+            unlockAudioPlayback();
+            speakMentorText(state.lastAiSpokenText);
+          }
         }
       });
     }
@@ -6882,7 +7051,12 @@ QUY TẮC:
     [el.quickStartModal, el.historyModal, el.apiConfigModal, el.teacherStudentModal, el.teacherAuthModal, el.authChoiceModal].forEach(overlay => {
       if (!overlay) return;
       overlay.addEventListener("click", e => {
-        if (e.target === overlay) overlay.classList.remove("open");
+        if (e.target === overlay) {
+          if (overlay === el.quickStartModal || overlay === el.apiConfigModal) {
+            stopPreviewSpeechIfOutsideRoom();
+          }
+          overlay.classList.remove("open");
+        }
       });
     });
   }
@@ -7661,7 +7835,8 @@ QUY TẮC:
           const url = await fetchGeminiStudioAudioUrl(
             prepareCleanSpokenScript(sampleText, state.selectedLang),
             state.selectedLang,
-            state.selectedLevel
+            state.selectedLevel,
+            state.studioVoice
           );
           if (url) {
             const audio = new Audio(url);
@@ -7761,6 +7936,12 @@ QUY TẮC:
         .filter(Boolean)
         .join("\n\n");
     }
+
+    window.__setLiveEngineMutedForTts = muted => {
+      if (liveEngine && liveEngine.isConnected) {
+        liveEngine.setMuted(Boolean(muted));
+      }
+    };
 
     window.__syncLiveQuestionContext = () => {
       // Khởi tạo bộ tích lũy văn bản của câu hỏi hiện tại từ ô nhập (nếu có nháp trước đó)
@@ -7871,10 +8052,11 @@ QUY TẮC:
             }
             if (aiText && el.chatStream) {
               const bubble = document.createElement("div");
-              bubble.className = "chat-msg msg-ai";
-              bubble.innerHTML = `<div class="chat-msg-meta"><strong>⚡ ${
+              bubble.className = "chat-msg chat-msg-ai";
+              const liveWho = escapeHtml(
                 el.mentorNameLabel ? el.mentorNameLabel.textContent.trim() : "AI Mentor"
-              } (Live)</strong></div><div class="chat-msg-body"></div>`;
+              );
+              bubble.innerHTML = `<div class="chat-msg-meta"><span class="msg-role-badge">⚡ <span>${liveWho} (Live)</span></span></div><div class="chat-msg-body" style="white-space:pre-line;"></div>`;
               bubble.querySelector(".chat-msg-body").textContent = aiText;
               el.chatStream.appendChild(bubble);
               el.chatStream.scrollTop = el.chatStream.scrollHeight;

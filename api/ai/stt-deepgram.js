@@ -4,7 +4,7 @@
  * Tối ưu cho thuật ngữ Logistics (FOB, CIF, FEFO, B/L, C/O Form E, DEM/DET, WMS, OTIF...) và trình duyệt iOS Safari.
  */
 
-import { enforceRateLimit } from "../_rate-limit.js";
+import { enforceRateLimit, sanitizeHeaderApiKey, redactSecrets } from "../_rate-limit.js";
 
 const DEFAULT_LOGISTICS_KEYTERMS = [
   "FOB",
@@ -62,12 +62,12 @@ export default async function handler(req, res) {
 
   try {
     const body = typeof req.body === "string" ? JSON.parse(req.body) : req.body || {};
-    const deepgramKey = (
+    const deepgramKey = sanitizeHeaderApiKey(
       req.headers["x-deepgram-api-key"] ||
-      body.deepgramApiKey ||
-      process.env.DEEPGRAM_API_KEY ||
-      ""
-    ).trim();
+        body.deepgramApiKey ||
+        process.env.DEEPGRAM_API_KEY ||
+        ""
+    );
 
     if (!deepgramKey) {
       return res.status(400).json({
@@ -126,7 +126,7 @@ export default async function handler(req, res) {
       return res.status(dgResp.status).json({
         ok: false,
         error: "DEEPGRAM_API_ERROR",
-        details: errText.slice(0, 400)
+        details: redactSecrets(errText, 400)
       });
     }
 
@@ -144,7 +144,7 @@ export default async function handler(req, res) {
     return res.status(500).json({
       ok: false,
       error: "INTERNAL_DEEPGRAM_ERROR",
-      message: err?.message || String(err)
+      message: redactSecrets(err?.message || String(err), 400)
     });
   }
 }

@@ -4,7 +4,7 @@
  * Giúp toàn bộ sinh viên tự động được kích hoạt chế độ "AI Voice Studio (Gemini 4 Live & 3.8)" ngay khi mở trang!
  */
 
-import { resolveGeminiKeyPool } from "../_rate-limit.js";
+import { resolveGeminiKeyPool, sanitizeHeaderApiKey } from "../_rate-limit.js";
 
 export default async function handler(req, res) {
   res.setHeader("Access-Control-Allow-Origin", "*");
@@ -17,15 +17,9 @@ export default async function handler(req, res) {
 
   const geminiPool = resolveGeminiKeyPool(req);
   const hasServerKey = geminiPool.length > 0;
-  const hasElevenLabsKey = Boolean(
-    process.env.ELEVENLABS_API_KEY && process.env.ELEVENLABS_API_KEY.trim()
-  );
-  const hasFptAiKey = Boolean(
-    process.env.FPT_AI_API_KEY && process.env.FPT_AI_API_KEY.trim()
-  );
-  const hasDeepgramKey = Boolean(
-    process.env.DEEPGRAM_API_KEY && process.env.DEEPGRAM_API_KEY.trim()
-  );
+  const hasElevenLabsKey = Boolean(sanitizeHeaderApiKey(process.env.ELEVENLABS_API_KEY || ""));
+  const hasFptAiKey = Boolean(sanitizeHeaderApiKey(process.env.FPT_AI_API_KEY || ""));
+  const hasDeepgramKey = Boolean(sanitizeHeaderApiKey(process.env.DEEPGRAM_API_KEY || ""));
 
   const hasCustomPasscode = Boolean(
     (process.env.LECTURER_PASSCODE && process.env.LECTURER_PASSCODE.trim()) ||

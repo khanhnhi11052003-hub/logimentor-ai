@@ -4,7 +4,12 @@
  * Tương thích chuẩn Serverless Function (Vercel / Next.js Pages API / Node HTTP).
  */
 
-import { enforceRateLimit, sanitizeUntrustedText, resolveGeminiKeyPool } from "../_rate-limit.js";
+import {
+  enforceRateLimit,
+  sanitizeUntrustedText,
+  resolveGeminiKeyPool,
+  redactSecrets
+} from "../_rate-limit.js";
 
 const LOGISTICS_SCORING_SYSTEM_PROMPT = `Bạn là một Giám đốc Tuyển dụng & Chuyên gia cấp cao ngành Logistics & Chuỗi cung ứng với 15 năm kinh nghiệm.
 Nhiệm vụ của bạn là chấm điểm buổi phỏng vấn của ứng viên một cách khách quan, sắc bén, bám sát thực tế vận hành tại Việt Nam và quốc tế.
@@ -375,6 +380,7 @@ export default async function handler(req, res) {
           break;
         } catch (e) {
           lastErrText = `${cfg.model}: ${e?.message || String(e)}`;
+          if (geminiKeys.length > 1) continue;
           break;
         }
       }
@@ -384,7 +390,7 @@ export default async function handler(req, res) {
     if (!geminiResp || !geminiResp.ok) {
       return res.status(geminiResp ? geminiResp.status : 500).json({
         error: "Gemini API request failed",
-        details: lastErrText
+        details: redactSecrets(lastErrText, 500)
       });
     }
 
@@ -404,7 +410,7 @@ export default async function handler(req, res) {
   } catch (err) {
     return res.status(500).json({
       error: "Internal Scoring Engine Error",
-      message: err?.message || String(err)
+      message: redactSecrets(err?.message || String(err), 400)
     });
   }
 }

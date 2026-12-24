@@ -8546,3 +8546,20 @@ html[data-theme="dark"] .term-def-box strong {
 html[data-theme="dark"] .term-def-box .term-def-sub {
   color: #94A3B8 !important;
 }
+
+/* Dark Mode contrast for SVG 4-Axis Radar & Score Journey Charts */
+html[data-theme="dark"] .radar-grid-ring,
+html[data-theme="dark"] .journey-grid-line {
+  stroke: rgba(148, 163, 184, 0.24) !important;
+}
+html[data-theme="dark"] .radar-axis-line {
+  stroke: rgba(148, 163, 184, 0.34) !important;
+}
+html[data-theme="dark"] .radar-axis-label,
+html[data-theme="dark"] .journey-score-label {
+  fill: #F1F5F9 !important;
+}
+html[data-theme="dark"] .journey-x-label,
+html[data-theme="dark"] .journey-y-label {
+  fill: #94A3B8 !important;
+}

@@ -8,7 +8,12 @@
  *   3. Warm Serverless Cache (LRU 48 mục) giúp lớp 40+ sinh viên phát câu hỏi chuẩn tức thì (< 50ms, 0 quota).
  */
 
-import { enforceRateLimit } from "../_rate-limit.js";
+import {
+  enforceRateLimit,
+  resolveGeminiKeyPool,
+  sanitizeHeaderApiKey,
+  redactSecrets
+} from "../_rate-limit.js";
 
 const ALLOWED_VOICES = new Set([
   "Aoede",
@@ -478,31 +483,22 @@ export default async function handler(req, res) {
 
   try {
     const body = typeof req.body === "string" ? JSON.parse(req.body) : req.body || {};
-    const rawPool = [
-      req.headers["x-gemini-api-key"],
-      body.apiKey,
-      process.env.GEMINI_API_KEY,
-      process.env.GOOGLE_API_KEY,
-      process.env.GEMINI_API_KEY_2,
-      process.env.GEMINI_API_KEY_3,
-      ...(String(process.env.GEMINI_API_KEYS || "").split(","))
-    ];
-    const geminiKeys = [...new Set(rawPool.map(k => String(k || "").trim()).filter(Boolean))];
+    const geminiKeys = resolveGeminiKeyPool(req, body);
     const apiKey = geminiKeys[0] || "";
 
-    const elevenKey = (
+    const elevenKey = sanitizeHeaderApiKey(
       req.headers["x-elevenlabs-api-key"] ||
-      body.elevenLabsApiKey ||
-      process.env.ELEVENLABS_API_KEY ||
-      ""
-    ).trim();
+        body.elevenLabsApiKey ||
+        process.env.ELEVENLABS_API_KEY ||
+        ""
+    );
 
-    const fptKey = (
+    const fptKey = sanitizeHeaderApiKey(
       req.headers["x-fpt-api-key"] ||
-      body.fptApiKey ||
-      process.env.FPT_AI_API_KEY ||
-      ""
-    ).trim();
+        body.fptApiKey ||
+        process.env.FPT_AI_API_KEY ||
+        ""
+    );
 
     if (!apiKey && !elevenKey && !fptKey) {
       return res.status(400).json({
@@ -690,12 +686,12 @@ export default async function handler(req, res) {
 
     return res.status(lastStatus).json({
       error: "TTS_ALL_PROVIDERS_FAILED",
-      details: lastErrorText.slice(0, 600)
+      details: redactSecrets(lastErrorText, 600)
     });
   } catch (err) {
     return res.status(500).json({
       error: "INTERNAL_TTS_ERROR",
-      message: err?.message || String(err)
+      message: redactSecrets(err?.message || String(err), 400)
     });
   }
 }

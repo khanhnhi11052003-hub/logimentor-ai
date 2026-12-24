@@ -11,6 +11,7 @@ import {
   enforceRateLimit,
   sanitizeUntrustedText,
   resolveGeminiKeyPool,
+  redactSecrets,
   ANTI_PROMPT_INJECTION_CLAUSE
 } from "../_rate-limit.js";
 
@@ -239,6 +240,7 @@ NHIỆM VỤ:
           return res.status(200).json(parsed);
         } catch (loopErr) {
           lastErr = loopErr?.message || String(loopErr);
+          if (geminiKeys.length > 1) continue;
           break;
         }
       }
@@ -246,12 +248,12 @@ NHIỆM VỤ:
 
     return res.status(lastStatus).json({
       error: "GEMINI_VOICE_TURN_FAILED",
-      details: lastErr.slice(0, 500)
+      details: redactSecrets(lastErr, 500)
     });
   } catch (err) {
     return res.status(500).json({
       error: "INTERNAL_VOICE_TURN_ERROR",
-      message: err?.message || String(err)
+      message: redactSecrets(err?.message || String(err), 400)
     });
   }
 }

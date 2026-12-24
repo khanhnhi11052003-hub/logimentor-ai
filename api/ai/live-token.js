@@ -13,6 +13,7 @@ import {
   enforceRateLimit,
   sanitizeUntrustedText,
   resolveGeminiKeyPool,
+  redactSecrets,
   ANTI_PROMPT_INJECTION_CLAUSE
 } from "../_rate-limit.js";
 
@@ -219,6 +220,7 @@ export default async function handler(req, res) {
           break;
         } catch (err) {
           lastError = `${modelName}: ${err?.message || String(err)}`;
+          if (geminiKeys.length > 1) continue;
           break;
         }
       }
@@ -227,13 +229,13 @@ export default async function handler(req, res) {
     return res.status(lastStatus).json({
       ok: false,
       error: "LIVE_TOKEN_FAILED",
-      details: lastError.slice(0, 500)
+      details: redactSecrets(lastError, 500)
     });
   } catch (err) {
     return res.status(500).json({
       ok: false,
       error: "INTERNAL_LIVE_TOKEN_ERROR",
-      message: err?.message || String(err)
+      message: redactSecrets(err?.message || String(err), 400)
     });
   }
 }

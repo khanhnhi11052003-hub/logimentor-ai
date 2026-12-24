@@ -153,17 +153,62 @@ export function sanitizeUntrustedText(input, maxLen = 4000) {
     .slice(0, maxLen);
 }
 
+export function extractGeminiKeysFromRaw(raw) {
+  const str = String(raw ?? "").trim();
+  if (!str) return [];
+
+  // Tự động trích xuất đúng mã khóa ngay cả khi người dùng dán nhầm cả câu lệnh curl hoặc cặp KEY="VALUE"
+  const explicitMatches = str.match(/(?:AIza[0-9A-Za-z_-]{20,80}|AQ\.[0-9A-Za-z._-]{20,160})/g);
+  if (explicitMatches && explicitMatches.length > 0) {
+    return explicitMatches;
+  }
+
+  return str
+    .split(/[,;\r\n]+/)
+    .map(part =>
+      part
+        .trim()
+        .replace(/^(?:x-goog-api-key|gemini_api_key\w*|google_api_key)\s*[:=]\s*/i, "")
+        .replace(/^['"`]+|['"`]+$/g, "")
+        .trim()
+    )
+    .filter(token => /^[\x21-\x7E]{16,180}$/.test(token) && !/^(?:curl|https?:\/\/)/i.test(token));
+}
+
+export function sanitizeHeaderApiKey(raw) {
+  const str = String(raw ?? "")
+    .replace(/[\r\n]+/g, " ")
+    .trim()
+    .replace(/^(?:xi-api-key|api-key|authorization|bearer|token)\s*[:=]?\s*/i, "")
+    .replace(/^['"`]+|['"`]+$/g, "")
+    .trim();
+  return /^[\x21-\x7E]{10,220}$/.test(str) ? str : "";
+}
+
+export function redactSecrets(input, maxLen = 500) {
+  return String(input ?? "")
+    .replace(/(?:AIza[0-9A-Za-z_-]{10,}|AQ\.[0-9A-Za-z._-]{10,}|sk_[0-9A-Za-z_-]{10,})/g, "[REDACTED_KEY]")
+    .replace(/(x-goog-api-key|xi-api-key|api-key|authorization)\s*[:=]\s*[^\s'"\\]+/gi, "$1: [REDACTED]")
+    .slice(0, maxLen);
+}
+
 export function resolveGeminiKeyPool(req = null, body = null) {
-  const rawPool = [
+  const rawSources = [
     req?.headers?.["x-gemini-api-key"],
     body?.apiKey,
     process.env.GEMINI_API_KEY,
     process.env.GOOGLE_API_KEY,
     process.env.GEMINI_API_KEY_2,
     process.env.GEMINI_API_KEY_3,
-    ...String(process.env.GEMINI_API_KEYS || "").split(",")
+    process.env.GEMINI_API_KEYS
   ];
-  return [...new Set(rawPool.map(k => String(k || "").trim()).filter(Boolean))];
+  const extracted = [];
+  for (const src of rawSources) {
+    for (const k of extractGeminiKeysFromRaw(src)) {
+      extracted.push(k);
+    }
+  }
+  return [...new Set(extracted)];
 }
 
 export const ANTI_PROMPT_INJECTION_CLAUSE = `

@@ -15,8 +15,8 @@
     const ctx = c.getContext("2d");
     const grad = ctx.createRadialGradient(size / 2, size / 2, 0, size / 2, size / 2, size / 2);
     grad.addColorStop(0.0, "rgba(255, 255, 255, 1.0)");
-    grad.addColorStop(0.28, "rgba(180, 242, 255, 0.88)");
-    grad.addColorStop(0.62, "rgba(73, 185, 213, 0.34)");
+    grad.addColorStop(0.30, "rgba(195, 246, 255, 0.94)");
+    grad.addColorStop(0.65, "rgba(73, 185, 213, 0.44)");
     grad.addColorStop(1.0, "rgba(20, 43, 74, 0.0)");
     ctx.fillStyle = grad;
     ctx.fillRect(0, 0, size, size);
@@ -183,20 +183,20 @@
             targetPos[i3 + 2] = (Math.random() - 0.5) * 7.5;
 
             const nx = Math.max(0, Math.min(1, (gp.x + worldWordWidth / 2) / worldWordWidth));
-            const whiteRatio = isMobile ? 0.16 : 0.42;
+            const whiteRatio = isMobile ? 0.24 : 0.46;
             if (Math.random() < whiteRatio) {
-              // Trên mobile hạ độ chói trắng xuống xanh băng dịu mắt tránh lóa OLED
+              // Trên mobile tăng nhẹ ánh xanh băng dịu mắt để chữ sáng rõ mà không lóa OLED
               if (isMobile) {
-                colors[i3] = 0.72; colors[i3 + 1] = 0.86; colors[i3 + 2] = 0.96;
+                colors[i3] = 0.84; colors[i3 + 1] = 0.93; colors[i3 + 2] = 0.99;
               } else {
-                colors[i3] = 0.95; colors[i3 + 1] = 0.97; colors[i3 + 2] = 0.99;
+                colors[i3] = 0.97; colors[i3 + 1] = 0.99; colors[i3 + 2] = 1.0;
               }
             } else {
               // Cyan (#49B9D5) -> Blue (#2877C7)
-              const toneScale = isMobile ? 0.76 : 1.0;
-              colors[i3] = (0.286 + (0.157 - 0.286) * nx * 0.65) * toneScale;
-              colors[i3 + 1] = (0.725 + (0.467 - 0.725) * nx * 0.65) * toneScale;
-              colors[i3 + 2] = (0.835 + (0.78 - 0.835) * nx * 0.65) * toneScale;
+              const toneScale = isMobile ? 0.88 : 1.05;
+              colors[i3] = Math.min(1.0, (0.286 + (0.157 - 0.286) * nx * 0.65) * toneScale);
+              colors[i3 + 1] = Math.min(1.0, (0.725 + (0.467 - 0.725) * nx * 0.65) * toneScale);
+              colors[i3 + 2] = Math.min(1.0, (0.835 + (0.78 - 0.835) * nx * 0.65) * toneScale);
             }
           } else {
             const ringAngle = Math.random() * Math.PI * 2;
@@ -274,11 +274,11 @@
         geometry.setAttribute("color", new THREE.BufferAttribute(colors, 3));
 
         const material = new THREE.PointsMaterial({
-          size: isMobile ? 1.85 : 3.0,
+          size: isMobile ? 2.15 : 3.25,
           map: createGlowSpriteTexture(THREE),
           vertexColors: true,
           transparent: true,
-          opacity: isMobile ? 0.72 : 0.92,
+          opacity: isMobile ? 0.78 : 0.95,
           depthWrite: false,
           blending: THREE.AdditiveBlending
         });
@@ -322,13 +322,13 @@
           }
           posAttr.needsUpdate = true;
 
-          const baseSize = isMobile ? 1.85 : 3.0;
-          const pulseAmp = isMobile ? 0.45 : 1.2;
-          const glowBoost = animState.glowPulse * (pulseAmp + (isMobile ? 0.14 : 0.35) * Math.sin(elapsed * 4.5));
+          const baseSize = isMobile ? 2.15 : 3.25;
+          const pulseAmp = isMobile ? 0.65 : 1.45;
+          const glowBoost = animState.glowPulse * (pulseAmp + (isMobile ? 0.2 : 0.42) * Math.sin(elapsed * 4.5));
           material.size = baseSize + glowBoost;
           material.opacity = isMobile
-            ? Math.min(0.76, 0.64 + animState.glowPulse * 0.12)
-            : Math.min(0.96, 0.84 + animState.glowPulse * 0.12);
+            ? Math.min(0.86, 0.72 + animState.glowPulse * 0.14)
+            : Math.min(1.0, 0.88 + animState.glowPulse * 0.12);
 
           rootGroup.rotation.y = animState.introRotationY + Math.sin(elapsed * 0.4) * 0.12 + smoothMouseX * 0.16;
           rootGroup.rotation.x = Math.cos(elapsed * 0.3) * 0.04 - smoothMouseY * 0.1;

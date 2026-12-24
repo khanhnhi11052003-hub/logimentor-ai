@@ -2735,7 +2735,7 @@
         const headers = { "Content-Type": "application/json" };
         if (state.geminiApiKey) headers["x-gemini-api-key"] = state.geminiApiKey;
         const turnCtrl = new AbortController();
-        const turnTimer = setTimeout(() => turnCtrl.abort(), shouldAttachAudio ? 14000 : 10500);
+        const turnTimer = setTimeout(() => turnCtrl.abort(), shouldAttachAudio ? 15000 : 12500);
         try {
           const resp = await fetch("/api/ai/voice-turn", {
             method: "POST",

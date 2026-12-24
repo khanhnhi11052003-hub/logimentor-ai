@@ -12,6 +12,7 @@ import {
   sanitizeUntrustedText,
   resolveGeminiKeyPool,
   redactSecrets,
+  callGeminiInteractionsJson,
   ANTI_PROMPT_INJECTION_CLAUSE
 } from "../_rate-limit.js";
 
@@ -164,18 +165,55 @@ NHIỆM VỤ:
     const hardenedSystemPrompt = `${systemPrompt}\n${ANTI_PROMPT_INJECTION_CLAUSE}`;
 
     const candidateConfigs = [
-      { model: "gemini-3.5-flash-lite", thinkingConfig: { thinkingLevel: "MINIMAL" } },
-      { model: "gemini-3.8-flash", thinkingConfig: { thinkingLevel: "LOW" } },
-      { model: "gemini-3.6-flash", thinkingConfig: { thinkingLevel: "LOW" } },
-      { model: "gemini-2.5-flash" }
+      { api: "generateContent", model: "gemini-3.5-flash-lite", thinkingConfig: { thinkingLevel: "MINIMAL" } },
+      { api: "interactions", model: "gemini-4-hydrogen" },
+      { api: "generateContent", model: "gemini-3.8-flash", thinkingConfig: { thinkingLevel: "LOW" } },
+      { api: "generateContent", model: "gemini-3.6-flash", thinkingConfig: { thinkingLevel: "LOW" } }
     ];
     let lastErr = "";
     let lastStatus = 500;
+    const serializedUserPayload = parts.find(p => typeof p.text === "string")?.text || "";
 
     for (const cfg of candidateConfigs) {
+      if (cfg.api === "interactions" && hasAudioPart) {
+        continue;
+      }
       for (let keyIdx = 0; keyIdx < geminiKeys.length; keyIdx++) {
         const activeKey = geminiKeys[keyIdx];
         try {
+          if (cfg.api === "interactions") {
+            const interRes = await callGeminiInteractionsJson({
+              apiKey: activeKey,
+              model: cfg.model,
+              systemInstruction: hardenedSystemPrompt,
+              userText: serializedUserPayload,
+              schema: VOICE_TURN_SCHEMA,
+              timeoutMs: 7000
+            });
+            if (!interRes.ok) {
+              lastStatus = interRes.status;
+              lastErr = interRes.error;
+              const isInvalidKey400 =
+                interRes.status === 400 && /API_KEY_INVALID|API key not valid/i.test(lastErr);
+              if (
+                interRes.status === 429 ||
+                interRes.status === 401 ||
+                interRes.status === 403 ||
+                isInvalidKey400
+              ) {
+                continue;
+              }
+              break;
+            }
+            const parsed = JSON.parse(interRes.rawJson);
+            if (!parsed.transcript || !String(parsed.transcript).trim()) {
+              parsed.transcript = String(draftText || "").trim();
+            }
+            if (alreadyAskedFollowup) parsed.needs_followup = false;
+            res.setHeader("X-VoiceTurn-Model", cfg.model);
+            return res.status(200).json(parsed);
+          }
+
           const genConfig = {
             maxOutputTokens: hasAudioPart ? 768 : 384,
             responseMimeType: "application/json",
@@ -189,7 +227,7 @@ NHIỆM VỤ:
             `https://generativelanguage.googleapis.com/v1beta/models/${cfg.model}:generateContent`,
             {
               method: "POST",
-              signal: AbortSignal.timeout(hasAudioPart ? 11000 : 7500),
+              signal: AbortSignal.timeout(hasAudioPart ? 10000 : 5500),
               headers: {
                 "Content-Type": "application/json",
                 "x-goog-api-key": activeKey

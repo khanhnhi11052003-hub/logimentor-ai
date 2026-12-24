@@ -8,7 +8,8 @@ import {
   enforceRateLimit,
   sanitizeUntrustedText,
   resolveGeminiKeyPool,
-  redactSecrets
+  redactSecrets,
+  callGeminiInteractionsJson
 } from "../_rate-limit.js";
 
 const LOGISTICS_SCORING_SYSTEM_PROMPT = `Bạn là một Giám đốc Tuyển dụng & Chuyên gia cấp cao ngành Logistics & Chuỗi cung ứng với 15 năm kinh nghiệm.
@@ -316,12 +317,13 @@ export default async function handler(req, res) {
     );
 
     const candidateConfigs = [
-      { model: "gemini-3.5-flash-lite", thinkingConfig: { thinkingLevel: "MINIMAL" } },
-      { model: "gemini-3.8-flash", thinkingConfig: { thinkingLevel: "LOW" } },
-      { model: "gemini-3.6-flash", thinkingConfig: { thinkingLevel: "LOW" } },
-      { model: "gemini-2.5-flash" }
+      { api: "generateContent", model: "gemini-3.5-flash-lite", thinkingConfig: { thinkingLevel: "MINIMAL" } },
+      { api: "interactions", model: "gemini-4-hydrogen" },
+      { api: "generateContent", model: "gemini-3.8-flash", thinkingConfig: { thinkingLevel: "LOW" } },
+      { api: "generateContent", model: "gemini-3.6-flash", thinkingConfig: { thinkingLevel: "LOW" } }
     ];
-    let geminiResp = null;
+    let rawScoreJson = "";
+    let lastStatus = 500;
     let usedModel = "";
     let lastErrText = "";
 
@@ -329,6 +331,36 @@ export default async function handler(req, res) {
       let succeeded = false;
       for (const activeKey of geminiKeys) {
         try {
+          if (cfg.api === "interactions") {
+            const interRes = await callGeminiInteractionsJson({
+              apiKey: activeKey,
+              model: cfg.model,
+              systemInstruction: LOGISTICS_SCORING_SYSTEM_PROMPT,
+              userText: `Dữ liệu buổi phỏng vấn cần chấm điểm:\n${userPromptPayload}`,
+              schema: SCORE_SESSION_RESPONSE_SCHEMA,
+              timeoutMs: 18000
+            });
+            if (interRes.ok) {
+              rawScoreJson = interRes.rawJson;
+              usedModel = cfg.model;
+              succeeded = true;
+              break;
+            }
+            lastStatus = interRes.status;
+            lastErrText = `${cfg.model} (${interRes.status}): ${interRes.error}`;
+            const isInvalidKey400 =
+              interRes.status === 400 && /API_KEY_INVALID|API key not valid/i.test(lastErrText);
+            if (
+              interRes.status === 429 ||
+              interRes.status === 401 ||
+              interRes.status === 403 ||
+              isInvalidKey400
+            ) {
+              continue;
+            }
+            break;
+          }
+
           const genConfig = {
             maxOutputTokens: 8192,
             responseMimeType: "application/json",
@@ -336,11 +368,11 @@ export default async function handler(req, res) {
           };
           if (cfg.thinkingConfig) genConfig.thinkingConfig = cfg.thinkingConfig;
 
-          geminiResp = await fetch(
+          const geminiResp = await fetch(
             `https://generativelanguage.googleapis.com/v1beta/models/${cfg.model}:generateContent`,
             {
               method: "POST",
-              signal: AbortSignal.timeout(20000),
+              signal: AbortSignal.timeout(18000),
               headers: {
                 "Content-Type": "application/json",
                 "x-goog-api-key": activeKey
@@ -365,10 +397,19 @@ export default async function handler(req, res) {
           );
 
           if (geminiResp.ok) {
-            usedModel = cfg.model;
-            succeeded = true;
-            break;
+            const geminiData = await geminiResp.json();
+            rawScoreJson = (geminiData?.candidates?.[0]?.content?.parts || [])
+              .filter(p => !p.thought)
+              .map(p => p.text || "")
+              .join("")
+              .trim();
+            if (rawScoreJson) {
+              usedModel = cfg.model;
+              succeeded = true;
+              break;
+            }
           }
+          lastStatus = geminiResp.status;
           lastErrText = `${cfg.model} (${geminiResp.status}): ${await geminiResp.text()}`;
           const isInvalidKey400 =
             geminiResp.status === 400 && /API_KEY_INVALID|API key not valid/i.test(lastErrText);
@@ -390,20 +431,14 @@ export default async function handler(req, res) {
       if (succeeded) break;
     }
 
-    if (!geminiResp || !geminiResp.ok) {
-      return res.status(geminiResp ? geminiResp.status : 500).json({
+    if (!rawScoreJson) {
+      return res.status(lastStatus || 500).json({
         error: "Gemini API request failed",
         details: redactSecrets(lastErrText, 500)
       });
     }
 
-    const geminiData = await geminiResp.json();
-    const rawJson = (geminiData?.candidates?.[0]?.content?.parts || [])
-      .filter(p => !p.thought)
-      .map(p => p.text || "")
-      .join("")
-      .trim();
-    const parsedScoreReport = JSON.parse(rawJson);
+    const parsedScoreReport = JSON.parse(rawScoreJson);
 
     // Đảm bảo quy tắc số 3 (cheating_risk_level) luôn chính xác tuyệt đối theo proctoring_logs
     parsedScoreReport.cheating_risk_level = enforcedCheatingRisk;

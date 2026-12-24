@@ -190,7 +190,7 @@ function sleepMs(ms) {
 
 async function synthesizeGemini38Interactions({ apiKey, modelName, rawText, stylePrefix, voiceName }) {
   const endpoint = "https://generativelanguage.googleapis.com/v1beta/interactions";
-  const timeoutMs = modelName === "gemini-3.8-flash-tts" ? 9500 : 7500;
+  const timeoutMs = modelName === "gemini-3.8-flash-lite-tts" ? 6500 : 7500;
   const resp = await fetch(endpoint, {
     method: "POST",
     signal: AbortSignal.timeout(timeoutMs),
@@ -609,13 +609,12 @@ export default async function handler(req, res) {
       }
     }
 
-    // Nhánh 2: Chuỗi Gemini TTS chính (Ưu tiên bản đầy đủ 3.8 Flash TTS giàu ngữ điệu 6 thanh điệu tự nhiên -> 3.8 Flash-Lite TTS -> 2.5 Preview)
+    // Nhánh 2: Chuỗi Gemini 3.8 TTS qua Interactions API (Ưu tiên 3.8 Flash-Lite TTS tốc độ ổn định ~3.5-5.5s -> fallback 3.8 Flash TTS)
     // Hỗ trợ xoay vòng nhiều GEMINI_API_KEY (GEMINI_API_KEYS / GEMINI_API_KEY_2 / GEMINI_API_KEY_3) khi chạm 429/403
     if (geminiKeys.length > 0) {
       const geminiPlan = [
-        { type: "interactions", model: "gemini-3.8-flash-tts" },
         { type: "interactions", model: "gemini-3.8-flash-lite-tts" },
-        { type: "legacy", model: "gemini-2.5-flash-preview-tts" }
+        { type: "interactions", model: "gemini-3.8-flash-tts" }
       ];
 
       for (const step of geminiPlan) {

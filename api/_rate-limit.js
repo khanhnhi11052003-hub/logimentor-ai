@@ -192,6 +192,13 @@ export function redactSecrets(input, maxLen = 500) {
     .slice(0, maxLen);
 }
 
+const KEY_COOLDOWN_UNTIL = new Map();
+
+export function markGeminiKeyCooldown(apiKey, ttlMs = 90 * 1000) {
+  if (!apiKey) return;
+  KEY_COOLDOWN_UNTIL.set(apiKey, Date.now() + ttlMs);
+}
+
 export function resolveGeminiKeyPool(req = null, body = null) {
   const rawSources = [
     req?.headers?.["x-gemini-api-key"],
@@ -208,7 +215,17 @@ export function resolveGeminiKeyPool(req = null, body = null) {
       extracted.push(k);
     }
   }
-  return [...new Set(extracted)];
+  const unique = [...new Set(extracted)];
+  if (unique.length <= 1) return unique;
+  const now = Date.now();
+  const healthy = [];
+  const cooling = [];
+  for (const k of unique) {
+    const until = KEY_COOLDOWN_UNTIL.get(k) || 0;
+    if (until > now) cooling.push(k);
+    else healthy.push(k);
+  }
+  return [...healthy, ...cooling];
 }
 
 export function toJsonSchemaLower(schema) {

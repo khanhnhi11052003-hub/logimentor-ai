@@ -2238,7 +2238,7 @@
       const fetchChunkWithTimeout = chunkText =>
         Promise.race([
           fetchGeminiStudioAudioUrl(chunkText, lang, state.selectedLevel, state.studioVoice),
-          new Promise(resolve => setTimeout(() => resolve(null), 10500))
+          new Promise(resolve => setTimeout(() => resolve(null), 13500))
         ]);
 
       const firstChunkUrl = await fetchChunkWithTimeout(studioChunks[0]);

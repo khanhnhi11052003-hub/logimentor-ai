@@ -11,6 +11,7 @@ import {
   enforceRateLimit,
   sanitizeUntrustedText,
   resolveGeminiKeyPool,
+  markGeminiKeyCooldown,
   redactSecrets,
   callGeminiInteractionsJson,
   ANTI_PROMPT_INJECTION_CLAUSE
@@ -201,6 +202,7 @@ NHIỆM VỤ:
                 interRes.status === 403 ||
                 isInvalidKey400
               ) {
+                markGeminiKeyCooldown(activeKey, interRes.status === 429 ? 90 * 1000 : 30 * 60 * 1000);
                 continue;
               }
               break;
@@ -257,6 +259,7 @@ NHIỆM VỤ:
             const isInvalidKey400 =
               resp.status === 400 && /API_KEY_INVALID|API key not valid/i.test(lastErr);
             if (resp.status === 429 || resp.status === 401 || resp.status === 403 || isInvalidKey400) {
+              markGeminiKeyCooldown(activeKey, resp.status === 429 ? 90 * 1000 : 30 * 60 * 1000);
               continue;
             }
             // Với 503 (model quá tải tạm thời), nhảy ngay sang model kế tiếp thay vì thử lại cùng model đang nghẽn

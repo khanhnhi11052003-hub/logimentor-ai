@@ -7,7 +7,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;600;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="styles.css?v=20261223a" />
+  <link rel="stylesheet" href="styles.css?v=20261224a" />
 </head>
 <body>
 
@@ -678,7 +678,11 @@
 
       <div class="footer-bottom-bar">
         <span>&copy; 2026 LogiMentor AI — Nền Tảng Công Nghệ Giáo Dục Logistics Thực Chiến. Giữ toàn quyền.</span>
-        <span>Phát triển cho Cộng đồng Sinh viên Logistics Việt Nam</span>
+        <div class="footer-legal-links">
+          <button type="button" class="footer-legal-link-btn" id="btnOpenPrivacyModalFooter">Chính sách bảo mật &amp; Miễn trừ AI</button>
+          <span aria-hidden="true">·</span>
+          <span>Phát triển cho Cộng đồng Sinh viên Logistics Việt Nam</span>
+        </div>
       </div>
     </footer>
   </main>
@@ -1556,7 +1560,20 @@
         </div>
 
         <div class="qs-section-card">
-          <div class="qs-section-title">1. Cấp độ mục tiêu</div>
+          <div class="qs-section-title">1. Chuyên ngành luyện tập</div>
+          <select id="qsTrackSelect" class="clean-input">
+            <option value="tms">Vận tải &amp; Điều phối đội xe (TMS)</option>
+            <option value="wms">Kho bãi &amp; Tồn kho (WMS)</option>
+            <option value="last_mile">Giao hàng chặng cuối (Last-Mile)</option>
+            <option value="customs">Xuất nhập khẩu &amp; Hải quan (Customs)</option>
+            <option value="supply_chain">Chuỗi cung ứng (Supply Chain)</option>
+            <option value="logistics_ba">Logistics Business Analyst (BA)</option>
+            <option value="sales_logistics">Sales Logistics (Sea &amp; Air — Chuẩn DN)</option>
+          </select>
+        </div>
+
+        <div class="qs-section-card">
+          <div class="qs-section-title">2. Cấp độ mục tiêu</div>
           <div class="segmented-pills" id="qsLevelGroup">
             <button type="button" class="seg-pill" data-level="Intern/Fresher">
               <strong>Intern / Fresher</strong>
@@ -1571,7 +1588,7 @@
         </div>
 
         <div class="qs-section-card">
-          <div class="qs-section-title">2. Ngôn ngữ phỏng vấn</div>
+          <div class="qs-section-title">3. Ngôn ngữ phỏng vấn</div>
           <div class="segmented-pills" id="qsLangGroup">
             <button type="button" class="seg-pill active" data-lang="vi">
               <strong>Tiếng Việt</strong>
@@ -1586,7 +1603,22 @@
         </div>
 
         <div class="qs-section-card">
-          <div class="qs-section-title">3. Lộ trình vào bài</div>
+          <div class="qs-section-title">4. Giọng đọc AI Mentor</div>
+          <div class="qs-voice-picker-row">
+            <select id="qsStudioVoiceSelect" class="clean-input">
+              <option value="auto" selected>Tự động theo cấp độ (Fresher: Nữ · Junior/Senior: Nam)</option>
+              <option value="Aoede">Minh Anh — Giọng Nữ ấm áp, truyền cảm</option>
+              <option value="Kore">Thảo Vy — Giọng Nữ rõ nét, chuyên nghiệp</option>
+              <option value="Charon">Hoàng Nam — Giọng Nam điềm đạm, tự nhiên</option>
+              <option value="Orus">Quốc Bảo — Giọng Nam chững chạc, cấp Giám đốc</option>
+              <option value="Puck">Minh Khôi — Giọng Nam trẻ trung, linh hoạt</option>
+            </select>
+            <button type="button" class="btn-test-voice" id="btnQsTestVoice">🔊 Nghe thử</button>
+          </div>
+        </div>
+
+        <div class="qs-section-card">
+          <div class="qs-section-title">5. Lộ trình vào bài</div>
           <div class="segmented-pills cols-2" id="qsStartModeGroup">
             <button type="button" class="seg-pill active" data-start-mode="full">
               <strong>Trọn bộ 3 câu thực chiến</strong>
@@ -1594,6 +1626,19 @@
             <button type="button" class="seg-pill" data-start-mode="case_first">
               <strong>Vào thẳng Bảng Case Study</strong>
             </button>
+          </div>
+        </div>
+
+        <div class="qs-consent-card" id="qsConsentCard">
+          <label class="qs-consent-label" for="qsPrivacyConsentChk">
+            <input type="checkbox" id="qsPrivacyConsentChk" />
+            <span>
+              Tôi đồng ý cho phép lưu thông tin phiên luyện tập (họ tên, MSSV, điểm số) phục vụ học tập và xử lý giọng nói/văn bản qua AI theo
+              <button type="button" class="inline-legal-link" id="btnOpenPrivacyModalQs">Chính sách bảo mật &amp; Miễn trừ AI</button>.
+            </span>
+          </label>
+          <div class="qs-consent-error" id="qsConsentErrorMsg" style="display:none;">
+            ⚠ Vui lòng tích đồng ý chính sách xử lý dữ liệu trước khi bắt đầu luyện tập.
           </div>
         </div>
       </div>
@@ -1970,6 +2015,52 @@
     </div>
   </div>
 
+  <!-- ============================================================================
+       MODAL 6: CHÍNH SÁCH BẢO MẬT & MIỄN TRỪ TRÁCH NHIỆM AI
+       ============================================================================ -->
+  <div class="modal-overlay" id="privacyPolicyModal">
+    <div class="modal-dialog" style="max-width:620px;">
+      <div class="modal-head">
+        <div>
+          <span class="qs-badge">PHÁP LÝ &amp; QUYỀN RIÊNG TƯ</span>
+          <h3 class="modal-title">Chính Sách Bảo Mật &amp; Miễn Trừ Trách Nhiệm AI</h3>
+        </div>
+        <button type="button" class="modal-close-btn" id="btnClosePrivacyModal" aria-label="Đóng">✕</button>
+      </div>
+
+      <div class="modal-body-scroll privacy-modal-body">
+        <div class="privacy-section-box">
+          <h4>1. Dữ liệu thu thập &amp; mục đích sử dụng</h4>
+          <p>LogiMentor AI chỉ thu thập thông tin phục vụ học tập gồm: Họ tên, MSSV, Email, Mã lớp, văn bản câu trả lời, điểm số đánh giá STAR và log giám sát phòng thi (chuyển tab / dán văn bản). Dữ liệu giúp sinh viên theo dõi tiến bộ và Giảng viên hỗ trợ lớp học phần.</p>
+        </div>
+
+        <div class="privacy-section-box">
+          <h4>2. Bảo vệ giọng nói &amp; không lưu ghi âm vĩnh viễn</h4>
+          <p>Bản ghi âm giọng nói khi sinh viên dùng Micro chỉ được truyền tạm thời để phiên âm thành văn bản và sinh lời đáp của AI Mentor. Hệ thống <strong>không lưu trữ file ghi âm giọng nói vĩnh viễn</strong> trên cơ sở dữ liệu lớp học.</p>
+        </div>
+
+        <div class="privacy-section-box">
+          <h4>3. Xử lý qua hạ tầng AI &amp; Cloud bên thứ ba</h4>
+          <p>Nhằm cung cấp giọng đọc và chấm điểm thông minh, văn bản/âm thanh tạm thời được xử lý qua các API tiêu chuẩn quốc tế (Google Gemini, Vercel, Supabase). Sinh viên không nên đọc hoặc nhập thông tin nhạy cảm cá nhân ngoài phạm vi bài phỏng vấn (CCCD, mật khẩu, số thẻ ngân hàng).</p>
+        </div>
+
+        <div class="privacy-section-box">
+          <h4>4. Miễn trừ trách nhiệm chấm điểm AI</h4>
+          <p>Mọi nhận xét, gợi ý và điểm số do AI sinh ra chỉ mang tính chất <strong>tham khảo luyện tập học thuật</strong>. Trong các học phần chính thức, <strong>Giảng viên là người quyết định điểm số cuối cùng</strong> và có quyền hiệu chỉnh trực tiếp trên Cổng Giảng viên.</p>
+        </div>
+
+        <div class="privacy-section-box">
+          <h4>5. Dữ liệu chứng từ giả định &amp; Quyền xóa dữ liệu</h4>
+          <p>Các bộ chứng từ (Invoice, B/L, AWB, C/O, Quotation) trên hệ thống đều được ẩn danh/giả định phục vụ đào tạo. Sinh viên có thể xóa toàn bộ lịch sử cục bộ bất kỳ lúc nào tại mục <em>Lịch sử luyện tập → Xóa tất cả</em> hoặc liên hệ <strong>support@logimentor-ai.edu.vn</strong> để yêu cầu xóa dữ liệu lớp.</p>
+        </div>
+      </div>
+
+      <div class="modal-footer">
+        <button type="button" class="btn-primary-cta" id="btnAcceptPrivacyModal">Đã hiểu &amp; Đóng</button>
+      </div>
+    </div>
+  </div>
+
   <!-- 3D Particles (Three.js UMD) + Scroll Animations (GSAP + ScrollTrigger) + Smooth Scroll (Lenis) -->
   <script src="https://cdn.jsdelivr.net/npm/three@0.147.0/build/three.min.js" defer></script>
   <script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/gsap.min.js" defer></script>
@@ -1982,7 +2073,7 @@
 
   <script src="data.js?v=20261221d"></script>
   <script src="live-voice.js?v=20261215i"></script>
-  <script src="app.js?v=20261223b"></script>
+  <script src="app.js?v=20261224a"></script>
   <script src="hero-particles.js?v=20261223a" defer></script>
 </body>
 </html>

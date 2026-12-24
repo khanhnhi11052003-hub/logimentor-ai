@@ -951,10 +951,24 @@
       }
     }
     const prof = state.studentProfile || {};
-    if (el.qsStudentName) el.qsStudentName.value = prof.name || "";
-    if (el.qsStudentMssv) el.qsStudentMssv.value = prof.mssv || "";
-    if (el.qsStudentEmail) el.qsStudentEmail.value = prof.email || "";
-    if (el.qsClassCode) el.qsClassCode.value = prof.classCode || "LOGI-K22A";
+    if (el.qsStudentName && !el.qsStudentName.value) el.qsStudentName.value = prof.name || "";
+    if (el.qsStudentMssv && !el.qsStudentMssv.value) el.qsStudentMssv.value = prof.mssv || "";
+    if (el.qsStudentEmail && !el.qsStudentEmail.value) el.qsStudentEmail.value = prof.email || "";
+    if (el.qsClassCode && !el.qsClassCode.value) el.qsClassCode.value = prof.classCode || "LOGI-K22A";
+    const qsTrackSel = document.getElementById("qsTrackSelect");
+    if (qsTrackSel) qsTrackSel.value = state.selectedTrackId;
+    const qsVoiceSel = document.getElementById("qsStudioVoiceSelect");
+    if (qsVoiceSel) qsVoiceSel.value = state.studioVoice || "auto";
+    const qsConsentChk = document.getElementById("qsPrivacyConsentChk");
+    if (qsConsentChk) {
+      try {
+        qsConsentChk.checked = localStorage.getItem("logimentor_privacy_consent_v1") === "1";
+      } catch (_) {}
+    }
+    const qsConsentCard = document.getElementById("qsConsentCard");
+    const qsConsentErr = document.getElementById("qsConsentErrorMsg");
+    if (qsConsentCard) qsConsentCard.classList.remove("has-error");
+    if (qsConsentErr) qsConsentErr.style.display = "none";
     if (el.quickStartModal) el.quickStartModal.classList.add("open");
     // Không tự động gọi TTS khi mới mở Modal để tránh đốt quota & đụng luồng song song khi bấm Bắt đầu
   }
@@ -6049,8 +6063,118 @@ QUY TẮC:
     [el.btnCloseQuickStart, el.btnCancelQuickStart].forEach(b => {
       if (b) b.addEventListener("click", () => el.quickStartModal?.classList.remove("open"));
     });
+
+    const qsTrackSel = document.getElementById("qsTrackSelect");
+    if (qsTrackSel) {
+      qsTrackSel.addEventListener("change", () => {
+        const chosenTrackId = qsTrackSel.value;
+        if (chosenTrackId && chosenTrackId !== state.selectedTrackId) {
+          openQuickStartModal(chosenTrackId);
+        }
+      });
+    }
+
+    const qsVoiceSel = document.getElementById("qsStudioVoiceSelect");
+    if (qsVoiceSel) {
+      qsVoiceSel.addEventListener("change", () => {
+        const chosenVoice = qsVoiceSel.value || "auto";
+        state.studioVoice = chosenVoice;
+        if (el.studioVoiceSelect) el.studioVoiceSelect.value = chosenVoice;
+        try {
+          sessionStorage.setItem("logimentor_studio_voice", chosenVoice);
+          localStorage.setItem("logimentor_studio_voice", chosenVoice);
+        } catch (_) {}
+      });
+    }
+
+    const btnQsTestVoice = document.getElementById("btnQsTestVoice");
+    if (btnQsTestVoice) {
+      btnQsTestVoice.addEventListener("click", async () => {
+        unlockAudioPlayback();
+        const chosenVoice = qsVoiceSel ? qsVoiceSel.value : state.studioVoice;
+        state.studioVoice = chosenVoice || "auto";
+        if (el.studioVoiceSelect) el.studioVoiceSelect.value = state.studioVoice;
+        const origLabel = btnQsTestVoice.textContent;
+        btnQsTestVoice.textContent = "⏳ Đang phát...";
+        btnQsTestVoice.disabled = true;
+        try {
+          const isEn = state.selectedLang === "en";
+          const isZh = state.selectedLang === "zh";
+          const sampleText = isEn
+            ? "Hello! I am your Logistics AI Mentor. Let's practice together."
+            : isZh
+            ? "您好！我是您的物流 AI 面试导师，我们开始练习吧！"
+            : "Chào bạn! Mình là AI Mentor ngành hậu cần. Mình cùng bắt đầu luyện phỏng vấn nhé!";
+          const audioUrl = await fetchGeminiStudioAudioUrl(
+            sampleText,
+            state.selectedLang,
+            state.selectedLevel,
+            state.studioVoice
+          );
+          if (audioUrl) {
+            stopAllAiSpeech();
+            persistentTtsAudio.pause();
+            persistentTtsAudio.muted = false;
+            persistentTtsAudio.src = audioUrl;
+            activeAudioEl = persistentTtsAudio;
+            await persistentTtsAudio.play();
+            audioElementUnlocked = true;
+          }
+        } catch (_) {
+        } finally {
+          btnQsTestVoice.textContent = origLabel;
+          btnQsTestVoice.disabled = false;
+        }
+      });
+    }
+
+    const qsConsentChk = document.getElementById("qsPrivacyConsentChk");
+    const qsConsentCard = document.getElementById("qsConsentCard");
+    const qsConsentErr = document.getElementById("qsConsentErrorMsg");
+    if (qsConsentChk) {
+      qsConsentChk.addEventListener("change", () => {
+        try {
+          if (qsConsentChk.checked) {
+            localStorage.setItem("logimentor_privacy_consent_v1", "1");
+          } else {
+            localStorage.removeItem("logimentor_privacy_consent_v1");
+          }
+        } catch (_) {}
+        if (qsConsentChk.checked) {
+          if (qsConsentCard) qsConsentCard.classList.remove("has-error");
+          if (qsConsentErr) qsConsentErr.style.display = "none";
+        }
+      });
+    }
+
+    const privacyModal = document.getElementById("privacyPolicyModal");
+    const openPrivacyModal = () => privacyModal?.classList.add("open");
+    const closePrivacyModal = () => privacyModal?.classList.remove("open");
+    ["btnOpenPrivacyModalFooter", "btnOpenPrivacyModalQs"].forEach(id => {
+      const btn = document.getElementById(id);
+      if (btn) btn.addEventListener("click", ev => {
+        ev.preventDefault();
+        openPrivacyModal();
+      });
+    });
+    ["btnClosePrivacyModal", "btnAcceptPrivacyModal"].forEach(id => {
+      const btn = document.getElementById(id);
+      if (btn) btn.addEventListener("click", closePrivacyModal);
+    });
+
     if (el.btnStartPracticeNow) {
       el.btnStartPracticeNow.addEventListener("click", () => {
+        if (qsConsentChk && !qsConsentChk.checked) {
+          if (qsConsentCard) {
+            qsConsentCard.classList.add("has-error");
+            qsConsentCard.scrollIntoView({ behavior: "smooth", block: "nearest" });
+          }
+          if (qsConsentErr) qsConsentErr.style.display = "block";
+          return;
+        }
+        try {
+          localStorage.setItem("logimentor_privacy_consent_v1", "1");
+        } catch (_) {}
         unlockAudioPlayback();
         saveStudentProfileFromModal();
         startNewPracticeSession();

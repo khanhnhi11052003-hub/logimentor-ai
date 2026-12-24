@@ -3352,6 +3352,207 @@ Hãy đóng vai Quản lý Vận hành phỏng vấn: nhận xét ngắn gọn 1
     if (el.starBadgeR) el.starBadgeR.classList.toggle("lit", hasR);
   }
 
+  // ==================== INTERACTIVE LOGISTICS TERM GLOSSARY ====================
+  const LOGISTICS_TERM_GLOSSARY = [
+    { label: "CIF", pattern: /\bCIF\b/i, vi: "Giá hàng + Bảo hiểm + Cước tàu đến cảng đích (người bán chịu rủi ro đến khi hàng qua lan can tàu ở cảng đi).", en: "Cost, Insurance and Freight" },
+    { label: "FOB", pattern: /\bFOB\b/i, vi: "Giao hàng lên tàu tại cảng đi (người mua tự thuê tàu và chịu chi phí, rủi ro từ khi hàng lên tàu).", en: "Free On Board" },
+    { label: "FCA", pattern: /\bFCA\b/i, vi: "Giao hàng cho người chuyên chở tại địa điểm thỏa thuận (phù hợp hàng container giao bãi CY).", en: "Free Carrier" },
+    { label: "Local Charges", pattern: /local\s*charges?/i, vi: "Phụ phí địa phương tại cảng đi/đến (như THC, CIC, phí chứng từ, vệ sinh cont…).", en: "Origin/destination port & handling surcharges" },
+    { label: "THC", pattern: /\bTHC\b/i, vi: "Phụ phí xếp dỡ container tại cảng biển.", en: "Terminal Handling Charge" },
+    { label: "CIC", pattern: /\bCIC\b/i, vi: "Phụ phí mất cân bằng vỏ container.", en: "Container Imbalance Charge" },
+    { label: "O/F", pattern: /\bO\/F\b|ocean\s*freight/i, vi: "Cước vận tải đường biển chính.", en: "Ocean Freight" },
+    { label: "B/L", pattern: /\bB\/L\b|bill\s+of\s+lading/i, vi: "Vận đơn đường biển — chứng từ xác nhận nhận hàng và quyền sở hữu lô hàng.", en: "Bill of Lading" },
+    { label: "MAWB", pattern: /\bMAWB\b/i, vi: "Vận đơn hàng không chủ do hãng bay phát hành cho đại lý giao nhận.", en: "Master Air Waybill" },
+    { label: "HAWB", pattern: /\bHAWB\b/i, vi: "Vận đơn hàng không thứ cấp do Forwarder phát hành cho khách hàng.", en: "House Air Waybill" },
+    { label: "C/O Form E", pattern: /c\/o\s*form\s*e|\bform\s*e\b/i, vi: "Giấy chứng nhận xuất xứ ưu đãi thuế cho hàng hóa từ Trung Quốc – ASEAN.", en: "Certificate of Origin (ACFTA)" },
+    { label: "Invoice", pattern: /\binvoice\b/i, vi: "Hóa đơn thương mại ghi giá trị, số lượng, điều kiện giao hàng để tính thuế hải quan.", en: "Commercial Invoice" },
+    { label: "Packing List", pattern: /packing\s*list|\bP\/L\b/i, vi: "Phiếu đóng gói chi tiết số kiện, trọng lượng tịnh/tổng (N.W./G.W.), số khối (CBM).", en: "Detailed cargo packing list" },
+    { label: "HS Code", pattern: /\bHS\s*Code\b|\bHS\b/i, vi: "Mã số phân loại hàng hóa xuất nhập khẩu để xác định thuế suất và chính sách quản lý.", en: "Harmonized System Code" },
+    { label: "Booking", pattern: /\bbooking\b/i, vi: "Phiếu đặt chỗ trên tàu/máy bay với hãng vận chuyển, có ghi giờ cắt máng (Cut-off).", en: "Carrier space reservation" },
+    { label: "Cut-off", pattern: /cut[-\s]?off/i, vi: "Hạn chót hạ container hoặc nộp chứng từ trước khi tàu/máy bay khởi hành.", en: "Final deadline for cargo/docs" },
+    { label: "SCSC", pattern: /\bSCSC\b/i, vi: "Kho hàng không Tân Sơn Nhất (SCSC) — nơi tiếp nhận, cân đo và soi chiếu hàng xuất nhập khẩu.", en: "Saigon Cargo Service Corporation" },
+    { label: "TCS", pattern: /\bTCS\b/i, vi: "Công ty Dịch vụ Hàng hóa Tân Sơn Nhất (kho hàng không nội địa & quốc tế).", en: "Tan Son Nhat Cargo Services" },
+    { label: "Shipper", pattern: /\bshipper\b/i, vi: "Người gửi hàng / bên xuất khẩu.", en: "Exporter / Sender" },
+    { label: "Consignee", pattern: /\bconsignee\b/i, vi: "Người nhận hàng / bên nhập khẩu.", en: "Importer / Receiver" },
+    { label: "LCL", pattern: /\bLCL\b/i, vi: "Hàng lẻ đóng ghép chung container với nhiều chủ hàng khác.", en: "Less than Container Load" },
+    { label: "FCL", pattern: /\bFCL\b/i, vi: "Hàng nguyên container (thuê trọn 20GP, 40GP, 40HC…).", en: "Full Container Load" },
+    { label: "CY", pattern: /\bCY\b/i, vi: "Bãi tập kết và giao nhận container nguyên tại cảng.", en: "Container Yard" },
+    { label: "CFS", pattern: /\bCFS\b/i, vi: "Kho gom hàng lẻ (đóng/rút hàng LCL).", en: "Container Freight Station" },
+    { label: "DEM/DET", pattern: /\bDEM\b|\bDET\b|demurrage|detention/i, vi: "Phí lưu bãi cảng (DEM) và phí lưu vỏ container ngoài bãi (DET) khi quá hạn miễn phí.", en: "Demurrage & Detention charges" },
+    { label: "Time Window", pattern: /time\s*window/i, vi: "Khung giờ khách hàng yêu cầu xe phải có mặt giao/nhận hàng.", en: "Committed delivery time slot" },
+    { label: "Empty Miles", pattern: /empty\s*miles/i, vi: "Quãng đường xe tải phải chạy rỗng không chở hàng, gây tốn nhiên liệu.", en: "Deadhead / empty return distance" },
+    { label: "Sub-contractors", pattern: /sub[-\s]?contractor/i, vi: "Nhà xe phụ / đơn vị vận tải thuê ngoài hỗ trợ mùa cao điểm.", en: "Outsourced transport partners" },
+    { label: "KPI", pattern: /\bKPI\b/i, vi: "Chỉ số đo lường hiệu suất công việc (ví dụ: tỷ lệ đúng giờ, tỷ lệ lỗi).", en: "Key Performance Indicator" },
+    { label: "SKU", pattern: /\bSKU\b/i, vi: "Mã định danh duy nhất cho từng sản phẩm/phân loại hàng trong kho.", en: "Stock Keeping Unit" },
+    { label: "Picker", pattern: /\bpicker\b/i, vi: "Nhân viên soạn/lấy hàng theo đơn trong kho.", en: "Order picking operator" },
+    { label: "WMS", pattern: /\bWMS\b/i, vi: "Hệ thống phần mềm quản lý tồn kho, vị trí kệ và xuất nhập kho.", en: "Warehouse Management System" },
+    { label: "TMS", pattern: /\bTMS\b/i, vi: "Hệ thống phần mềm quản lý điều phối đội xe và tuyến giao hàng.", en: "Transportation Management System" },
+    { label: "Slotting", pattern: /\bslotting\b/i, vi: "Quy hoạch vị trí đặt hàng trên kệ để giảm quãng đường di chuyển khi lấy hàng.", en: "Warehouse bin/slot optimization" },
+    { label: "ABC Analysis", pattern: /phân tích ABC|\bABC\b/i, vi: "Phân loại hàng theo mức độ giá trị/tần suất xuất: A (chủ lực), B (trung bình), C (ít).", en: "Inventory classification by value/velocity" },
+    { label: "Cycle Count", pattern: /cycle\s*count/i, vi: "Kiểm kê cuốn chiếu từng nhóm hàng mỗi ngày mà không cần đóng cửa toàn kho.", en: "Continuous partial stock counting" },
+    { label: "IRA", pattern: /\bIRA\b/i, vi: "Độ chính xác tồn kho — mức độ khớp giữa số liệu hệ thống và hàng thực tế trên kệ.", en: "Inventory Record Accuracy" },
+    { label: "COD", pattern: /\bCOD\b/i, vi: "Dịch vụ giao hàng thu tiền mặt hộ người bán.", en: "Cash On Delivery" },
+    { label: "Cost per Drop", pattern: /cost\s*per\s*(?:successful\s*)?drop/i, vi: "Chi phí bình quân để giao thành công 1 đơn hàng.", en: "Average cost per successful delivery" },
+    { label: "FADR", pattern: /\bFADR\b/i, vi: "Tỷ lệ giao hàng thành công ngay trong lần giao đầu tiên.", en: "First Attempt Delivery Rate" },
+    { label: "OTIF", pattern: /\bOTIF\b/i, vi: "Tỷ lệ đơn hàng giao đúng giờ và đủ số lượng cam kết.", en: "On-Time In-Full" },
+    { label: "SLA", pattern: /\bSLA\b/i, vi: "Cam kết mức chất lượng dịch vụ giữa doanh nghiệp và khách hàng.", en: "Service Level Agreement" },
+    { label: "Lead Time", pattern: /lead\s*time/i, vi: "Tổng thời gian từ khi đặt hàng/nhận yêu cầu đến khi hàng sẵn sàng giao.", en: "End-to-end fulfillment duration" },
+    { label: "Safety Stock", pattern: /safety\s*stock/i, vi: "Lượng tồn kho an toàn dự phòng để tránh đứt hàng khi nhu cầu tăng đột biến.", en: "Buffer inventory" },
+    { label: "Incoterms", pattern: /\bincoterms?\b/i, vi: "Bộ quy tắc thương mại quốc tế quy định phân chia chi phí & rủi ro giữa người mua – bán.", en: "International Commercial Terms" },
+    { label: "Chargeable Weight", pattern: /chargeable\s*weight|\bCW\b/i, vi: "Trọng lượng tính cước hàng không (lấy số lớn hơn giữa trọng lượng thực và quy đổi thể tích).", en: "Billable weight (max of Gross vs Vol.)" },
+    { label: "Volumetric Weight", pattern: /volumetric|DIM\s*factor/i, vi: "Trọng lượng quy đổi từ thể tích kiện hàng (hàng không thường chia 6,000).", en: "Dimensional weight" },
+    { label: "ETD / ETA", pattern: /\bETD\b|\bETA\b/i, vi: "Giờ tàu/máy bay dự kiến khởi hành (ETD) và dự kiến đến nơi (ETA).", en: "Estimated Time of Departure / Arrival" },
+    { label: "STAR", pattern: /\bSTAR\b/i, vi: "Cấu trúc trả lời phỏng vấn: Tình huống (S) – Nhiệm vụ (T) – Hành động (A) – Kết quả (R).", en: "Situation, Task, Action, Result" }
+  ];
+
+  let activeGlossaryQuestion = null;
+  let activeGlossaryTermLabel = "";
+  let isTermGlossHidden = false;
+
+  function extractLogisticsTermsFromQuestion(q) {
+    if (!q) return [];
+    const parts = [
+      q.question_text || "",
+      q.question_text_en || "",
+      q.title || ""
+    ];
+    const board = q.case_study_board;
+    if (board) {
+      parts.push(board.title || "", board.subtitle || "");
+      if (Array.isArray(board.columns)) parts.push(board.columns.join(" "));
+      if (Array.isArray(board.rows)) {
+        board.rows.forEach(r => { if (Array.isArray(r)) parts.push(r.join(" ")); });
+      }
+      if (Array.isArray(board.documents)) {
+        board.documents.forEach(d => {
+          parts.push(d.title || "", d.tabLabel || "", d.subtitle || "");
+          if (Array.isArray(d.fields)) {
+            d.fields.forEach(f => parts.push(`${f.label || ""} ${f.value || ""}`));
+          }
+        });
+      }
+    }
+    const haystack = parts.join(" ");
+    const matched = [];
+    for (const entry of LOGISTICS_TERM_GLOSSARY) {
+      if (entry.pattern.test(haystack)) {
+        matched.push(entry);
+        if (matched.length >= 10) break;
+      }
+    }
+    return matched;
+  }
+
+  function renderTermGlossaryBar(q) {
+    const bar = document.getElementById("termGlossaryBar");
+    const titleEl = document.getElementById("termGlossaryTitle");
+    const badgeEl = document.getElementById("termGlossaryBadge");
+    const toggleBtn = document.getElementById("btnToggleTermGloss");
+    const chipsRow = document.getElementById("termGlossaryChips");
+    const defBox = document.getElementById("termGlossaryDef");
+    if (!bar || !chipsRow || !defBox) return;
+
+    activeGlossaryQuestion = q || activeGlossaryQuestion;
+    const targetQ = q || activeGlossaryQuestion;
+    const isEn = state.selectedLang === "en";
+    const isZh = state.selectedLang === "zh";
+    const terms = extractLogisticsTermsFromQuestion(targetQ);
+
+    if (!terms.length) {
+      bar.style.display = "none";
+      return;
+    }
+    bar.style.display = "flex";
+
+    if (titleEl) {
+      titleEl.textContent = isEn
+        ? "Key Logistics Terms"
+        : isZh
+        ? "核心物流专业术语"
+        : "Thuật ngữ chuyên ngành trong câu hỏi";
+    }
+    if (badgeEl) {
+      if (isTermGlossHidden) {
+        badgeEl.textContent = isEn
+          ? "Hidden — test your recall"
+          : isZh
+          ? "已隐藏释义"
+          : "Đang ẩn nghĩa VN — tự luyện phản xạ";
+        badgeEl.classList.add("is-hidden-mode");
+      } else {
+        badgeEl.textContent = isEn
+          ? "Tap to view meaning"
+          : isZh
+          ? "点击查看释义"
+          : "Chạm từ để xem nghĩa";
+        badgeEl.classList.remove("is-hidden-mode");
+      }
+    }
+    if (toggleBtn) {
+      toggleBtn.classList.toggle("is-hidden", isTermGlossHidden);
+      toggleBtn.setAttribute("aria-pressed", isTermGlossHidden ? "true" : "false");
+      toggleBtn.textContent = isTermGlossHidden
+        ? isEn
+          ? "Show VN hints"
+          : isZh
+          ? "显示释义"
+          : "Hiện nghĩa VN"
+        : isEn
+        ? "Hide VN hints"
+        : isZh
+        ? "隐藏释义"
+        : "Ẩn nghĩa VN";
+      if (!toggleBtn.dataset.bound) {
+        toggleBtn.dataset.bound = "1";
+        toggleBtn.addEventListener("click", () => {
+          isTermGlossHidden = !isTermGlossHidden;
+          if (isTermGlossHidden) activeGlossaryTermLabel = "";
+          renderTermGlossaryBar(activeGlossaryQuestion);
+        });
+      }
+    }
+
+    chipsRow.innerHTML = "";
+    let activeEntry = null;
+    terms.forEach(entry => {
+      const btn = document.createElement("button");
+      btn.type = "button";
+      const isActive = !isTermGlossHidden && activeGlossaryTermLabel === entry.label;
+      if (isActive) activeEntry = entry;
+      btn.className = `term-chip-btn${isActive ? " active" : ""}${isTermGlossHidden ? " is-locked" : ""}`;
+      btn.textContent = isTermGlossHidden ? `${entry.label}` : entry.label;
+      btn.title = isTermGlossHidden
+        ? "Đang ẩn nghĩa tiếng Việt — bấm để mở gợi ý"
+        : `Xem giải nghĩa của ${entry.label}`;
+      btn.addEventListener("click", () => {
+        if (isTermGlossHidden) {
+          isTermGlossHidden = false;
+          activeGlossaryTermLabel = entry.label;
+        } else {
+          activeGlossaryTermLabel = activeGlossaryTermLabel === entry.label ? "" : entry.label;
+        }
+        renderTermGlossaryBar(activeGlossaryQuestion);
+      });
+      chipsRow.appendChild(btn);
+    });
+
+    if (activeEntry && !isTermGlossHidden) {
+      defBox.style.display = "block";
+      defBox.innerHTML = `<strong>${escapeHtml(activeEntry.label)}:</strong> ${escapeHtml(activeEntry.vi)}<span class="term-def-sub">${escapeHtml(activeEntry.en)}</span>`;
+    } else {
+      defBox.style.display = "none";
+      defBox.innerHTML = "";
+    }
+  }
+
+  window.__syncTermGlossaryMode = function (mode) {
+    isTermGlossHidden = mode === "exam";
+    activeGlossaryTermLabel = "";
+    if (activeGlossaryQuestion) {
+      renderTermGlossaryBar(activeGlossaryQuestion);
+    }
+  };
+
   function loadQuestionIntoRoom(qIdx, isInitialGreeting, leadInDisplay = "", leadInSpoken = "") {
     const q = state.questionsPlan[qIdx];
     if (!q) return;
@@ -3363,6 +3564,8 @@ Hãy đóng vai Quản lý Vận hành phỏng vấn: nhận xét ngắn gọn 1
     }
 
     if (el.keywordHintPanel) el.keywordHintPanel.style.display = "none";
+    activeGlossaryTermLabel = "";
+    renderTermGlossaryBar(q);
     if (el.answerTranscriptInput) {
       const prevSaved = state.qaAnswersByQ[qIdx]?.userAnswer || readQuestionDraft(qIdx) || "";
       el.answerTranscriptInput.value = prevSaved;
@@ -7340,6 +7543,9 @@ QUY TẮC:
       if (btnModeExam) btnModeExam.classList.toggle("active", normalized === "exam");
       if (el.keywordHintPanel && normalized === "exam") {
         el.keywordHintPanel.style.display = "none";
+      }
+      if (typeof window.__syncTermGlossaryMode === "function") {
+        window.__syncTermGlossaryMode(normalized);
       }
     }
 

@@ -7,7 +7,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;600;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="styles.css?v=20261224a" />
+  <link rel="stylesheet" href="styles.css?v=20261224b" />
 </head>
 <body>
 
@@ -828,6 +828,22 @@
 
           <!-- Khung Hội Thoại Tối Giản Rõ Nét -->
           <div class="chat-stream" id="chatStream"></div>
+
+          <!-- Thanh Thuật Ngữ Chuyên Ngành Tương Tác (bấm xem nghĩa khi cần) -->
+          <div class="term-glossary-bar" id="termGlossaryBar" style="display:none;">
+            <div class="term-glossary-header">
+              <div class="term-glossary-title-group">
+                <span class="term-glossary-icon">📖</span>
+                <span class="term-glossary-title" id="termGlossaryTitle">Thuật ngữ chuyên ngành</span>
+                <span class="term-glossary-badge" id="termGlossaryBadge">Chạm để xem nghĩa</span>
+              </div>
+              <button type="button" class="term-gloss-toggle" id="btnToggleTermGloss" aria-pressed="false" title="Ẩn hoặc hiện giải nghĩa tiếng Việt">
+                Ẩn nghĩa VN
+              </button>
+            </div>
+            <div class="term-chips-row" id="termGlossaryChips"></div>
+            <div class="term-def-box" id="termGlossaryDef" style="display:none;" role="status" aria-live="polite"></div>
+          </div>
 
           <!-- Ngăn Gợi Ý Từ Khóa Chuyên Ngành -->
           <div class="hint-drawer" id="keywordHintPanel" style="display:none;">
@@ -2073,7 +2089,7 @@
 
   <script src="data.js?v=20261221d"></script>
   <script src="live-voice.js?v=20261215i"></script>
-  <script src="app.js?v=20261224a"></script>
+  <script src="app.js?v=20261224b"></script>
   <script src="hero-particles.js?v=20261223a" defer></script>
 </body>
 </html>

@@ -40,8 +40,8 @@ export default async function handler(req, res) {
     liveModel: "gemini-4-live",
     liveVoiceSupported: hasServerKey,
     ttsFallbackChain: hasElevenLabsKey
-      ? ["gemini-3.8-flash-tts", "gemini-3.8-flash-lite-tts", "gemini-2.5-flash-preview-tts", "eleven_multilingual_v2"]
-      : ["gemini-3.8-flash-tts", "gemini-3.8-flash-lite-tts", "gemini-2.5-flash-preview-tts"],
+      ? ["gemini-3.8-flash-tts", "eleven_multilingual_v2", "azure_neural_studio"]
+      : ["gemini-3.8-flash-tts", "azure_neural_studio"],
     brainModel: "gemini-3.8-flash",
     voices: ["Aoede", "Charon", "Orus", "Kore", "Puck", "Leda"]
   });

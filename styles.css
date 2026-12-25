@@ -2943,8 +2943,8 @@ a {
     border-top: 1px solid var(--border-strong);
     border-radius: 20px 20px 0 0;
     box-shadow: 0 -14px 36px rgba(15, 23, 42, 0.16);
-    max-height: 76vh;
-    transform: translateY(calc(100% - 52px));
+    max-height: 78vh;
+    transform: translateY(calc(100% - 56px));
     transition: transform 0.28s cubic-bezier(0.16, 1, 0.3, 1);
     display: flex;
     flex-direction: column;
@@ -2958,7 +2958,10 @@ a {
     display: flex;
     flex-direction: column;
     align-items: center;
-    padding: 0.42rem 1rem 0.52rem;
+    flex-shrink: 0;
+    position: relative;
+    z-index: 3;
+    padding: 0.45rem 1rem 0.55rem;
     border-bottom: 1px solid var(--border-hairline);
     cursor: pointer;
     background: #F8FAFC;
@@ -2987,7 +2990,10 @@ a {
   }
 
   .case-study-aside-body {
+    flex: 1 1 auto;
+    min-height: 0;
     overflow-y: auto;
+    padding-top: 0.95rem;
     border: none;
     border-radius: 0;
     box-shadow: none;
@@ -5818,13 +5824,14 @@ p, li,
 
 .cs-workspace-tabs {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   gap: 0.4rem;
   padding: 0.3rem;
   border-radius: 12px;
   background: var(--soft-blue);
   border: 1px solid rgba(40, 119, 199, 0.16);
-  overflow-x: auto;
+  overflow-x: visible;
 }
 
 .cs-ws-tab {
@@ -8562,4 +8569,115 @@ html[data-theme="dark"] .journey-score-label {
 html[data-theme="dark"] .journey-x-label,
 html[data-theme="dark"] .journey-y-label {
   fill: #94A3B8 !important;
+}
+
+/* ==================== PRE-DEMO DARK MODE & MOBILE DRAWER POLISH ==================== */
+html[data-theme="dark"] .mobile-nav-toggle {
+  color: #F2F6FC !important;
+}
+
+@media (max-width: 1040px) {
+  html[data-theme="dark"] .nav-center-menu.mobile-open {
+    background: #0D203B !important;
+    border-bottom-color: rgba(73, 185, 213, 0.28) !important;
+    box-shadow: 0 14px 32px rgba(0, 0, 0, 0.52) !important;
+  }
+  html[data-theme="dark"] .nav-center-menu.mobile-open .nav-menu-link {
+    color: #E2E8F0 !important;
+  }
+  html[data-theme="dark"] .nav-center-menu.mobile-open .nav-menu-link.active,
+  html[data-theme="dark"] .nav-center-menu.mobile-open .nav-menu-link:hover {
+    color: #7DD3FC !important;
+    background: rgba(56, 189, 248, 0.12) !important;
+  }
+}
+
+html[data-theme="dark"] .btn-view-detail-report {
+  background: rgba(40, 119, 199, 0.22) !important;
+  border-color: rgba(73, 185, 213, 0.44) !important;
+  color: #E0F2FE !important;
+}
+html[data-theme="dark"] .btn-view-detail-report:hover {
+  background: rgba(73, 185, 213, 0.34) !important;
+  border-color: #7DD3FC !important;
+  color: #FFFFFF !important;
+}
+
+html[data-theme="dark"] .report-ai-coaching-card {
+  background: #0D203B !important;
+  border-color: rgba(73, 185, 213, 0.26) !important;
+}
+html[data-theme="dark"] .ai-advice-q-badge {
+  color: #7DD3FC !important;
+}
+html[data-theme="dark"] .ai-advice-text {
+  color: #E2E8F0 !important;
+}
+html[data-theme="dark"] .ai-advice-tip {
+  background: rgba(16, 185, 129, 0.14) !important;
+  border-color: rgba(52, 211, 153, 0.36) !important;
+  color: #D1FAE5 !important;
+}
+html[data-theme="dark"] .ai-advice-tip strong {
+  color: #6EE7B7 !important;
+}
+
+html[data-theme="dark"] .exec-box.exec-strengths {
+  background: rgba(16, 185, 129, 0.12) !important;
+  border-color: rgba(52, 211, 153, 0.32) !important;
+  color: #E2E8F0 !important;
+}
+html[data-theme="dark"] .exec-box.exec-strengths h4 {
+  color: #6EE7B7 !important;
+}
+html[data-theme="dark"] .exec-box.exec-weaknesses {
+  background: rgba(245, 158, 11, 0.12) !important;
+  border-color: rgba(251, 191, 36, 0.34) !important;
+  color: #E2E8F0 !important;
+}
+html[data-theme="dark"] .exec-box.exec-weaknesses h4 {
+  color: #FCD34D !important;
+}
+html[data-theme="dark"] .exec-box ul,
+html[data-theme="dark"] .exec-box li {
+  color: #E2E8F0 !important;
+}
+
+html[data-theme="dark"] .btn-test-voice {
+  background: #16335B !important;
+  color: #7DD3FC !important;
+  border-color: rgba(73, 185, 213, 0.38) !important;
+}
+html[data-theme="dark"] .btn-test-voice:hover {
+  background: #1D4173 !important;
+  color: #FFFFFF !important;
+}
+
+html[data-theme="dark"] .cs-workspace-tabs {
+  background: #0B192E !important;
+  border-color: rgba(73, 185, 213, 0.24) !important;
+}
+html[data-theme="dark"] .cs-ws-tab {
+  color: #94A3B8 !important;
+}
+html[data-theme="dark"] .cs-ws-tab:hover {
+  color: #E2E8F0 !important;
+  background: rgba(56, 189, 248, 0.1) !important;
+}
+html[data-theme="dark"] .cs-ws-tab.active {
+  background: linear-gradient(135deg, #2877C7 0%, #1E62A8 100%) !important;
+  color: #FFFFFF !important;
+  border-color: #49B9D5 !important;
+}
+
+@media (max-width: 640px) {
+  .cs-workspace-tabs {
+    gap: 0.32rem;
+    padding: 0.28rem;
+  }
+  .cs-ws-tab,
+  .btn-case-zoom {
+    padding: 0.38rem 0.58rem;
+    font-size: 0.75rem;
+  }
 }

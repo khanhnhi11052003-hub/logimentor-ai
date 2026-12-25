@@ -1343,7 +1343,20 @@
       [/\bCSKH\b/g, "chăm sóc khách hàng"],
       [/\bXNK\b/g, "xuất nhập khẩu"],
       [/\bC\/O Form E\b/gi, "giấy chứng nhận xuất xứ mẫu E"],
+      [/\bC\/O Form D\b/gi, "giấy chứng nhận xuất xứ mẫu D"],
+      [/\bForm E\b/gi, "mẫu E"],
+      [/\bForm D\b/gi, "mẫu D"],
       [/\bC\/O\b/g, "giấy chứng nhận xuất xứ"],
+      [/\bBill of Lading\b/gi, "vận đơn đường biển"],
+      [/\bMaster Bill\b/gi, "vận đơn chủ"],
+      [/\bHouse Bill\b/gi, "vận đơn thứ cấp"],
+      [/\bAir Waybill\b/gi, "vận đơn hàng không"],
+      [/\bCommercial Invoice\b/gi, "hóa đơn thương mại"],
+      [/\bInvoices?\b/gi, "hóa đơn thương mại"],
+      [/\bPacking List\b/gi, "phiếu đóng gói"],
+      [/\bTransit Time\b/gi, "thời gian vận chuyển"],
+      [/\bBlank Sailing\b/gi, "hủy chuyến tàu"],
+      [/\bPeak Season\b/gi, "mùa cao điểm"],
       [/\bB\/L\b/g, "vận đơn đường biển"],
       [/\bO\/F\b/g, "cước vận tải biển"],
       [/\bOcean Freight\b/gi, "cước vận tải biển"],
@@ -1987,7 +2000,7 @@
         }
       }
 
-      // 2. Fallback gọi trực tiếp Gemini 2.5 TTS nếu chạy file:// cục bộ có nhập khóa cá nhân
+      // 2. Fallback gọi trực tiếp Gemini 3.8 TTS nếu chạy file:// cục bộ có nhập khóa cá nhân
       if (state.geminiApiKey) {
         try {
           const styleDir =
@@ -1997,7 +2010,7 @@
               ? "Say in a warm, natural, standard Mandarin Chinese conversational interviewer voice"
               : "Say in a warm, natural, conversational Vietnamese interviewer voice with smooth human pacing";
           const resp = await fetch(
-            "https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash-preview-tts:generateContent",
+            "https://generativelanguage.googleapis.com/v1beta/models/gemini-3.8-flash-tts:generateContent",
             {
               method: "POST",
               headers: {
@@ -2902,11 +2915,18 @@ Hãy đóng vai Quản lý Vận hành phỏng vấn: nhận xét ngắn gọn 1
         return;
       }
       mediaRecorder.onstop = () => {
-        if (!recordedChunks.length) {
+        const chunks = recordedChunks.slice();
+        recordedChunks = [];
+        if (!chunks.length) {
           resolve({ audioUrl: "", audioDataUrl: "" });
           return;
         }
-        const blob = new Blob(recordedChunks, { type: mediaRecorder.mimeType || "audio/webm" });
+        const blob = new Blob(chunks, { type: mediaRecorder.mimeType || "audio/webm" });
+        // Bỏ qua các file container rỗng / im lặng 0:00 (< 3.5 KB) để không hiện thanh audio trống
+        if (blob.size < 3500) {
+          resolve({ audioUrl: "", audioDataUrl: "" });
+          return;
+        }
         const audioUrl = URL.createObjectURL(blob);
         // Nâng trần dung lượng lên 3.5 MB (ở chuẩn Opus 32kbps thu thoải mái hơn 10 phút liên tục!)
         if (blob.size <= 3.5 * 1024 * 1024) {
@@ -4503,6 +4523,8 @@ Hãy đóng vai Quản lý Vận hành phỏng vấn: nhận xét ngắn gọn 1
           "ai_analyzing",
           isEnSession
             ? "AI Mentor is preparing the next scenario..."
+            : isZhSession
+            ? "AI 面试官正在准备下一个场景..."
             : "AI Mentor đang chuẩn bị tình huống tiếp theo...",
           false
         );
@@ -4650,21 +4672,18 @@ Hãy đóng vai Quản lý Vận hành phỏng vấn: nhận xét ngắn gọn 1
   }
 
   function recomputeAggregateFromQuestionEvals(qEvals) {
-    const answered = qEvals.filter(e => e.score > 0);
-    const src = answered.length ? answered : qEvals;
-    const avg = fn => Math.round(src.reduce((s, item) => s + fn(item), 0) / Math.max(1, src.length));
+    const src = Array.isArray(qEvals) && qEvals.length ? qEvals : [];
+    const avg = fn =>
+      src.length ? Math.round(src.reduce((s, item) => s + fn(item), 0) / src.length) : 0;
 
-    const domainKnowledge = avg(e => e.subscores?.domain ?? e.score);
-    const caseStudySolving = avg(e => e.subscores?.caseSolving ?? e.score);
-    const kpiDataThinking = avg(e => e.subscores?.kpiData ?? e.score);
-    const communicationStar = avg(e => e.subscores?.commStar ?? e.score);
+    const domainKnowledge = avg(e => (e.score > 0 ? e.subscores?.domain ?? e.score : 0));
+    const caseStudySolving = avg(e => (e.score > 0 ? e.subscores?.caseSolving ?? e.score : 0));
+    const kpiDataThinking = avg(e => (e.score > 0 ? e.subscores?.kpiData ?? e.score : 0));
+    const communicationStar = avg(e => (e.score > 0 ? e.subscores?.commStar ?? e.score : 0));
 
-    const totalScore = Math.round(
-      domainKnowledge * 0.3 +
-        caseStudySolving * 0.3 +
-        kpiDataThinking * 0.2 +
-        communicationStar * 0.2
-    );
+    const totalScore = src.length
+      ? Math.round(src.reduce((s, item) => s + (Number(item.score) || 0), 0) / src.length)
+      : 0;
 
     let recommendation = "Consider / Hold";
     if (totalScore >= 85) recommendation = "Strong Hire";
@@ -4915,13 +4934,23 @@ QUY TẮC:
           const reportJson = await resp.json();
           const qEv = reportJson?.question_evaluations?.[0];
           if (qEv) {
+            const finalScore = Number.isFinite(Number(qEv.score)) ? Number(qEv.score) : localEv.score;
+            const rScores = reportJson?.radar_scores || {};
+            const pickSub = (val, fallback) =>
+              Number.isFinite(Number(val)) && Number(val) >= 0 ? Math.round(Number(val)) : fallback;
             return {
               ...localEv,
-              score: Number.isFinite(Number(qEv.score)) ? Number(qEv.score) : localEv.score,
+              score: finalScore,
               matched_keywords: Array.isArray(qEv.matched_keywords) ? qEv.matched_keywords : localEv.matched_keywords,
               missing_keywords: Array.isArray(qEv.missing_keywords) ? qEv.missing_keywords : localEv.missing_keywords,
               feedback: qEv.feedback || localEv.feedback,
-              ideal_answer: qEv.ideal_answer || localEv.ideal_answer
+              ideal_answer: qEv.ideal_answer || localEv.ideal_answer,
+              subscores: {
+                domain: pickSub(rScores.domain_knowledge, finalScore),
+                caseSolving: pickSub(rScores.case_study_solving, finalScore),
+                kpiData: pickSub(rScores.kpi_data_thinking, finalScore),
+                commStar: pickSub(rScores.communication_star, finalScore)
+              }
             };
           }
         }
@@ -5594,8 +5623,8 @@ QUY TẮC:
           if (inp) inp.focus();
           return;
         }
-        stopMicRecording();
         const recAudio = await stopAndCollectRecordedAudio();
+        stopMicRecording();
 
         const fixedRetryText =
           sessionObj.lang === "vi" ? applyPhoneticVietlishFix(inp.value.trim()) : inp.value.trim();
@@ -5609,8 +5638,8 @@ QUY TẮC:
 
         sessionObj.answers[idx] = {
           userAnswer: fixedRetryText,
-          audioUrl: recAudio.audioUrl || sessionObj.answers[idx]?.audioUrl || "",
-          audioDataUrl: recAudio.audioDataUrl || sessionObj.answers[idx]?.audioDataUrl || "",
+          audioUrl: recAudio.audioUrl || "",
+          audioDataUrl: recAudio.audioDataUrl || "",
           latencySec: 2.5
         };
 

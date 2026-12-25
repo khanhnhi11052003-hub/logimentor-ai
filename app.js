@@ -2916,8 +2916,10 @@ Hãy đóng vai Quản lý Vận hành phỏng vấn: nhận xét ngắn gọn 1
       }
       mediaRecorder.onstop = () => {
         const chunks = recordedChunks.slice();
+        const voiceFrames = turnVoiceActiveFrames;
         recordedChunks = [];
-        if (!chunks.length) {
+        turnVoiceActiveFrames = 0;
+        if (!chunks.length || voiceFrames < 6) {
           resolve({ audioUrl: "", audioDataUrl: "" });
           return;
         }
@@ -3114,6 +3116,15 @@ Hãy đóng vai Quản lý Vận hành phỏng vấn: nhận xét ngắn gọn 1
         recognition.stop();
       } catch (_) {}
     }
+    if (mediaRecorder && mediaRecorder.state !== "inactive") {
+      try {
+        mediaRecorder.ondataavailable = null;
+        mediaRecorder.onstop = null;
+        mediaRecorder.stop();
+      } catch (_) {}
+    }
+    recordedChunks = [];
+    turnVoiceActiveFrames = 0;
     if (el.btnMicRecord) el.btnMicRecord.classList.remove("recording");
     if (el.micBtnLabel) {
       el.micBtnLabel.textContent =
@@ -5623,7 +5634,11 @@ QUY TẮC:
           if (inp) inp.focus();
           return;
         }
-        const recAudio = await stopAndCollectRecordedAudio();
+        const isRecordingThisRetry =
+          state.isMicRecording && state.activeMicTargetTextarea === inp;
+        const recAudio = isRecordingThisRetry
+          ? await stopAndCollectRecordedAudio()
+          : { audioUrl: "", audioDataUrl: "" };
         stopMicRecording();
 
         const fixedRetryText =

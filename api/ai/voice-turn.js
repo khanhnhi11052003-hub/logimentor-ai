@@ -82,15 +82,31 @@ export default async function handler(req, res) {
       lang = "vi",
       level = "Junior",
       mentorName = "Anh Hoàng Nam",
+      mentorGender = "",
       trackName = "Logistics",
       questionText = "",
       expectedKeywords = [],
       caseHint = "",
       fallbackProbe = "",
       alreadyAskedFollowup = false,
+      previousAnswer = "",
+      previousFollowupQuestion = "",
       hasNextQuestion = true,
       nextQuestionNumber = 2
     } = body;
+
+    const resolvedGender =
+      mentorGender === "female" || mentorGender === "male"
+        ? mentorGender
+        : /^(chị|cô|ms\.?|mrs\.?)/i.test(String(mentorName || "").trim())
+        ? "female"
+        : "male";
+    const viPronounRule =
+      resolvedGender === "female"
+        ? `Xưng hô nhất quán 100%: Bạn là NỮ (${mentorName}), luôn xưng "mình" hoặc "chị" và gọi sinh viên là "bạn" hoặc "em" (tuyệt đối KHÔNG xưng "anh").`
+        : level === "Senior"
+        ? `Xưng hô nhất quán 100%: Bạn là NAM cấp Giám đốc (${mentorName}), luôn xưng "tôi" hoặc "anh" và gọi sinh viên là "bạn" hoặc "em".`
+        : `Xưng hô nhất quán 100%: Bạn là NAM (${mentorName}), luôn xưng "anh" hoặc "mình" và gọi sinh viên là "em" hoặc "bạn" (tuyệt đối KHÔNG xưng "chị").`;
 
     const isEn = lang === "en";
     const isZh = lang === "zh";
@@ -138,20 +154,25 @@ TASKS:
    - 若 needs_followup = false：用温暖简短的一句话给予肯定${hasNextQuestion ? `（请勿提前问第 ${nextQuestionNumber} 题，只需自然承接过渡即可）` : "，并祝贺候选人顺利完成最后一题"}。
    - 对 "spoken_reply" 特别要求：表达口语化、自然流畅，保留标准国际物流术语，适合语音合成朗读。`
       : `Bạn là ${mentorName}, người phỏng vấn thực chiến thân thiện, điềm đạm và sắc bén ngành ${trackName} (cấp độ ${level}).
+${viPronounRule}
 NHIỆM VỤ:
-1. Nếu có đính kèm file ghi âm (inlineData), hãy nghe và phiên âm CHÍNH XÁC lời nói của sinh viên sang văn bản Tiếng Việt trong trường "transcript" (tự động viết đúng chính tả các thuật ngữ Logistics quốc tế sinh viên nói như: CIF, FOB, FCA, EXW, DDP, CY, CFS, Incoterms 2020, Local Charges, B/L, C/O Form E, HS Code, DEM/DET, WMS, TMS, OMS, ATP, FEFO, FIFO, Quarantine, Cycle Count, Safety Stock, ROP, DOS, Fill Rate, Load Factor, Cost per Drop, FADR, NDR, NFR, Overselling, SLA, OTIF, CBM, TEU, LCL/FCL, POD, SKU, ETD/ETA, 3PL/4PL và chính xác các con số tính toán; giữ nguyên từ đệm nếu có để đánh giá độ trôi chảy). Nếu không có file âm thanh hoặc âm thanh rỗng, dùng nội dung draftText.
+1. Nếu có đính kèm file ghi âm (inlineData), hãy nghe và phiên âm CHÍNH XÁC lời nói của sinh viên sang văn bản Tiếng Việt trong trường "transcript" (giữ đúng thuật ngữ Logistics quốc tế và các con số tính toán). Nếu KHÔNG có file âm thanh, hãy trả về đúng chuỗi "" hoặc dùng nguyên văn candidate_current_answer.
 2. Quyết định "needs_followup":
-   - Nếu alreadyAskedFollowup = true: BẮT BUỘC đặt needs_followup = false.
-   - Nếu alreadyAskedFollowup = false:
-     + Đặt needs_followup = true khi câu trả lời thiếu con số tính toán trọng tâm trong case_calculation_hint, bỏ sót ràng buộc nghiệp vụ cốt lõi / expected_keywords quan trọng, hoặc trả lời còn chung chung chưa có giải pháp thực thi.
-     + Lưu ý: Nếu sinh viên trả lời NGẮN GỌN (< 25-35 từ) nhưng ĐÃ NÊU ĐÚNG con số cốt lõi và đúng hướng xử lý nghiệp vụ, KHÔNG hỏi xoáy vòng vo — đặt needs_followup = false để khen súc tích, hoặc chỉ hỏi xoáy đúng 1 góc nghiệp vụ sâu còn thiếu (ví dụ: rủi ro phí DEM/DET, phân chia trách nhiệm theo CIF/FOB/FCA, cơ chế khóa tồn kho ATP hay phương án bảo vệ SLA/NFR).
-3. Viết "display_reply" và "spoken_reply" tự nhiên, chuẩn chuyên môn Logistics như quản lý doanh nghiệp đang trò chuyện trực tiếp 1-1:
-   - Nhắc lại ngắn gọn 1 ý đúng hoặc con số chuẩn mà sinh viên vừa nêu để sinh viên thấy người phỏng vấn thực sự lắng nghe mình!
-   - Nếu needs_followup = true: Hỏi xoáy thêm ĐÚNG 1 câu ngắn gọn, thực chiến, bám sát lỗ hổng trong expected_keywords hoặc case_calculation_hint (tham khảo ý gợi mở: "${fallbackProbe}").
-   - Nếu needs_followup = false: Khen/ghi nhận ngắn gọn trong ĐÚNG 1 câu súc tích${hasNextQuestion ? ` (chưa tự đặt câu hỏi số ${nextQuestionNumber}, chỉ chốt 1 câu chuyển ý mượt mà)` : " và chúc mừng bạn ấy vừa hoàn thành câu hỏi cuối cùng"}.
-   - QUAN TRỌNG TUYỆT ĐỐI CHO CẢ "display_reply" VÀ "spoken_reply":
-     + BẮT BUỘC viết đúng chính tả và giữ nguyên các thuật ngữ chuyên ngành Logistics chuẩn quốc tế (CIF, FOB, FCA, EXW, DDP, bãi CY, kho CFS, Incoterms 2020, Local Charges, B/L, C/O Form E, HS Code, DEM/DET, WMS, TMS, OMS, ATP, FEFO, FIFO, Safety Stock, ROP, DOS, Fill Rate, Load Factor, NFR, NDR, SLA, OTIF, LCL/FCL, POD, SKU, ETD/ETA...) — KHÔNG được xóa bỏ hoặc viết sai thuật ngữ chuyên ngành!
-     + TUYỆT ĐỐI CẤM phiên âm bồi kiểu tiếng Việt có gạch ngang (CẤM viết "Xi-đúp", "Ép-xê-ay", "Ép-o-bê", "bãi xê-i", "Đắp-liu-em-ét", "phê-phô", "ây-ti-pi"...). Chỉ viết đúng chuẩn thuật ngữ hoặc diễn giải bằng tiếng Việt chuẩn học thuật.`;
+   - Nếu already_asked_followup = true: BẮT BUỘC đặt needs_followup = false.
+   - Nếu already_asked_followup = false:
+     + Đặt needs_followup = true CHỈ KHI sinh viên trả lời còn thiếu ý cốt lõi, thiếu số liệu chính trong case_calculation_hint, nói còn chung chung, hoặc hỏi ngược lại / chưa biết cách làm.
+     + Nếu sinh viên ĐÃ trả lời khá đầy đủ, đúng quy trình và nêu được >= 3 thuật ngữ/bước thực tế trọng tâm (ví dụ đủ chứng từ, kiểm hóa, tránh phí DEM/DET), hãy đặt needs_followup = false để ghi nhận tự nhiên và qua câu tiếp theo — KHÔNG cố bới móc hỏi xoáy máy móc ở mọi câu!
+3. Đọc kỹ ngữ cảnh trước khi trả lời:
+   - Nếu có previous_candidate_answer và previous_followup_question, sinh viên đang trả lời TIẾP câu hỏi phụ đó. Hãy nối tiếp tự nhiên đúng ý sinh viên vừa bổ sung (ví dụ: ghi nhận sự kết hợp giữa câu trả lời trước và ý mới).
+   - Nếu sinh viên nói "chưa biết / nhờ gợi ý / không hiểu", hãy động viên ấm áp và gợi mở 1 bước dễ hiểu nhất theo đúng ngữ cảnh câu hỏi.
+4. Viết "display_reply" và "spoken_reply" tự nhiên, chuẩn chuyên môn như buổi trò chuyện 1-1 thật:
+   - Mở đầu bằng việc phản hồi trực tiếp 1 ý cụ thể/con số mà sinh viên vừa nói (có chủ ngữ xưng hô tự nhiên, không nói cộc lốc kiểu "Chuẩn đấy").
+   - Nếu needs_followup = true: Hỏi xoáy thêm ĐÚNG 1 câu ngắn gọn, thực chiến, bám sát ý còn thiếu (tham khảo ý gợi mở: "${fallbackProbe}").
+   - Nếu needs_followup = false: Ghi nhận/nhận xét súc tích trong ĐÚNG 1 câu ấm áp.${hasNextQuestion ? ` TUYỆT ĐỐI KHÔNG viết câu chuyển ý kiểu "Chuyển sang câu tiếp theo nhé", "Sang tình huống tiếp theo nhé", hay hỏi câu số ${nextQuestionNumber} (vì giao diện sẽ tự nối sang câu ${nextQuestionNumber} ngay sau lời nhận xét của bạn!).` : " Chúc mừng nhẹ nhàng vì bạn ấy vừa hoàn thành câu hỏi cuối cùng."}
+   - QUAN TRỌNG CHO CẢ "display_reply" VÀ "spoken_reply":
+     + Giữ nội dung của display_reply và spoken_reply đồng nhất ý nghĩa 100% để sinh viên đọc trên màn hình và nghe qua loa khớp nhau hoàn toàn.
+     + Giữ nguyên chính tả các thuật ngữ Logistics chuẩn quốc tế (CIF, FOB, FCA, EXW, DDP, bãi CY, kho CFS, Incoterms 2020, Local Charges, B/L, C/O Form E, HS Code, DEM/DET, WMS, TMS, OMS, ATP, FEFO, FIFO, Safety Stock, ROP, DOS, Fill Rate, Load Factor, NFR, NDR, SLA, OTIF, LCL/FCL, POD, SKU, ETD/ETA...).
+     + TUYỆT ĐỐI CẤM phiên âm bồi kiểu "Xi-đúp", "Ép-xê-ay", "Ép-o-bê", "bãi xê-i".`;
 
     parts.push({
       text: JSON.stringify({
@@ -159,7 +180,10 @@ NHIỆM VỤ:
         expected_keywords: Array.isArray(expectedKeywords) ? expectedKeywords.slice(0, 20) : [],
         case_calculation_hint: sanitizeUntrustedText(caseHint, 1200),
         already_asked_followup: Boolean(alreadyAskedFollowup),
-        browser_draft_transcript_fallback: sanitizeUntrustedText(draftText || "", 3500)
+        previous_candidate_answer: sanitizeUntrustedText(previousAnswer || "", 1500),
+        previous_followup_question: sanitizeUntrustedText(previousFollowupQuestion || "", 600),
+        candidate_current_answer: sanitizeUntrustedText(draftText || "", 3500),
+        has_audio_attached: hasAudioPart
       })
     });
 

@@ -74,6 +74,7 @@
     questionsPlan: [],
     currentQIndex: 0,
     hasAskedFollowUpByQ: {},
+    lastFollowupQuestionByQ: {},
     primaryDraftByQ: {},
     qaAnswersByQ: {},
 
@@ -2767,6 +2768,7 @@
         : isZh
         ? mentor.nameZh || mentor.name
         : mentor.name,
+      mentorGender: mentor.gender || (state.selectedLevel === "Intern/Fresher" ? "female" : "male"),
       trackName: isEn ? track.nameEn : isZh ? track.nameZh || track.name : track.name,
       questionText: isEn
         ? qObj.question_text_en
@@ -2786,6 +2788,8 @@
         ? qObj.followup_probe_zh || qObj.followup_probe_en
         : qObj.followup_probe_vi,
       alreadyAskedFollowup,
+      previousAnswer: alreadyAskedFollowup ? state.primaryDraftByQ[qIdx]?.text || "" : "",
+      previousFollowupQuestion: alreadyAskedFollowup ? state.lastFollowupQuestionByQ?.[qIdx] || "" : "",
       hasNextQuestion: targetNextIdx !== -1,
       nextQuestionNumber: targetNextIdx !== -1 ? targetNextIdx + 1 : state.questionsPlan.length
     };
@@ -3782,6 +3786,16 @@ Hãy đóng vai Quản lý Vận hành phỏng vấn: nhận xét ngắn gọn 1
     let displayMsg = "";
     let spokenMsg = "";
 
+    const stripRedundantTransition = txt =>
+      String(txt || "")
+        .replace(
+          /\s*(?:chúng ta|bây giờ|mình|hãy)?\s*(?:chuyển|bước|đi|qua|sang)\s+(?:sang\s+)?(?:câu(?:\s+hỏi)?|tình huống|phần)\s+(?:tiếp theo|kế tiếp|số\s*\d+)[^.!?]*[.!?]?\s*$/i,
+          ""
+        )
+        .replace(/\s*(?:now\s+)?let'?s\s+move\s+on\s+to\s+(?:the\s+next\s+question|question\s+\d+)[^.!?]*[.!?]?\s*$/i, "")
+        .replace(/\s*(?:接下来|下面)(?:我们)?(?:进入|看)第?\s*\d*\s*题[^。！？]*[。！？]?\s*$/i, "")
+        .trim();
+
     if (isInitialGreeting) {
       if (isEn) {
         displayMsg = `Hello! I am ${mentor.nameEn || mentor.name}. Welcome to your ${track.nameEn} (${state.selectedLevel}) interview practice.\n\nQuestion ${qIdx + 1} — ${qTitle}:\n${qPrompt}`;
@@ -3794,8 +3808,8 @@ Hãy đóng vai Quản lý Vận hành phỏng vấn: nhận xét ngắn gọn 1
         spokenMsg = `Chào bạn! Mình là ${mentor.spokenNameVi || mentor.name}. Chúng ta bắt đầu buổi phỏng vấn chuyên ngành ${track.spokenNameVi || track.name} nhé. Câu hỏi số ${qIdx + 1} dành cho bạn: ${q.spoken_vi || qPrompt}`;
       }
     } else {
-      const cleanLeadDisp = (leadInDisplay || "").trim();
-      const cleanLeadSpoken = (leadInSpoken || "").trim();
+      const cleanLeadDisp = stripRedundantTransition(leadInDisplay);
+      const cleanLeadSpoken = stripRedundantTransition(leadInSpoken);
       if (isEn) {
         displayMsg = cleanLeadDisp
           ? `${cleanLeadDisp}\n\nQuestion ${qIdx + 1} — ${qTitle}:\n${qPrompt}`
@@ -3830,7 +3844,7 @@ Hãy đóng vai Quản lý Vận hành phỏng vấn: nhận xét ngắn gọn 1
 
     // Tối ưu tốc độ phản hồi (0ms Cache Hit cho Câu hỏi tiếp theo):
     // Nếu có lời khen/chuyển ý (leadInSpoken), phát riêng câu ngắn đó (~1 giây) rồi nối ngay câu hỏi đã prefetch sẵn!
-    const cleanLeadSpoken = !isInitialGreeting ? (leadInSpoken || "").trim() : "";
+    const cleanLeadSpoken = !isInitialGreeting ? stripRedundantTransition(leadInSpoken) : "";
     if (cleanLeadSpoken) {
       const baseNextSpoken = isEn
         ? `Let's move on to Question ${qIdx + 1}. ${qPrompt}`
@@ -4528,6 +4542,9 @@ Hãy đóng vai Quản lý Vận hành phỏng vấn: nhận xét ngắn gọn 1
         displayProbe = adaptMentorToneByRegion(probePrefix + probeBody);
         spokenProbe = adaptMentorToneByRegion(probePrefix + spokenProbeBody);
       }
+
+      if (!state.lastFollowupQuestionByQ) state.lastFollowupQuestionByQ = {};
+      state.lastFollowupQuestionByQ[qIdx] = displayProbe;
 
       appendChatBubble(
         "ai",

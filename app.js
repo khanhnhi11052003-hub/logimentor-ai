@@ -85,7 +85,14 @@
     isAiSpeaking: false,
     echoGateUntilMs: 0,
     lastAiSpokenNormalized: "",
-    ttsProvider: savedTtsEngine === "elevenlabs_pro" ? "elevenlabs" : savedTtsEngine === "fpt_ai_vn" ? "fpt_ai" : "auto",
+    ttsProvider:
+      savedTtsEngine === "vieneu_v4"
+        ? "vieneu"
+        : savedTtsEngine === "elevenlabs_pro"
+        ? "elevenlabs"
+        : savedTtsEngine === "fpt_ai_vn"
+        ? "fpt_ai"
+        : "auto",
     isAnalyzing: false,
     isMicRecording: false,
     userStoppedMic: true,
@@ -115,6 +122,11 @@
     aiProvider: savedProvider, // 'gemini' | 'builtin' | 'coze'
     geminiApiKey: savedGeminiKey,
     geminiServerConfigured: false,
+    vieneuApiKey:
+      sessionStorage.getItem("logimentor_vieneu_key") ||
+      localStorage.getItem("logimentor_vieneu_key") ||
+      "",
+    vieneuServerConfigured: false,
     elevenLabsApiKey: savedElevenLabsKey,
     elevenLabsServerConfigured: false,
     fptApiKey: sessionStorage.getItem("logimentor_fpt_key") || localStorage.getItem("logimentor_fpt_key") || "",
@@ -576,15 +588,25 @@
     return Boolean((state.elevenLabsApiKey && state.elevenLabsApiKey.trim()) || state.elevenLabsServerConfigured);
   }
 
+  function hasVieNeuCapability() {
+    return Boolean((state.vieneuApiKey && state.vieneuApiKey.trim()) || state.vieneuServerConfigured);
+  }
+
   function hasFptAiCapability() {
     return Boolean((state.fptApiKey && state.fptApiKey.trim()) || state.fptAiServerConfigured);
   }
 
   function isStudioTtsEngine(engine = state.ttsEngine) {
-    return engine === "gemini_studio" || engine === "elevenlabs_pro" || engine === "fpt_ai_vn";
+    return (
+      engine === "gemini_studio" ||
+      engine === "vieneu_v4" ||
+      engine === "elevenlabs_pro" ||
+      engine === "fpt_ai_vn"
+    );
   }
 
   function mapEngineToTtsProvider(engine = state.ttsEngine) {
+    if (engine === "vieneu_v4") return "vieneu";
     if (engine === "elevenlabs_pro") return "elevenlabs";
     if (engine === "fpt_ai_vn") return "fpt_ai";
     return "auto";
@@ -619,6 +641,9 @@
           if (!localStorage.getItem("logimentor_stt_engine")) state.sttEngine = "gemini_audio";
           if (!localStorage.getItem("logimentor_provider")) state.aiProvider = "gemini";
         }
+        if (data && data.vieneuConfigured) {
+          state.vieneuServerConfigured = true;
+        }
         if (data && data.elevenLabsConfigured) {
           state.elevenLabsServerConfigured = true;
         }
@@ -635,9 +660,10 @@
 
   function updateGeminiBannerUI() {
     const ready = hasGeminiCapability();
+    const vnReady = hasVieNeuCapability();
     const elReady = hasElevenLabsCapability();
     if (el.geminiServerStatusBanner) {
-      el.geminiServerStatusBanner.classList.toggle("connected", ready || elReady);
+      el.geminiServerStatusBanner.classList.toggle("connected", ready || vnReady || elReady);
     }
     if (el.geminiServerStatusText) {
       if (state.geminiServerConfigured) {
@@ -658,7 +684,12 @@
       fptOpt.disabled = !showFpt;
     }
     if (el.roomVoiceEngineBadge) {
-      if (state.ttsEngine === "fpt_ai_vn" && (hasFptAiCapability() || ready)) {
+      if (
+        (state.ttsEngine === "vieneu_v4" && (vnReady || ready)) ||
+        (state.ttsEngine === "gemini_studio" && vnReady && state.selectedLang === "vi")
+      ) {
+        el.roomVoiceEngineBadge.textContent = "🦜 VieNeu v4 Studio";
+      } else if (state.ttsEngine === "fpt_ai_vn" && (hasFptAiCapability() || ready)) {
         el.roomVoiceEngineBadge.textContent = "🇻🇳 FPT.AI 3 Miền";
       } else if (state.ttsEngine === "elevenlabs_pro" && (elReady || ready)) {
         el.roomVoiceEngineBadge.textContent = "🎙️ ElevenLabs Pro";
@@ -1966,6 +1997,7 @@
           try {
             const headers = { "Content-Type": "application/json" };
             if (state.geminiApiKey) headers["x-gemini-api-key"] = state.geminiApiKey;
+            if (state.vieneuApiKey) headers["x-vieneu-api-key"] = state.vieneuApiKey;
             if (state.elevenLabsApiKey) headers["x-elevenlabs-api-key"] = state.elevenLabsApiKey;
             if (state.fptApiKey) headers["x-fpt-api-key"] = state.fptApiKey;
             const resp = await fetch("/api/ai/tts", {
@@ -6627,12 +6659,22 @@ QUY TẮC:
         ttsVal === "gemini_studio" || providerVal === "gemini" || sttVal === "gemini_audio";
       if (el.studioVoicePickerRow) {
         const showVoiceRow =
-          ttsVal === "gemini_studio" || ttsVal === "elevenlabs_pro" || ttsVal === "fpt_ai_vn";
+          ttsVal === "gemini_studio" ||
+          ttsVal === "vieneu_v4" ||
+          ttsVal === "elevenlabs_pro" ||
+          ttsVal === "fpt_ai_vn";
         el.studioVoicePickerRow.style.display = showVoiceRow ? "flex" : "none";
       }
       if (el.studioVoiceSelect) {
         el.studioVoiceSelect.style.display =
-          ttsVal === "gemini_studio" || ttsVal === "elevenlabs_pro" ? "block" : "none";
+          ttsVal === "gemini_studio" || ttsVal === "vieneu_v4" || ttsVal === "elevenlabs_pro"
+            ? "block"
+            : "none";
+      }
+      const vieneuFieldWrap = document.getElementById("vieneuKeyFieldWrap");
+      if (vieneuFieldWrap) {
+        vieneuFieldWrap.style.display =
+          ttsVal === "vieneu_v4" || ttsVal === "gemini_studio" ? "block" : "none";
       }
       if (el.geminiKeyFieldWrap) {
         el.geminiKeyFieldWrap.style.display = needGemini ? "block" : "none";
@@ -6652,6 +6694,8 @@ QUY TẮC:
       if (el.sttEngineSelect) el.sttEngineSelect.value = state.sttEngine;
       if (el.aiProviderSelect) el.aiProviderSelect.value = state.aiProvider;
       if (el.geminiApiKeyInput) el.geminiApiKeyInput.value = state.geminiApiKey;
+      const vnInputEl = document.getElementById("vieneuApiKeyInput");
+      if (vnInputEl) vnInputEl.value = state.vieneuApiKey || "";
       if (el.elevenLabsApiKeyInput) el.elevenLabsApiKeyInput.value = state.elevenLabsApiKey || "";
       const fptInputEl = document.getElementById("fptApiKeyInput");
       if (fptInputEl) fptInputEl.value = state.fptApiKey || "";
@@ -6687,6 +6731,7 @@ QUY TẮC:
         const prevEngine = state.ttsEngine;
         const prevProvider = state.ttsProvider;
         const prevGeminiKey = state.geminiApiKey;
+        const prevVieNeuKey = state.vieneuApiKey;
         const prevElevenKey = state.elevenLabsApiKey;
         const prevFptKey = state.fptApiKey;
 
@@ -6694,6 +6739,8 @@ QUY TẮC:
         const tempGeminiKey = el.geminiApiKeyInput
           ? sanitizeClientGeminiKey(el.geminiApiKeyInput.value)
           : state.geminiApiKey;
+        const vnInputEl = document.getElementById("vieneuApiKeyInput");
+        const tempVieNeuKey = vnInputEl ? vnInputEl.value.trim() : state.vieneuApiKey;
         const tempElevenKey = el.elevenLabsApiKeyInput ? el.elevenLabsApiKeyInput.value.trim() : state.elevenLabsApiKey;
         const fptInputEl = document.getElementById("fptApiKeyInput");
         const tempFptKey = fptInputEl ? fptInputEl.value.trim() : state.fptApiKey;
@@ -6701,6 +6748,7 @@ QUY TẮC:
         state.ttsEngine = chosenEngine;
         state.ttsProvider = mapEngineToTtsProvider(chosenEngine);
         if (tempGeminiKey) state.geminiApiKey = tempGeminiKey;
+        if (tempVieNeuKey) state.vieneuApiKey = tempVieNeuKey;
         if (tempElevenKey) state.elevenLabsApiKey = tempElevenKey;
         if (tempFptKey) state.fptApiKey = tempFptKey;
         const chosenVoice = el.studioVoiceSelect ? el.studioVoiceSelect.value : state.studioVoice;
@@ -6739,6 +6787,7 @@ QUY TẮC:
           state.ttsEngine = prevEngine;
           state.ttsProvider = prevProvider;
           state.geminiApiKey = prevGeminiKey;
+          state.vieneuApiKey = prevVieNeuKey;
           state.elevenLabsApiKey = prevElevenKey;
           state.fptApiKey = prevFptKey;
         }
@@ -6764,6 +6813,8 @@ QUY TẮC:
         state.sttEngine = el.sttEngineSelect ? el.sttEngineSelect.value : "gemini_audio";
         state.aiProvider = el.aiProviderSelect ? el.aiProviderSelect.value : "gemini";
         state.geminiApiKey = el.geminiApiKeyInput ? sanitizeClientGeminiKey(el.geminiApiKeyInput.value) : "";
+        const vnInputSaveEl = document.getElementById("vieneuApiKeyInput");
+        state.vieneuApiKey = vnInputSaveEl ? vnInputSaveEl.value.trim() : "";
         state.elevenLabsApiKey = el.elevenLabsApiKeyInput ? el.elevenLabsApiKeyInput.value.trim() : "";
         const fptInputEl = document.getElementById("fptApiKeyInput");
         state.fptApiKey = fptInputEl ? fptInputEl.value.trim() : "";
@@ -6783,6 +6834,7 @@ QUY TẮC:
         sessionStorage.setItem("logimentor_stt_engine", state.sttEngine);
         sessionStorage.setItem("logimentor_provider", state.aiProvider);
         sessionStorage.setItem("logimentor_gemini_key", state.geminiApiKey);
+        sessionStorage.setItem("logimentor_vieneu_key", state.vieneuApiKey);
         sessionStorage.setItem("logimentor_elevenlabs_key", state.elevenLabsApiKey);
         sessionStorage.setItem("logimentor_fpt_key", state.fptApiKey);
         sessionStorage.setItem("logimentor_deepgram_key", state.deepgramApiKey);
@@ -6795,6 +6847,7 @@ QUY TẮC:
           localStorage.setItem("logimentor_stt_engine", state.sttEngine);
           localStorage.setItem("logimentor_provider", state.aiProvider);
           localStorage.setItem("logimentor_gemini_key", state.geminiApiKey);
+          localStorage.setItem("logimentor_vieneu_key", state.vieneuApiKey);
           localStorage.setItem("logimentor_elevenlabs_key", state.elevenLabsApiKey);
           localStorage.setItem("logimentor_fpt_key", state.fptApiKey);
           localStorage.setItem("logimentor_deepgram_key", state.deepgramApiKey);

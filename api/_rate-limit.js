@@ -102,6 +102,7 @@ export async function enforceRateLimit(
   // Nếu người dùng tự truyền khóa cá nhân hợp lệ (BYOK) thì nới gấp đôi hạn mức
   const hasUserKey = Boolean(
     (req?.headers?.["x-gemini-api-key"] && String(req.headers["x-gemini-api-key"]).trim().length > 20) ||
+      (req?.headers?.["x-vieneu-api-key"] && String(req.headers["x-vieneu-api-key"]).trim().length > 16) ||
       (req?.headers?.["x-elevenlabs-api-key"] && String(req.headers["x-elevenlabs-api-key"]).trim().length > 20)
   );
   const effectiveMax = hasUserKey ? maxRequests * 2 : maxRequests;
@@ -187,8 +188,11 @@ export function sanitizeHeaderApiKey(raw) {
 
 export function redactSecrets(input, maxLen = 500) {
   return String(input ?? "")
-    .replace(/(?:AIza[0-9A-Za-z_-]{10,}|AQ\.[0-9A-Za-z._-]{10,}|sk_[0-9A-Za-z_-]{10,})/g, "[REDACTED_KEY]")
-    .replace(/(x-goog-api-key|xi-api-key|api-key|authorization)\s*[:=]\s*[^\s'"\\]+/gi, "$1: [REDACTED]")
+    .replace(
+      /(?:AIza[0-9A-Za-z_-]{10,}|AQ\.[0-9A-Za-z._-]{10,}|vn_(?:sk|test)_[0-9A-Za-z_-]{8,}|sk_[0-9A-Za-z_-]{10,})/g,
+      "[REDACTED_KEY]"
+    )
+    .replace(/(x-goog-api-key|x-vieneu-api-key|x-api-key|xi-api-key|api-key|authorization)\s*[:=]\s*[^\s'"\\]+/gi, "$1: [REDACTED]")
     .slice(0, maxLen);
 }
 
@@ -197,6 +201,55 @@ const KEY_COOLDOWN_UNTIL = new Map();
 export function markGeminiKeyCooldown(apiKey, ttlMs = 90 * 1000) {
   if (!apiKey) return;
   KEY_COOLDOWN_UNTIL.set(apiKey, Date.now() + ttlMs);
+}
+
+export function extractVieNeuKeysFromRaw(raw) {
+  const str = String(raw ?? "").trim();
+  if (!str) return [];
+  const explicitMatches = str.match(/vn_(?:sk|test)_[0-9A-Za-z_-]{12,140}/g);
+  if (explicitMatches && explicitMatches.length > 0) {
+    return explicitMatches;
+  }
+  return str
+    .split(/[,;\r\n]+/)
+    .map(part =>
+      part
+        .trim()
+        .replace(/^(?:x-vieneu-api-key|x-api-key|vieneu_api_key\w*|authorization|bearer)\s*[:=]?\s*/i, "")
+        .replace(/^['"`]+|['"`]+$/g, "")
+        .trim()
+    )
+    .filter(token => /^[\x21-\x7E]{16,180}$/.test(token) && !/^(?:curl|https?:\/\/)/i.test(token));
+}
+
+export function resolveVieNeuKeyPool(req = null, body = null) {
+  const rawSources = [
+    req?.headers?.["x-vieneu-api-key"],
+    body?.vieneuApiKey,
+    process.env.VIENEU_API_KEY,
+    process.env.VIENEU_API_KEY_2,
+    process.env.VIENEU_API_KEY_3,
+    process.env.VIENEU_API_KEYS
+  ];
+  const extracted = [];
+  for (const src of rawSources) {
+    for (const k of extractVieNeuKeysFromRaw(src)) {
+      extracted.push(k);
+    }
+  }
+  const unique = [...new Set(extracted)];
+  if (unique.length <= 1) {
+    if (unique.length === 1 && (KEY_COOLDOWN_UNTIL.get(unique[0]) || 0) > Date.now()) {
+      return [];
+    }
+    return unique;
+  }
+  const now = Date.now();
+  const healthy = [];
+  for (const k of unique) {
+    if ((KEY_COOLDOWN_UNTIL.get(k) || 0) <= now) healthy.push(k);
+  }
+  return healthy;
 }
 
 export function resolveGeminiKeyPool(req = null, body = null) {

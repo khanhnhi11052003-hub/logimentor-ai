@@ -11,6 +11,7 @@
 import {
   enforceRateLimit,
   resolveGeminiKeyPool,
+  resolveVieNeuKeyPool,
   markGeminiKeyCooldown,
   sanitizeHeaderApiKey,
   redactSecrets
@@ -65,6 +66,81 @@ function pickElevenLabsVoiceId(level = "Junior", requestedVoiceId = "", lang = "
   }
   if (level === "Senior") return "JBFqnCBsd6RMkjVDRZzb"; // George (Nam trầm ấm — Quản lý cấp cao)
   return "cjVigY5qzO86Huf0OWal"; // Eric (Nam tự nhiên — Anh Hoàng Nam)
+}
+
+function pickVieNeuVoiceId(level = "Junior", requestedVoiceId = "", dialect = "neutral", voiceName = "") {
+  if (requestedVoiceId && /^[A-Za-z0-9_-]{3,64}$/.test(requestedVoiceId)) {
+    return requestedVoiceId;
+  }
+  if (process.env.VIENEU_VOICE_ID && process.env.VIENEU_VOICE_ID.trim()) {
+    return process.env.VIENEU_VOICE_ID.trim();
+  }
+  const reg = String(dialect || "neutral").toLowerCase();
+  // Đồng bộ 5 nhân vật Mentor & khóa chặt giới tính theo cấp độ (chuẩn danh mục VieNeu v4 48kHz)
+  if (voiceName === "Kore") return "tuong-vy"; // Nữ miền Nam ngọt ngào, truyền cảm (Chị Thảo Vy)
+  if (voiceName === "Puck") return "the-anh"; // Nam miền Nam quyết đoán, năng động (Anh Minh Khôi)
+  if (voiceName === "Aoede") {
+    if (reg === "south") return "tuong-vy";
+    if (reg === "central") return "thanh-sen";
+    return "huyen-my"; // Nữ miền Bắc hoạt ngôn, chuẩn giọng (Chị Minh Anh)
+  }
+  if (voiceName === "Orus") {
+    return reg === "south" ? "the-anh" : "ngoc-tuan"; // Nam cấp Giám đốc uy tín (Anh Quốc Bảo)
+  }
+  if (voiceName === "Charon") {
+    if (reg === "south") return "dang-quan";
+    if (reg === "central") return "trung-dung";
+    return "thanh-tung"; // Nam miền Bắc gần gũi, phân tích kỹ thuật (Anh Hoàng Nam)
+  }
+
+  const gender = resolveVoiceGender(voiceName, level);
+  if (gender === "female") {
+    if (reg === "south") return "tuong-vy";
+    if (reg === "central") return "thanh-sen";
+    return "huyen-my";
+  }
+  if (level === "Senior") return reg === "south" ? "the-anh" : "ngoc-tuan";
+  if (reg === "south") return "dang-quan";
+  if (reg === "central") return "trung-dung";
+  return "thanh-tung";
+}
+
+async function synthesizeVieNeuV4({ vieneuKey, rawText, level, dialect, voiceName, requestedVoiceId = "" }) {
+  const voice = pickVieNeuVoiceId(level, requestedVoiceId, dialect, voiceName);
+  const resp = await fetch("https://api.vieneu.io/api/v1/audio/speech", {
+    method: "POST",
+    signal: AbortSignal.timeout(8500),
+    headers: {
+      "Content-Type": "application/json",
+      Authorization: `Bearer ${vieneuKey}`
+    },
+    body: JSON.stringify({
+      model: "vieneu-v4",
+      input: rawText,
+      voice,
+      response_format: "mp3"
+    })
+  });
+
+  if (!resp.ok) {
+    const errText = await resp.text();
+    return { ok: false, status: resp.status, error: errText };
+  }
+
+  const arr = await resp.arrayBuffer();
+  const buf = Buffer.from(arr);
+  if (buf.length < 512) {
+    return { ok: false, status: 502, error: "VieNeu v4 returned empty audio payload" };
+  }
+
+  return {
+    ok: true,
+    buffer: buf,
+    contentType: resp.headers.get("content-type") || "audio/mpeg",
+    model: "vieneu-v4",
+    provider: "vieneu",
+    voiceLabel: voice
+  };
 }
 
 function buildStyleDirectorPrefix(lang = "vi", level = "Junior", voiceName = "") {
@@ -178,7 +254,7 @@ function extractInteractionsAudio(data) {
 }
 
 const WARM_TTS_CACHE = new Map();
-const MAX_WARM_CACHE_ITEMS = 48;
+const MAX_WARM_CACHE_ITEMS = 96;
 
 function putWarmTtsCache(key, entry) {
   if (WARM_TTS_CACHE.has(key)) WARM_TTS_CACHE.delete(key);
@@ -475,7 +551,7 @@ export default async function handler(req, res) {
   res.setHeader("Access-Control-Allow-Methods", "POST, OPTIONS");
   res.setHeader(
     "Access-Control-Allow-Headers",
-    "Content-Type, x-gemini-api-key, x-elevenlabs-api-key, x-fpt-api-key"
+    "Content-Type, x-gemini-api-key, x-vieneu-api-key, x-elevenlabs-api-key, x-fpt-api-key"
   );
 
   if (req.method === "OPTIONS") {
@@ -489,6 +565,7 @@ export default async function handler(req, res) {
   try {
     const body = typeof req.body === "string" ? JSON.parse(req.body) : req.body || {};
     const geminiKeys = resolveGeminiKeyPool(req, body);
+    const vieneuKeys = resolveVieNeuKeyPool(req, body);
     const apiKey = geminiKeys[0] || "";
 
     const elevenKey = sanitizeHeaderApiKey(
@@ -518,17 +595,26 @@ export default async function handler(req, res) {
     const voiceName = pickDefaultVoiceByLevel(level, String(body.voice || "").trim());
     const voiceGender = resolveVoiceGender(voiceName, level);
     const requestedElevenVoice = String(body.elevenLabsVoiceId || "").trim();
+    const requestedVieNeuVoice = String(body.vieneuVoiceId || "").trim();
     const stylePrefix = buildStyleDirectorPrefix(lang, level, voiceName);
     const fullPrompt = `Say in a ${stylePrefix}: ${rawText}`;
 
+    const useVieNeuPrimary =
+      lang === "vi" &&
+      vieneuKeys.length > 0 &&
+      (requestedProvider === "vieneu" || requestedProvider === "auto");
     const useFptPrimary = requestedProvider === "fpt_ai" && lang === "vi" && Boolean(fptKey);
-    const cacheProviderKey = useFptPrimary
+    const cacheProviderKey = useVieNeuPrimary
+      ? "vieneu"
+      : useFptPrimary
       ? "fpt_ai"
       : requestedProvider === "elevenlabs" && elevenKey
       ? "elevenlabs"
       : "gemini";
     const cacheVoiceKey =
-      cacheProviderKey === "fpt_ai"
+      cacheProviderKey === "vieneu"
+        ? pickVieNeuVoiceId(level, requestedVieNeuVoice, dialect, voiceName)
+        : cacheProviderKey === "fpt_ai"
         ? pickFptAiVoice(level, dialect, voiceName)
         : cacheProviderKey === "elevenlabs"
         ? requestedElevenVoice || pickElevenLabsVoiceId(level, "", lang, voiceName)
@@ -546,12 +632,12 @@ export default async function handler(req, res) {
       return res.status(200).send(cachedHit.buffer);
     }
 
-    // Chỉ tính hạn mức Rate Limit khi CACHE MISS để 40+ sinh viên cùng lớp nghe câu hỏi chuẩn không tốn quota
+    // Chỉ tính hạn mức Rate Limit khi CACHE MISS; dùng ip-ua để 40-50 sinh viên chung 1 Wi-Fi trường không bị chặn nhầm
     const allowed = await enforceRateLimit(req, res, {
       namespace: "tts-miss",
-      maxRequests: 140,
+      maxRequests: 360,
       windowMs: 10 * 60 * 1000,
-      scope: "ip"
+      scope: "ip-ua"
     });
     if (!allowed) return;
 
@@ -576,7 +662,39 @@ export default async function handler(req, res) {
       return res.status(200).send(result.buffer);
     };
 
-    // Nhánh 0: Nếu chủ động chọn FPT.AI 3 miền bản địa (chỉ áp dụng Tiếng Việt khi có FPT_AI_API_KEY)
+    // Nhánh 0A: VieNeu v4 Studio (48kHz — Giọng Việt 3 miền bản địa + đọc mượt thuật ngữ tiếng Anh xen kẽ)
+    if (useVieNeuPrimary) {
+      for (const vnKey of vieneuKeys) {
+        try {
+          const vnRes = await synthesizeVieNeuV4({
+            vieneuKey: vnKey,
+            rawText,
+            level,
+            dialect,
+            voiceName,
+            requestedVoiceId: requestedVieNeuVoice
+          });
+          if (vnRes.ok) return sendSuccess(vnRes);
+          lastStatus = vnRes.status;
+          lastErrorText = `VieNeu v4: ${vnRes.error}`;
+          const errStr = String(vnRes.error || "");
+          if (vnRes.status === 401 || vnRes.status === 403 || /TRIAL_API_DAILY_LIMIT|Insufficient tokens/i.test(errStr)) {
+            markGeminiKeyCooldown(vnKey, 30 * 60 * 1000);
+            continue;
+          }
+          if (vnRes.status === 429) {
+            markGeminiKeyCooldown(vnKey, 60 * 1000);
+            continue;
+          }
+          break;
+        } catch (vnErr) {
+          lastErrorText = `VieNeu v4: ${vnErr?.message || String(vnErr)}`;
+          break;
+        }
+      }
+    }
+
+    // Nhánh 0B: Nếu chủ động chọn FPT.AI 3 miền bản địa (chỉ áp dụng Tiếng Việt khi có FPT_AI_API_KEY)
     if (useFptPrimary) {
       try {
         const fptRes = await synthesizeFptAi({ fptKey, rawText, level, dialect, voiceName });

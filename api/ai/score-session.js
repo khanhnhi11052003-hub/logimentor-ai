@@ -263,9 +263,9 @@ export default async function handler(req, res) {
 
   const allowed = await enforceRateLimit(req, res, {
     namespace: "score-session",
-    maxRequests: 90,
+    maxRequests: 240,
     windowMs: 10 * 60 * 1000,
-    scope: "ip"
+    scope: "ip-ua"
   });
   if (!allowed) return;
 

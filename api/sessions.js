@@ -88,9 +88,9 @@ export default async function handler(req, res) {
     if (req.method === "POST") {
       const allowed = await enforceRateLimit(req, res, {
         namespace: "sessions-write",
-        maxRequests: 120,
+        maxRequests: 360,
         windowMs: 10 * 60 * 1000,
-        scope: "ip"
+        scope: "ip-ua"
       });
       if (!allowed) return;
 

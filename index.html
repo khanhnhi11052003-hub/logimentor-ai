@@ -7,7 +7,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;600;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="styles.css?v=20261225a" />
+  <link rel="stylesheet" href="styles.css?v=20261227a" />
 </head>
 <body>
 
@@ -1711,8 +1711,9 @@
           <div class="qs-section-title">1. Giọng nói HR Mentor (Text-to-Speech)</div>
           <select id="ttsEngineSelect" class="clean-input" style="margin-bottom:0.45rem;">
             <option value="gemini_studio" selected>✨ Giọng AI Chuẩn Tự Nhiên (Khuyên dùng — Việt · Anh · Trung)</option>
+            <option value="vieneu_v4" id="optVieNeuTts">🦜 VieNeu v4 Studio — Giọng Việt 48kHz (3 Miền Bản Địa)</option>
             <option value="elevenlabs_pro">🎙️ Giọng AI Truyền Cảm (Dự phòng giờ cao điểm)</option>
-            <option value="fpt_ai_vn" id="optFptAiTts">🇻🇳 Giọng Việt 3 Miền Bản Địa (Tùy chọn nâng cao)</option>
+            <option value="fpt_ai_vn" id="optFptAiTts">🇻🇳 Giọng Việt 3 Miền FPT.AI (Tùy chọn nâng cao)</option>
             <option value="browser_standard">🔊 Giọng Trình Duyệt Cơ Bản (Tiết kiệm 0đ)</option>
           </select>
 
@@ -1758,6 +1759,12 @@
             <div class="qs-section-card" id="geminiKeyFieldWrap">
               <div class="qs-section-title">Khóa Google Gemini API Key</div>
               <input type="password" id="geminiApiKeyInput" class="clean-input" placeholder="AIzaSy... (Mặc định dùng khóa hệ thống)" autocomplete="off" />
+            </div>
+
+            <!-- Cấu hình khóa VieNeu v4 Studio 48kHz (tùy chọn) -->
+            <div class="qs-section-card" id="vieneuKeyFieldWrap">
+              <div class="qs-section-title">Khóa VieNeu v4 API Key — Giọng Việt 48kHz 3 miền (Tùy chọn)</div>
+              <input type="password" id="vieneuApiKeyInput" class="clean-input" placeholder="vn_sk_... (Trial 7 ngày miễn phí tại vieneu.io/#/developer)" autocomplete="off" />
             </div>
 
             <!-- Cấu hình khóa ElevenLabs (tùy chọn) -->
@@ -2089,7 +2096,7 @@
 
   <script src="data.js?v=20261221d"></script>
   <script src="live-voice.js?v=20261215i"></script>
-  <script src="app.js?v=20261225b"></script>
+  <script src="app.js?v=20261227a"></script>
   <script src="hero-particles.js?v=20261224c" defer></script>
 </body>
 </html>

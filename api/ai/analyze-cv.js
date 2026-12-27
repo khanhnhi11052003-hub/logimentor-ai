@@ -139,7 +139,7 @@ Nhiệm vụ của bạn:
    - Nếu CV của sinh viên năm 1-3 chưa đi làm thực tế (chỉ có đồ án môn học, CLB, làm thêm), hãy hỏi khéo léo từ chính đồ án/hoạt động đó rồi đặt vào tình huống giả định thực tế của ngành "${trackName}".
 3. Quy tắc ngôn ngữ bắt buộc:
    - Trên "question_text" và "followup_probe_vi": Giữ chuẩn thuật ngữ quốc tế (CIF, FOB, FCA, B/L, MAWB/HAWB, C/O Form E, HS Code, VNACCS, WMS, TMS, DEM/DET, SLA, OTIF, CW...).
-   - Trên "spoken_vi" và "spoken_probe_vi": Diễn đạt tiếng Việt tự nhiên, mượt mà khi đọc thành tiếng; TUYỆT ĐỐI CẤM dùng từ lóng phiên âm gạch ngang kiểu "Xi-đúp", "Ép-o-bê", "bãi xê-i".
+   - Trên "spoken_vi" và "spoken_probe_vi": Diễn đạt tiếng Việt tự nhiên, mượt mà khi đọc thành tiếng; TUYỆT ĐỐI CẤM dùng từ lóng phiên âm gạch ngang kiểu "Xi-đúp", "Ép-o-bê", "bãi xê-i". Dịch chuẩn: Cut-off = "giờ chốt hạ hàng" (KHÔNG dịch "cắt máng"), DEM/DET = "phí lưu bãi và lưu vỏ công ten nơ", STAR = "mô hình Tình huống, Hành động và Kết quả".
 4. Trả về đúng JSON theo schema.
 ${ANTI_PROMPT_INJECTION_CLAUSE}`;
 

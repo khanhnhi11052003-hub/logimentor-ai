@@ -263,6 +263,7 @@ NHIỆM VỤ:
               parsed.transcript = String(draftText || "").trim();
             }
             if (alreadyAskedFollowup) parsed.needs_followup = false;
+            else if (isNegotiationMode) parsed.needs_followup = true;
             res.setHeader("X-VoiceTurn-Model", cfg.model);
             return res.status(200).json(parsed);
           }
@@ -331,6 +332,8 @@ NHIỆM VỤ:
           }
           if (alreadyAskedFollowup) {
             parsed.needs_followup = false;
+          } else if (isNegotiationMode) {
+            parsed.needs_followup = true;
           }
           res.setHeader("X-VoiceTurn-Model", cfg.model);
           return res.status(200).json(parsed);

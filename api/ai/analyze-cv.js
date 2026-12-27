@@ -20,66 +20,53 @@ const ANALYZE_CV_SCHEMA = {
     "candidate_summary",
     "detected_highlights",
     "title",
-    "title_en",
-    "title_zh",
     "question_text",
     "spoken_vi",
-    "question_text_en",
-    "question_text_zh",
     "expected_keywords",
     "followup_probe_vi",
     "spoken_probe_vi",
-    "followup_probe_en",
-    "followup_probe_zh",
     "ideal_answer"
   ],
   properties: {
     candidate_summary: {
       type: "STRING",
-      description:
-        "Tóm tắt sắc bén 1-2 câu về điểm nổi bật trong CV của ứng viên và lỗ hổng thực chiến cần kiểm chứng."
+      description: "1 short sentence (max 160 chars) summarizing CV strengths and what to probe."
     },
     detected_highlights: {
       type: "ARRAY",
       items: { type: "STRING" },
-      description: "3-5 kỹ năng, công cụ, môn học hoặc kinh nghiệm thực tế trích từ CV."
+      description: "3-4 short skills/tools/experiences extracted from the CV."
     },
     title: {
       type: "STRING",
-      description: "Tiêu đề ngắn gọn cho câu hỏi phỏng vấn từ CV (VD: '[Hỏi xoáy từ CV] Kiểm chứng kinh nghiệm chứng từ XNK & xử lý luồng đỏ')."
+      description: "Short question title (max 85 chars), e.g. '[Hỏi xoáy từ CV] Kiểm chứng thực tập chứng từ XNK & luồng đỏ'."
     },
-    title_en: { type: "STRING" },
-    title_zh: { type: "STRING" },
     question_text: {
       type: "STRING",
       description:
-        "Câu hỏi phỏng vấn tiếng Việt tự nhiên, nhắc đích danh 1 chi tiết thực tế trong CV của ứng viên và đặt vào 1 tình huống sự cố/KPI chuyên ngành mục tiêu. Giữ nguyên thuật ngữ Logistics quốc tế chuẩn (CIF, FOB, B/L, C/O Form E, VNACCS, WMS, TMS, DEM/DET, CW, MAWB/HAWB, SLA, OTIF...)."
+        "1 crisp, natural interview question (2 sentences, max 280 chars) referencing a real detail in the CV and tying it to an operational challenge. Keep standard international terms (CIF, FOB, B/L, C/O Form E, VNACCS, WMS, TMS, DEM/DET, SLA, OTIF, CW)."
     },
     spoken_vi: {
       type: "STRING",
       description:
-        "Bản văn bản đọc tiếng Việt mượt mà, tự nhiên như người thật trò chuyện cho câu hỏi trên. TUYỆT ĐỐI KHÔNG dùng tiếng lóng phiên âm gạch ngang như 'Xi-đúp', 'Ép-o-bê'."
+        "Natural Vietnamese spoken version of question_text (max 290 chars). NO hyphenated phonetic slang like 'Xi-đúp' or 'Ép-o-bê'."
     },
-    question_text_en: { type: "STRING" },
-    question_text_zh: { type: "STRING" },
     expected_keywords: {
       type: "ARRAY",
       items: { type: "STRING" },
-      description: "4-6 từ khóa chuyên môn Logistics chuẩn xác mà câu trả lời tốt cần có."
+      description: "4-5 key Logistics terms expected in a strong STAR answer."
     },
     followup_probe_vi: {
       type: "STRING",
-      description: "1 câu hỏi xoáy tầng 2 ngắn gọn kiểm tra số liệu/rủi ro thực tế của kinh nghiệm trong CV."
+      description: "1 short follow-up question (max 160 chars) probing quantitative results or risk control."
     },
     spoken_probe_vi: {
       type: "STRING",
-      description: "Bản đọc tiếng Việt tự nhiên cho followup_probe_vi, không dùng phiên âm bồi."
+      description: "Natural Vietnamese spoken version of followup_probe_vi (max 170 chars)."
     },
-    followup_probe_en: { type: "STRING" },
-    followup_probe_zh: { type: "STRING" },
     ideal_answer: {
       type: "STRING",
-      description: "Gợi ý trả lời chuẩn chuyên gia theo cấu trúc STAR (Situation - Task - Action - Result) có số liệu định lượng cụ thể."
+      description: "Concise STAR expert answer guide (3-4 short sentences, max 420 chars)."
     }
   }
 };
@@ -166,16 +153,17 @@ ${ANTI_PROMPT_INJECTION_CLAUSE}`;
     const candidateConfigs = [
       { api: "generateContent", model: "gemini-3.5-flash-lite", thinkingConfig: { thinkingLevel: "MINIMAL" } },
       { api: "generateContent", model: "gemini-3.6-flash", thinkingConfig: { thinkingLevel: "MINIMAL" } },
-      { api: "generateContent", model: "gemini-3.8-flash", thinkingConfig: { thinkingLevel: "LOW" } },
       { api: "interactions", model: "gemini-4-hydrogen", thinkingLevel: "low" }
     ];
 
-    let lastStatus = 500;
     let lastErr = "";
+    const startedAt = Date.now();
 
     for (const cfg of candidateConfigs) {
+      if (Date.now() - startedAt > 16000) break;
       if (cfg.api === "interactions" && hasPdfPart) continue;
       for (let keyIdx = 0; keyIdx < geminiKeys.length; keyIdx++) {
+        if (Date.now() - startedAt > 16000) break;
         const activeKey = geminiKeys[keyIdx];
         try {
           if (cfg.api === "interactions") {
@@ -186,10 +174,9 @@ ${ANTI_PROMPT_INJECTION_CLAUSE}`;
               userText: serializedPayload,
               schema: ANALYZE_CV_SCHEMA,
               thinkingLevel: "low",
-              timeoutMs: 8500
+              timeoutMs: 6500
             });
             if (!interRes.ok) {
-              lastStatus = interRes.status;
               lastErr = interRes.error;
               if (interRes.status === 429 || interRes.status === 401 || interRes.status === 403) {
                 markGeminiKeyCooldown(activeKey, interRes.status === 429 ? 90 * 1000 : 30 * 60 * 1000);
@@ -205,7 +192,7 @@ ${ANTI_PROMPT_INJECTION_CLAUSE}`;
             `https://generativelanguage.googleapis.com/v1beta/models/${cfg.model}:generateContent`,
             {
               method: "POST",
-              signal: AbortSignal.timeout(hasPdfPart ? 12000 : 8500),
+              signal: AbortSignal.timeout(hasPdfPart ? 9500 : 6200),
               headers: {
                 "Content-Type": "application/json",
                 "x-goog-api-key": activeKey
@@ -214,7 +201,7 @@ ${ANTI_PROMPT_INJECTION_CLAUSE}`;
                 system_instruction: { parts: [{ text: systemPrompt }] },
                 contents: [{ role: "user", parts }],
                 generationConfig: {
-                  maxOutputTokens: 1400,
+                  maxOutputTokens: 768,
                   thinkingConfig: cfg.thinkingConfig,
                   responseMimeType: "application/json",
                   responseSchema: ANALYZE_CV_SCHEMA
@@ -224,7 +211,6 @@ ${ANTI_PROMPT_INJECTION_CLAUSE}`;
           );
 
           if (!resp.ok) {
-            lastStatus = resp.status;
             lastErr = await resp.text();
             if (resp.status === 429 || resp.status === 401 || resp.status === 403) {
               markGeminiKeyCooldown(activeKey, resp.status === 429 ? 90 * 1000 : 30 * 60 * 1000);
@@ -250,10 +236,39 @@ ${ANTI_PROMPT_INJECTION_CLAUSE}`;
       }
     }
 
-    return res.status(lastStatus).json({
-      ok: false,
-      error: "CV_ANALYZE_FAILED",
-      details: redactSecrets(lastErr, 500)
+    // Fallback thông minh trên server khi Gemini quá tải tạm thời (đảm bảo 100% HTTP 200 cho lớp 50 sinh viên)
+    const detected = [];
+    const termPairs = [
+      [/ecus5?|vnaccs/i, "ECUS5/VNACCS"],
+      [/c\/o(?:\s*form\s*[edab])?/i, "C/O Form E"],
+      [/invoice|packing\s*list|b\/l|bill\s*of\s*lading/i, "Bộ chứng từ XNK"],
+      [/wms|sap|erp/i, "WMS/ERP"],
+      [/tms|gps|điều\s*phối/i, "Điều phối TMS"],
+      [/fefo|fifo|cycle\s*count/i, "Kiểm soát tồn kho FEFO"],
+      [/quotation|sales|fcl|lcl|scsc|tcs/i, "Báo giá Freight Sales"],
+      [/excel|pivot|power\s*bi|sql/i, "Phân tích dữ liệu"]
+    ];
+    for (const [rx, label] of termPairs) {
+      if (rx.test(cvText)) detected.push(label);
+    }
+    if (detected.length === 0) detected.push(trackName, "Mô hình STAR", "Kiểm soát KPI");
+    const mainSkill = detected.slice(0, 2).join(" & ");
+
+    return res.status(200).json({
+      ok: true,
+      model: "deterministic-cv-fallback",
+      note: redactSecrets(lastErr, 180),
+      data: {
+        candidate_summary: `Hồ sơ nổi bật với ${mainSkill}; câu hỏi sẽ kiểm chứng cách xử lý sự cố thực chiến ở cấp độ ${level}.`,
+        detected_highlights: detected.slice(0, 4),
+        title: `[Hỏi xoáy từ CV] Kiểm chứng trải nghiệm thực tế về ${mainSkill}`,
+        question_text: `Mình thấy trong CV bạn có kinh nghiệm thực tế về ${mainSkill}. Hãy kể lại theo cấu trúc STAR một tình huống sai lệch số liệu hoặc áp lực tiến độ Cut-off căng thẳng nhất bạn từng xử lý và kết quả định lượng đạt được?`,
+        spoken_vi: `Mình thấy trong hồ sơ bạn có kinh nghiệm thực tế về ${mainSkill}. Bạn hãy kể lại theo mô hình Tình huống, Hành động và Kết quả một lần xử lý sai lệch số liệu hoặc áp lực sát giờ chốt hàng căng thẳng nhất và kết quả cụ thể bạn đạt được nhé?`,
+        expected_keywords: [...detected.slice(0, 3), "STAR", "KPI / SLA"],
+        followup_probe_vi: "Nếu sản lượng mùa cao điểm tăng gấp 3 lần, bạn sẽ chuẩn hóa bước kiểm soát nào để ngăn lỗi đó lặp lại?",
+        spoken_probe_vi: "Nếu vào mùa cao điểm sản lượng tăng gấp ba lần, bạn sẽ chuẩn hóa bước kiểm soát nào để ngăn lỗi đó lặp lại?",
+        ideal_answer: "Trình bày rõ 4 bước STAR bám sát trải nghiệm thật trong CV: (S) Quy mô lô hàng/dự án; (T) Ràng buộc Cut-off/SLA cần bảo vệ; (A) Các bước đối chiếu và phối hợp xử lý trực tiếp; (R) Kết quả định lượng (0 lỗi chứng từ, tiết kiệm chi phí DEM/DET hoặc tăng hiệu suất)."
+      }
     });
   } catch (err) {
     return res.status(500).json({

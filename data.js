@@ -1529,6 +1529,198 @@ window.LOGISTICS_DATA = {
           followup_probe_en: "If a client calls urgently at 3:00 PM needing tonight's 10:00 PM flight via TCS terminal, what are the first three checks you plan immediately?",
           followup_probe_zh: "如果客户下午 15:00 紧急来电要求今晚 22:00 经 TCS 货站起飞，您会立刻规划核查哪三件事？",
           ideal_answer: "Ba tố chất cốt lõi phù hợp Air Cargo: (1) Nhanh nhẹn, xử lý tình huống kịp thời khi chuyến bay thay đổi ETD hoặc hàng cần xuất gấp; (2) Biết lên kế hoạch rõ ràng, luôn tính lùi từ giờ Cut-off kho SCSC/TCS để sắp xe vận tải và khai hải quan đúng hạn; (3) Tỉ mỉ, cẩn thận khi kiểm tra kích thước CBM, CW, chứng từ HAWB/MAWB và phân loại hàng DG. Về định hướng thực tập: mục tiêu không chỉ học việc ngắn hạn mà mong muốn nắm vững quy trình nhanh nhất, hỗ trợ team tìm kiếm khách hàng mới, tạo doanh số thực tế và gắn bó cống hiến lâu dài thành nhân viên chính thức tại công ty."
+        },
+        {
+          question_id: "sales_neg_sea_01",
+          isNegotiationScenario: true,
+          domain: "SALES_LOGISTICS",
+          level: "Junior",
+          type: "case_study",
+          time_limit_sec: 180,
+          negotiationMeta: {
+            buyerName: "Anh Trần Minh Đức",
+            buyerRole: "Giám đốc Mua hàng — Gỗ Nội Thất Xuất Khẩu Bình Dương",
+            buyerGender: "male",
+            buyerVoice: "Puck",
+            netCost: "$2,450 / 40'HC",
+            quotedRate: "$2,750 / 40'HC",
+            floorRate: "$2,600 / 40'HC (Biên lợi nhuận sàn tối thiểu $150/cont)",
+            competitorRate: "$2,550 / 40'HC (Tàu chuyển tải Singapore 32 ngày, chỉ 5 ngày Free DEM/DET tại Mỹ)",
+            keyLeverage: "Tàu Direct 19 ngày không rớt cont + Xin sẵn 14 ngày Free DEM/DET tại Los Angeles (giúp khách tiết kiệm ~$900/cont phí lưu bãi Mỹ)"
+          },
+          title: "[Đàm phán Giá cước Sea FCL] Bảo vệ báo giá 04×40'HC Cát Lái → Los Angeles trước đối thủ phá giá",
+          title_en: "[Sea FCL Rate Negotiation] Defending 04×40'HC Cat Lai → Los Angeles Quote Against Lowball Competitor",
+          title_zh: "[海运整柜运价谈判] 胡志明卡莱港 → 洛杉矶 04×40'HC 报价保卫战",
+          question_text: "[NHẬP VAI KHÁCH HÀNG — Anh Trần Minh Đức, Giám đốc Mua hàng]: \"Chào em, bên Forwarder đối thủ vừa chào anh tuyến Cát Lái đi Los Angeles có $2,550/cont 40'HC thôi, sao báo giá bên em tới $2,750/cont — cao hơn hẳn $200 mỗi cont vậy? Tuần này anh xuất 4 cont 40'HC hàng nội thất gấp cho đối tác Mỹ, nếu em không hạ bằng giá $2,550/cont thì anh chuyển cả lô sang bên kia nhé!\"",
+          spoken_vi: "Chào em, anh là Minh Đức bên công ty gỗ nội thất Bình Dương đây. Bên đơn vị đối thủ vừa báo anh tuyến Cát Lái đi Los Angeles có hai nghìn năm trăm năm mươi đô một công ten nơ bốn mươi phít cao thôi, sao báo giá bên em tới hai nghìn bảy trăm năm mươi đô, cao hơn hẳn hai trăm đô mỗi công vậy? Tuần này anh xuất bốn công hàng nội thất gấp cho khách Mỹ, nếu em không hạ bằng mức hai nghìn năm trăm năm mươi đô thì anh chuyển cả lô sang bên kia nhé!",
+          question_text_en: "[BUYER ROLEPLAY — Mr. Duc Tran, Procurement Director]: \"Another forwarder just quoted me $2,550 per 40'HC from Cat Lai to Los Angeles, while your quote is $2,750—$200 higher per container! We're shipping 4x40'HC urgent furniture this week. Match $2,550 or I'm booking all 4 containers with them.\"",
+          question_text_zh: "[客户角色扮演 — 陈明德 采购总监]：“另一家货代刚给我报卡莱港到洛杉矶 40'HC 只要 2,550 美元，你们却报 2,750 美元，每柜贵了整整 200 美元！本周我们要紧急出 4 个高柜家具去美国，如果你不能降到 2,550 美元，我就把整票货转给他们了！”",
+          case_study_board: {
+            context: "ĐÀM PHÁN BÁO GIÁ SEA FCL | Tuyến: Cát Lái → Los Angeles | Lô hàng: 04 × 40'HC Gỗ nội thất gấp",
+            unit_hint: "Cấm phá giá dưới Sàn $2,600/cont! Hãy tính giá trị 14 ngày Free DEM/DET tại Mỹ (~$100/ngày × 9 ngày chênh = $900/cont) để bảo vệ biên lợi nhuận!",
+            documents: [
+              {
+                doc_code: "NEG-COST-SEA",
+                tab_label: "🔒 Bảng Giá Vốn & Sàn Margin",
+                doc_title: "INTERNAL SALES COSTING & MARGIN FLOOR SHEET (CONFIDENTIAL)",
+                doc_no: "Ref: VFL-NEG-LAX-04HC · Carrier: ONE (Direct Service PS3)",
+                issuer: "VIETFLOW PRICING DESK — INTERNAL ONLY",
+                stamp: "FLOOR: $2,600",
+                fields: [
+                  { label: "Giá vốn hãng tàu (Net Buying O/F)", value: "USD 2,450 / 40'HC (Tàu Direct đi thẳng 19 ngày, giữ chỗ chắc chắn)" },
+                  { label: "Giá chào ban đầu (Initial Quote)", value: "USD 2,750 / 40'HC (Biên lợi nhuận gộp $300/cont × 4 = $1,200)" },
+                  { label: "Giá sàn tối thiểu (Walk-away Floor)", value: "USD 2,600 / 40'HC (Lợi nhuận tối thiểu $150/cont — CẤM chốt dưới $2,600!)", alert: "⚠️ Nếu chốt $2,550 theo ý khách chỉ lời $100/cont, không đủ bù chi phí công nợ 30 ngày & rủi ro vận hành!" },
+                  { label: "Vũ khí đàm phán độc quyền", value: "Đã xin sẵn 14 ngày Combined Free DEM/DET tại Los Angeles (trị giá ~$900/cont so với 5 ngày chuẩn)" }
+                ]
+              }
+            ],
+            table_headers: ["Tiêu chí so sánh", "Báo giá bên bạn (Tàu Direct)", "Đối thủ chào $2,550 (Chuyển tải)"],
+            table_rows: [
+              ["Cước biển O/F (40'HC)", "Chào $2,750 (Sàn chốt >= $2,600)", "$2,550 (Rẻ hơn bề mặt $150–$200)"],
+              ["Lịch tàu & Transit Time", "Tàu Direct 19 ngày (Cam kết chỗ)", "Chuyển tải Singapore 32 ngày (Dễ roll tàu 7 ngày)"],
+              ["Free DEM/DET tại Los Angeles", "14 ngày miễn phí (Tiết kiệm ~$900/cont)", "Chỉ 5 ngày (Phạt DEM Mỹ ~$100–$150/ngày/cont)"],
+              ["Tổng chi phí thực tế (TCO)", "An toàn tiến độ giao hàng & rẻ hơn về tổng phí", "Nguy cơ phạt trễ hợp đồng Mỹ & đội phí DEM/DET"]
+            ],
+            notes: [
+              "Nguyên tắc đàm phán Sales Logistics thực chiến: Không bao giờ giảm giá sâu vô điều kiện; phải bóc tách Tổng chi phí thực tế (TCO) gồm Transit Time + rủi ro rớt tàu (Roll-over) + giá trị Free DEM/DET tại cảng Mỹ.",
+              "Khi nhượng bộ giá thiện chí (VD lùi về $2,650 - $2,680/cont, vẫn trên sàn $2,600), phải gắn điều kiện trao đổi Win-Win: khách chốt đủ 4 cont tuần này hoặc cam kết sản lượng tháng."
+            ]
+          },
+          case_study_board_en: {
+            context: "SEA FCL RATE NEGOTIATION | Route: Cat Lai → Los Angeles | Volume: 04 × 40'HC Urgent Furniture",
+            unit_hint: "Never drop below Floor $2,600/40'HC! Quantify 14 days Free DEM/DET at LA (~$900/cont saved vs 5 days) + 19-day Direct transit!",
+            table_headers: ["Comparison Factor", "Your Direct Service Quote", "Competitor $2,550 Transshipment"],
+            table_rows: [
+              ["Ocean Freight (40'HC)", "Quoted $2,750 (Floor >= $2,600)", "$2,550"],
+              ["Transit Time & Reliability", "19 days Direct (Space guaranteed)", "32 days via Singapore (High rollover risk)"],
+              ["Free DEM/DET at Los Angeles", "14 days combined (Saves ~$900/cont)", "5 days standard ($100+/day US demurrage)"]
+            ],
+            notes: [
+              "Defend Total Landed Cost (TCO) rather than headline O/F, and tie any concession ($2,650-$2,680) to booking all 4 containers or monthly volume commitment."
+            ]
+          },
+          case_study_board_zh: {
+            context: "海运整柜运价谈判 | 航线: 卡莱港 → 洛杉矶 | 货量: 04 × 40'HC 紧急出口家具",
+            unit_hint: "底价红线 $2,600/柜！量化目的港 14 天免箱期（每柜节省约 $900）及 19 天直航保舱优势！",
+            table_headers: ["对比维度", "我方直航方案", "竞争对手 $2,550 中转方案"],
+            table_rows: [
+              ["海运费 O/F (40'HC)", "报价 $2,750（底价 >= $2,600）", "$2,550"],
+              ["航程与舱位保障", "直航 19 天（保舱不甩柜）", "新加坡中转 32 天（极易甩柜延误）"],
+              ["洛杉矶免箱期 Free DEM/DET", "14 天混免（每柜省约 $900）", "仅 5 天（美国超期费约 $100+/天）"]
+            ],
+            notes: [
+              "切忌无条件破底降价；应算清总交付成本（TCO），并以货量承诺换取阶梯优惠（如 $2,650-$2,680/柜）。"
+            ]
+          },
+          expected_keywords: ["Tàu Direct 19 ngày", "14 ngày Free DEM/DET", "Tiết kiệm $900/cont", "Không phá giá dưới $2,600", "Rủi ro rớt tàu (Roll-over)", "Cam kết sản lượng / Chốt 4 cont"],
+          keyword_hints_vi: [
+            "1) Đồng cảm áp lực chi phí của khách nhưng phân tích rõ sự khác biệt: Tàu Direct 19 ngày (không lo rớt cont Singapore) vs tàu chuyển tải 32 ngày đối với lô hàng gấp",
+            "2) Quy đổi ra tiền mặt: 14 ngày Free DEM/DET tại Los Angeles giúp khách tiết kiệm ~$900/cont phí lưu bãi Mỹ (lớn hơn nhiều mức chênh cước $150-$200)",
+            "3) Đề xuất mức giá thiện chí Win-Win trên sàn ($2,650 – $2,680/cont, tuyệt đối >= $2,600) kèm điều kiện khách chốt đủ 4 cont ngay hôm nay để giữ Space"
+          ],
+          keyword_hints_en: [
+            "1) Contrast 19-day Direct service vs 32-day transshipment rollover risk for urgent US retail cargo",
+            "2) Quantify 14 days Free DEM/DET at LA (~$900/cont saved) vs competitor's 5 days",
+            "3) Offer a conditional Win-Win rate above the $2,600 floor (e.g. $2,650-$2,680) tied to immediate 4-container booking"
+          ],
+          keyword_hints_zh: [
+            "1) 对比 19 天直航保舱与 32 天中转甩柜风险",
+            "2) 量化洛杉矶 14 天免箱期每柜可省约 $900 滞箱费",
+            "3) 在 $2,600 底价之上给出有条件让步（如 $2,650-$2,680）并锁定 4 柜订舱"
+          ],
+          followup_rule_regex: "(2,?600|2,?650|2,?680|dem|det|14 ngày|direct|19 ngày|900)",
+          followup_probe_vi: "Nghe phân tích 14 ngày Free DEM/DET ở Los Angeles và tàu Direct 19 ngày cũng có lý đấy! Nhưng sếp anh duyệt ngân sách rất gắt, nếu anh ký cam kết đi đều 12 cont/tháng thì mức giá thiện chí cuối cùng em chốt cho 4 cont tuần này là bao nhiêu để anh ký Booking luôn?",
+          spoken_probe_vi: "Nghe em phân tích mười bốn ngày miễn phí lưu bãi lưu vỏ ở Mỹ và tàu đi thẳng mười chín ngày cũng có lý đấy! Nhưng sếp anh duyệt ngân sách rất gắt, nếu anh cam kết đi đều mười hai công mỗi tháng thì mức giá thiện chí cuối cùng em chốt cho bốn công tuần này là bao nhiêu để anh ký đặt chỗ luôn?",
+          followup_probe_en: "Your point on 14 days Free DEM/DET in LA and 19-day Direct transit makes sense. If I commit to 12 containers/month, what's your best final rate above your floor for these 4 containers so I can sign the booking right now?",
+          followup_probe_zh: "你说的洛杉矶 14 天免箱期和 19 天直航确实有道理。如果我承诺每月稳定走 12 个高柜，本周这 4 个柜子你最终能给到什么诚意价？合适我现在就签订舱单！",
+          ideal_answer: "Dạ em rất hiểu bài toán tối ưu chi phí cho lô 4 cont xuất Mỹ tuần này của anh Đức ạ. Tuy nhiên mức $2,550 bên kia là tàu chuyển tải qua Singapore mất 32 ngày, mùa này rất dễ bị roll cont trễ hẹn đối tác Mỹ và chỉ có 5 ngày Free DEM/DET tại Los Angeles (quá hạn ở cảng Mỹ phạt khoảng $100/ngày/cont). Trong khi đó gói của bên em là tàu Direct đi thẳng 19 ngày, giữ chỗ chắc chắn và đặc biệt bên em đã xin sẵn cho anh 14 ngày Free DEM/DET tại Los Angeles — tương đương tiết kiệm khoảng $900/cont phí lưu bãi, vượt xa khoản chênh $200 cước biển. Để đồng hành thiện chí cùng anh mở hàng lô 4 cont tuần này (và hướng tới sản lượng đều hàng tháng), em xin sếp hỗ trợ mức giá ưu đãi đặc biệt là $2,650/cont 40'HC (giữ nguyên đặc quyền 14 ngày Free DEM/DET và tàu Direct). Anh xác nhận giúp em trong chiều nay để em khóa ngay 4 chỗ đẹp trên tàu tuần này cho mình nhé!"
+        },
+        {
+          question_id: "sales_neg_air_02",
+          isNegotiationScenario: true,
+          domain: "SALES_LOGISTICS",
+          level: "Senior",
+          type: "case_study",
+          time_limit_sec: 180,
+          negotiationMeta: {
+            buyerName: "Chị Lê Thu Hà",
+            buyerRole: "Trưởng phòng XNK — Nhà máy Linh Kiện Điện Tử Khu Công Nghệ Cao",
+            buyerGender: "female",
+            buyerVoice: "Kore",
+            netCost: "$3.10 / kg CW",
+            quotedRate: "$3.65 / kg CW",
+            floorRate: "$3.38 / kg CW (Sàn bảo vệ tải BSA mùa cao điểm)",
+            competitorRate: "$3.25 / kg CW (Bay transit 2 chặng, không có BSA Space Guarantee, nguy cơ offload cao)",
+            keyLeverage: "Hợp đồng tải cứng BSA Qatar Airways (Space Guarantee không rớt chuyến) + đội hiện trường trực sẵn kho SCSC hỗ trợ soi chiếu trước Cut-off"
+          },
+          title: "[Đàm phán Giá cước Air Cargo] Thương lượng lô 1,200 kg CW Linh kiện điện tử SGN → Frankfurt gấp",
+          title_en: "[Air Cargo Rate Negotiation] Closing 1,200 kg CW Urgent Electronics SGN → Frankfurt",
+          title_zh: "[空运运价谈判] 新山一 SGN → 法兰克福 1,200 kg CW 紧急电子零件议价",
+          question_text: "[NHẬP VAI KHÁCH HÀNG — Chị Lê Thu Hà, Trưởng phòng XNK]: \"Em ơi, lô linh kiện điện tử 1,200 kg Chargeable Weight bay Frankfurt thứ Sáu này dây chuyền bên Đức đang giục gấp, nhưng giá em báo $3.65/kg cao quá! Bên đại lý kia vừa chào chị có $3.25/kg thôi. Em giảm xuống $3.25/kg đi thì chị gửi Booking qua cho em làm luôn chiều nay.\"",
+          spoken_vi: "Em ơi, chị Thu Hà phòng xuất nhập khẩu nhà máy điện tử đây. Lô linh kiện một nghìn hai trăm ki lô gam trọng lượng tính cước bay đi Đức thứ Sáu này dây chuyền bên kia đang giục gấp lắm, nhưng giá em báo ba phẩy sáu mươi lăm đô một ký cao quá! Bên đại lý kia vừa chào chị có ba phẩy hai mươi lăm đô thôi. Em giảm xuống bằng ba phẩy hai mươi lăm đô đi thì chị gửi đặt chỗ qua cho em làm luôn chiều nay.",
+          question_text_en: "[BUYER ROLEPLAY — Ms. Ha Le, Import-Export Manager]: \"Our 1,200 kg CW electronics shipment to Frankfurt this Friday is urgent for the German assembly line, but your $3.65/kg quote is too steep! Another agent offered $3.25/kg. Match $3.25/kg and I'll send you the booking this afternoon.\"",
+          question_text_zh: "[客户角色扮演 — 黎秋河 进出口经理]：“本周五飞法兰克福的 1,200 kg 计费重电子零件德国产线催得很急，但你报的 $3.65/kg 太贵了！另一家代理刚报 $3.25/kg，你降到 $3.25/kg 我今天下午就把委托书发给你。”",
+          case_study_board: {
+            context: "ĐÀM PHÁN AIR CARGO MÙA CAO ĐIỂM | SGN (Kho SCSC) → FRA | 1,200 kg CW Linh kiện dây chuyền gấp",
+            unit_hint: "Giá sàn BSA là $3.38/kg (1,200 kg × $3.38 = $4,056). Hãy nhấn mạnh rủi ro Offload dừng dây chuyền Đức nếu đi giá rẻ $3.25 không cam kết chỗ!",
+            table_headers: ["Thông số đàm phán", "Phương án BSA bên bạn", "Đối thủ chào $3.25/kg"],
+            table_rows: [
+              ["Đơn giá Air Freight (1,200 kg CW)", "Chào $3.65/kg (Sàn chốt >= $3.38/kg)", "$3.25/kg (Chênh $0.13–$0.40/kg)"],
+              ["Cam kết tải (Space Guarantee)", "Tải cứng BSA Qatar Airways (Bay đúng ETD)", "Tải lẻ Go-show transit 2 chặng (Dễ bị offload 2–3 ngày)"],
+              ["Hỗ trợ hiện trường tại kho SCSC", "Đội Ops trực sẵn tại SCSC xử lý AWB & X-ray trước Cut-off", "Khách tự xử lý nếu phát sinh kẹt soi chiếu"]
+            ],
+            notes: [
+              "Với hàng linh kiện điện tử phục vụ dây chuyền sản xuất (Line Stoppage Risk), thiệt hại dừng chuyền tại Đức lên tới hàng chục nghìn USD/ngày — lớn gấp trăm lần khoản chênh 180–250 USD tiền cước Air.",
+              "Giữ vững mức giá chốt trên sàn $3.38/kg (VD chốt $3.45 - $3.48/kg + miễn phí làm HAWB/hỗ trợ ưu tiên kho SCSC) khi khách xác nhận Booking trước 15:00."
+            ]
+          },
+          case_study_board_en: {
+            context: "PEAK SEASON AIR CARGO NEGOTIATION | SGN (SCSC) → FRA | 1,200 kg CW Urgent Line-Stoppage Electronics",
+            unit_hint: "BSA Floor is $3.38/kg. Emphasize Line-Stoppage cost vs $0.20/kg freight savings + guaranteed BSA space!",
+            table_headers: ["Factor", "Your BSA Space-Guaranteed Offer", "Competitor $3.25/kg Offer"],
+            table_rows: [
+              ["Air Rate (1,200 kg CW)", "Quoted $3.65/kg (Floor >= $3.38/kg)", "$3.25/kg"],
+              ["Space Protection", "Hard BSA allotment (Zero offload)", "2-stop transit subject to offload"],
+              ["SCSC Terminal Handling", "Dedicated ops team at SCSC before Cut-off", "Standard queue"]
+            ],
+            notes: [
+              "Protect floor >= $3.38/kg (close around $3.45-$3.48/kg + complimentary SCSC priority ops check) tied to booking confirmation today."
+            ]
+          },
+          case_study_board_zh: {
+            context: "旺季空运议价 | 新山一 SCSC → 法兰克福 | 1,200 kg CW 产线紧急电子件",
+            unit_hint: "BSA 包板底价 $3.38/kg！强调德国产线停工风险远超两百美元运费差价！",
+            table_headers: ["对比项", "我方 BSA 包板保舱方案", "对手 $3.25/kg 散舱方案"],
+            table_rows: [
+              ["空运单价 (1,200 kg CW)", "报价 $3.65/kg（底价 >= $3.38/kg）", "$3.25/kg"],
+              ["舱位保障", "卡塔尔航空固定包板（绝不拉货）", "双中转散舱（旺季极易拉货延误）"]
+            ],
+            notes: [
+              "守住 $3.38/kg 底线（可让步至 $3.45-$3.48/kg 并赠送 SCSC 现场优先操作），锁定今日订舱。"
+            ]
+          },
+          expected_keywords: ["Tải cứng BSA / Space Guarantee", "Rủi ro rớt chuyến (Offload)", "Dừng dây chuyền (Line Stoppage)", "Hỗ trợ kho SCSC trước Cut-off", "Bảo vệ giá sàn >= $3.38/kg"],
+          keyword_hints_vi: [
+            "1) Phân tích rủi ro hàng gấp dây chuyền Đức: giá $3.25/kg mùa cao điểm là tải lẻ transit 2 chặng rất dễ bị offload trễ 2-3 ngày gây phạt dừng chuyền",
+            "2) Nêu giá trị gói BSA bên mình: cam kết tải cứng đúng chuyến ETD + đội hiện trường trực tại kho SCSC lo trọn khâu cân đo, soi chiếu và AWB trước Cut-off",
+            "3) Chốt mức giá thiện chí Win-Win trên sàn $3.38/kg (VD $3.45/kg, chỉ chênh ~$240 cả lô 1.2 tấn nhưng bảo hiểm 100% tiến độ bay) nếu chị Hà gửi Booking chiều nay"
+          ],
+          keyword_hints_en: [
+            "1) Warn against peak-season offload & assembly line-stoppage risk on unguaranteed $3.25 transit space",
+            "2) Highlight hard BSA Space Guarantee + on-site SCSC terminal team before Cut-off",
+            "3) Propose a Win-Win closing rate above $3.38/kg (e.g. $3.45/kg) for immediate booking confirmation"
+          ],
+          keyword_hints_zh: [
+            "1) 指出旺季 $3.25 散舱拉货导致德国产线停工的巨大风险",
+            "2) 强调固定包板 BSA 舱位保障与 SCSC 货站现场专人跟进",
+            "3) 在 $3.38/kg 底价之上给出双赢成交价（如 $3.45/kg）换取下午立即发订舱单"
+          ],
+          followup_rule_regex: "(3\\.38|3\\.4|3\\.5|bsa|space|offload|rớt chuyến|scsc|dây chuyền)",
+          followup_probe_vi: "Đúng là lô này mà bị rớt chuyến ở sân bay trung chuyển thì nhà máy bên Đức phạt bên chị nặng lắm. Vậy nếu chị chốt gửi Booking trước 15:00 chiều nay và ký hợp đồng nguyên tắc cho các lô hàng tuần tới, em giảm tối đa về mức bao nhiêu và cam kết bằng văn bản vụ giữ tải BSA nhé?",
+          spoken_probe_vi: "Đúng là lô này mà bị rớt chuyến ở sân bay trung chuyển thì nhà máy bên Đức phạt bên chị nặng lắm. Vậy nếu chị chốt gửi đặt chỗ trước mười lăm giờ chiều nay và ký hợp đồng nguyên tắc cho các lô tuần tới, em giảm tối đa về mức bao nhiêu và cam kết giữ tải cứng cho chị nhé?",
+          followup_probe_en: "True—if this gets offloaded in transit, the German plant penalty will be huge. If I send the booking before 3:00 PM today and commit to weekly shipments, what's your best final rate with written BSA space confirmation?",
+          followup_probe_zh: "确实，这批货要是中转拉货德国工厂罚单就大了。如果我今天 15:00 前发订舱并签每周长期走货协议，你最低能给多少并书面确认包板舱位？",
+          ideal_answer: "Dạ chị Hà ơi, với lô linh kiện 1,200 kg phục vụ dây chuyền bên Đức đang cần gấp thứ Sáu này, điều nguy hiểm nhất mùa cao điểm là đi tải lẻ giá $3.25/kg không có cam kết chỗ — chỉ cần hãng bay offload trễ 2 ngày là thiệt hại dừng chuyền lớn gấp hàng chục lần vài trăm đô tiền cước ạ. Giá của bên em là suất tải cứng BSA đã mua đứt với Qatar Airways (cam kết 100% bay đúng ETD, không rớt hàng), cộng thêm đội hiện trường bên em trực sẵn ở kho SCSC hỗ trợ cân đo, dán nhãn và khớp HAWB/MAWB trước giờ Cut-off cho chị. Để hỗ trợ tối đa cho nhà máy mình và mở đầu hợp tác dài hạn hàng tuần, em xin phép chốt mức giá ưu đãi đặc biệt là $3.45/kg CW (tổng chỉ chênh $240 cho cả lô 1.2 tấn nhưng đảm bảo an toàn tuyệt đối kèm văn bản xác nhận Space BSA và miễn phí dịch vụ chứng từ AWB tại SCSC). Chị gửi Booking trước 15:00 giúp em để em xuất xác nhận giữ tải ngay chiều nay nhé!"
         }
       ]
     }

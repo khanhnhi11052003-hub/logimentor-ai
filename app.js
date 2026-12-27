@@ -77,6 +77,10 @@
     lastFollowupQuestionByQ: {},
     primaryDraftByQ: {},
     qaAnswersByQ: {},
+    personalizedCvSummary: "",
+    personalizedCvQuestion: null,
+    personalizedCvPdfDataUrl: "",
+    personalizedCvFileName: "",
 
     // Voice, Studio TTS, Hands-Free & Barge-in State
     enableAiVoice: true,
@@ -1501,7 +1505,7 @@
       [/\bIRA\b/g, "độ chính xác tồn kho"],
       [/\bPOD\b/g, "biên bản giao nhận"],
       [/\bsúng\s+PDA\b/gi, "máy quét mã vạch cầm tay"],
-      [/\bLogistics\s+BA\b/gi, "chuyên viên phân tích nghiệp vụ hậu cần"],
+      [/\bLogistics\s+BA\b/gi, "chuyên viên phân tích nghiệp vụ Logistics"],
       [/\bphân\s+tích\s+ABC\b/gi, "phân tích nhóm A B C"],
       [/\bVN,\s*VJ,\s*TK,\s*QR,\s*EK\b/g, "Vietnam Airlines, Vietjet, Turkish Airlines, Qatar Airways, Emirates"],
       [/\bPKG-(\d+)\b/g, "mã bao bì $1"],
@@ -1549,7 +1553,6 @@
       [/\bMentor\b/gi, "người hướng dẫn"],
       [/\bSupply Chain\b/gi, "chuỗi cung ứng"],
       [/\bE-commerce\b/gi, "thương mại điện tử"],
-      [/\bLogistics\b/gi, "hậu cần"],
       [/\bWarehouse\b/gi, "kho hàng"],
       [/\bInventory\b/gi, "tồn kho"],
       [/\bDelivery\b/gi, "giao hàng"],
@@ -1568,7 +1571,7 @@
       [/(\d+(?:[.,]\d+)?)\s*kg\b/gi, "$1 ki lô gam"],
       [/(\d+(?:[.,]\d+)?)\s*km\b/gi, "$1 ki lô mét"],
       [/(\d+(?:[.,]\d+)?)\s*%/g, "$1 phần trăm"],
-      [/\bSTAR\b/g, "bốn bước Tình huống, Nhiệm vụ, Hành động và Kết quả"]
+      [/\bSTAR\b/g, "mô hình Tình huống, Hành động và Kết quả"]
     ];
 
     for (const [pattern, replacement] of viSpokenReplacements) {
@@ -1821,6 +1824,7 @@
       clearTimeout(speechPauseTimer);
       speechPauseTimer = null;
     }
+    stopStudioGaplessPlayback();
     if (activeAudioEl) {
       try {
         activeAudioEl.pause();
@@ -1885,9 +1889,60 @@
     return new Blob([wavBuffer], { type: "audio/wav" });
   }
 
-  // Persistent unlocked Audio element (chống Chrome/Safari chặn Autoplay sau khi AI suy nghĩ hoặc Hands-free)
+  // Persistent unlocked Audio element + Web Audio Gapless Engine (xóa hoàn toàn khoảng khựng 0.5s giữa các chunk MP3)
   const persistentTtsAudio = new Audio();
   let audioElementUnlocked = false;
+  let studioGaplessCtx = null;
+  const activeStudioBufferSources = new Set();
+
+  function stopStudioGaplessPlayback() {
+    activeStudioBufferSources.forEach(src => {
+      try {
+        src.onended = null;
+        src.stop();
+      } catch (_) {}
+    });
+    activeStudioBufferSources.clear();
+  }
+
+  function trimAudioBufferSilence(ctx, audioBuf) {
+    if (!ctx || !audioBuf || audioBuf.length < 4000) return audioBuf;
+    const ch0 = audioBuf.getChannelData(0);
+    const len = ch0.length;
+    const sr = audioBuf.sampleRate;
+    const threshold = 0.0042;
+    let start = 0;
+    while (start < len - 1 && Math.abs(ch0[start]) < threshold) start++;
+    let end = len - 1;
+    while (end > start && Math.abs(ch0[end]) < threshold) end--;
+    const padLead = Math.floor(sr * 0.018);
+    const padTail = Math.floor(sr * 0.045);
+    start = Math.max(0, start - padLead);
+    end = Math.min(len - 1, end + padTail);
+    const trimmedLen = end - start + 1;
+    if (trimmedLen <= 0 || trimmedLen >= len - Math.floor(sr * 0.04)) return audioBuf;
+    const out = ctx.createBuffer(audioBuf.numberOfChannels, trimmedLen, sr);
+    for (let c = 0; c < audioBuf.numberOfChannels; c++) {
+      out.copyToChannel(audioBuf.getChannelData(c).subarray(start, end + 1), c);
+    }
+    return out;
+  }
+
+  async function decodeStudioBlobUrl(ctx, blobUrl) {
+    const r = await fetch(blobUrl);
+    const ab = await r.arrayBuffer();
+    const rawBuf = await ctx.decodeAudioData(ab.slice(0));
+    return trimAudioBufferSilence(ctx, rawBuf);
+  }
+
+  function ensureStudioGaplessCtx() {
+    const AudioCtx = window.AudioContext || window.webkitAudioContext;
+    if (!AudioCtx) return null;
+    if (!studioGaplessCtx || studioGaplessCtx.state === "closed") {
+      studioGaplessCtx = new AudioCtx();
+    }
+    return studioGaplessCtx;
+  }
 
   function unlockPersistentAudio() {
     if (
@@ -1916,16 +1971,24 @@
     } catch (_) {}
   }
 
-  document.addEventListener("pointerdown", unlockPersistentAudio, { passive: true });
+  document.addEventListener("pointerdown", () => {
+    unlockPersistentAudio();
+    try {
+      const ctx = ensureStudioGaplessCtx();
+      if (ctx && ctx.state === "suspended") ctx.resume().catch(() => {});
+    } catch (_) {}
+  }, { passive: true });
   document.addEventListener("keydown", unlockPersistentAudio, { passive: true });
 
-  // Persistent IndexedDB TTS Audio Cache v2 (Xóa sạch cache v1 cũ từng lưu bản flash-lite-tts lỗi dấu)
-  const TTS_IDB_OLD_NAME = "logimentor_tts_audio_db_v1";
-  const TTS_IDB_NAME = "logimentor_tts_audio_db_v2";
+  // Persistent IndexedDB TTS Audio Cache v3 (Xóa sạch cache v1/v2 cũ từng lưu giọng thời sự cứng)
+  const TTS_IDB_OLD_V1 = "logimentor_tts_audio_db_v1";
+  const TTS_IDB_OLD_V2 = "logimentor_tts_audio_db_v2";
+  const TTS_IDB_NAME = "logimentor_tts_audio_db_v3";
   const TTS_IDB_STORE = "wav_blobs";
   try {
     if (window.indexedDB && typeof window.indexedDB.deleteDatabase === "function") {
-      window.indexedDB.deleteDatabase(TTS_IDB_OLD_NAME);
+      window.indexedDB.deleteDatabase(TTS_IDB_OLD_V1);
+      window.indexedDB.deleteDatabase(TTS_IDB_OLD_V2);
     }
   } catch (_) {}
 
@@ -2282,8 +2345,14 @@
         true
       );
 
+      const activeQ = state.questionsPlan?.[state.currentQIndex];
+      const effectiveVoicePref =
+        options.voiceOverride ||
+        (activeQ?.isNegotiationScenario && activeQ?.negotiationMeta?.buyerVoice
+          ? activeQ.negotiationMeta.buyerVoice
+          : state.studioVoice);
       const providerTag = mapEngineToTtsProvider();
-      const voiceName = resolveStudioVoiceName(state.selectedLevel, state.studioVoice);
+      const voiceName = resolveStudioVoiceName(state.selectedLevel, effectiveVoicePref);
       const fullCacheKey = `${providerTag}|${lang}|${voiceName}|${preparedScript}`;
       const isAlreadyCached = geminiTtsBlobCache.has(fullCacheKey);
 
@@ -2292,7 +2361,7 @@
         : buildStudioSentenceChunks(preparedScript, lang);
       const fetchChunkWithTimeout = chunkText =>
         Promise.race([
-          fetchGeminiStudioAudioUrl(chunkText, lang, state.selectedLevel, state.studioVoice),
+          fetchGeminiStudioAudioUrl(chunkText, lang, state.selectedLevel, effectiveVoicePref),
           new Promise(resolve => setTimeout(() => resolve(null), 13500))
         ]);
 
@@ -2300,6 +2369,7 @@
       if (myToken !== speechTokenCounter) return;
 
       if (firstChunkUrl) {
+        const clampedRate = Math.max(0.88, Math.min(1.15, userRate));
         const playStudioAudioUrl = url =>
           new Promise((resolve, reject) => {
             persistentTtsAudio.onended = null;
@@ -2307,7 +2377,7 @@
             persistentTtsAudio.pause();
             persistentTtsAudio.muted = false;
             persistentTtsAudio.src = url;
-            persistentTtsAudio.playbackRate = Math.max(0.88, Math.min(1.15, userRate));
+            persistentTtsAudio.playbackRate = clampedRate;
             activeAudioEl = persistentTtsAudio;
             persistentTtsAudio.onended = () => resolve(true);
             persistentTtsAudio.onerror = () => reject(new Error("Audio playback error"));
@@ -2327,40 +2397,103 @@
           lang === "en"
             ? "🎙️ AI Mentor is speaking (Studio Neural Voice)..."
             : lang === "zh"
-            ? "🎙️ AI 面试官正在直接对话（Gemini Studio 原声）..."
-            : "🎙️ AI Mentor đang trao đổi trực tiếp (Giọng Gemini Studio)...",
+            ? "🎙️ AI 面试官正在直接对话（Studio 原声）..."
+            : "🎙️ AI Mentor đang trao đổi trực tiếp (Giọng Studio tự nhiên)...",
           true
         );
 
-        try {
-          let currentUrl = firstChunkUrl;
-          for (let idx = 0; idx < studioChunks.length; idx++) {
-            if (myToken !== speechTokenCounter) return;
-            // Trong lúc phát câu hiện tại (~6-10s), tải ngầm đúng 1 câu kế tiếp (~3-4s) để nối 0ms không gây 429
-            const nextPromise =
-              idx + 1 < studioChunks.length
-                ? fetchChunkWithTimeout(studioChunks[idx + 1])
-                : Promise.resolve(null);
+        // Ưu tiên phát qua Web Audio Gapless Timeline để cắt bỏ hoàn toàn khoảng lặng thừa giữa các chunk MP3
+        let gaplessSucceeded = false;
+        const gCtx = ensureStudioGaplessCtx();
+        if (gCtx && studioChunks.length >= 1) {
+          try {
+            if (gCtx.state === "suspended") await gCtx.resume();
+            if (gCtx.state === "running") {
+              let nextStartTime = gCtx.currentTime + 0.02;
+              let currentDecoded = await decodeStudioBlobUrl(gCtx, firstChunkUrl);
+              for (let idx = 0; idx < studioChunks.length; idx++) {
+                if (myToken !== speechTokenCounter) return;
+                const nextUrlPromise =
+                  idx + 1 < studioChunks.length
+                    ? fetchChunkWithTimeout(studioChunks[idx + 1])
+                    : Promise.resolve(null);
 
-            await playStudioAudioUrl(currentUrl);
-            if (myToken !== speechTokenCounter) return;
+                const srcNode = gCtx.createBufferSource();
+                srcNode.buffer = currentDecoded;
+                srcNode.playbackRate.value = clampedRate;
+                srcNode.connect(gCtx.destination);
+                activeStudioBufferSources.add(srcNode);
 
-            if (idx + 1 < studioChunks.length) {
-              currentUrl = await nextPromise;
+                const startAt = Math.max(gCtx.currentTime + 0.012, nextStartTime);
+                const effectiveDuration = currentDecoded.duration / clampedRate;
+                nextStartTime = startAt + effectiveDuration + 0.085; // Nhịp lấy hơi tự nhiên 85ms
+
+                const endedPromise = new Promise(res => {
+                  srcNode.onended = () => {
+                    activeStudioBufferSources.delete(srcNode);
+                    res(true);
+                  };
+                });
+                srcNode.start(startAt);
+
+                let nextDecoded = null;
+                if (idx + 1 < studioChunks.length) {
+                  const nextUrl = await nextUrlPromise;
+                  if (myToken !== speechTokenCounter) return;
+                  if (!nextUrl) {
+                    await endedPromise;
+                    if (myToken !== speechTokenCounter) return;
+                    const remainingText = studioChunks.slice(idx + 1).join(" ");
+                    playSeamlessAudioStream(remainingText, lang, userRate, myToken, finishSpeaking);
+                    return;
+                  }
+                  nextDecoded = await decodeStudioBlobUrl(gCtx, nextUrl);
+                }
+
+                await endedPromise;
+                if (myToken !== speechTokenCounter) return;
+                currentDecoded = nextDecoded;
+              }
+              gaplessSucceeded = true;
+              state.spokenClausesSoFar = [preparedScript];
+              finishSpeaking();
+              return;
+            }
+          } catch (_) {
+            stopStudioGaplessPlayback();
+          }
+        }
+
+        if (!gaplessSucceeded) {
+          try {
+            let currentUrl = firstChunkUrl;
+            for (let idx = 0; idx < studioChunks.length; idx++) {
               if (myToken !== speechTokenCounter) return;
-              if (!currentUrl) {
-                const remainingText = studioChunks.slice(idx + 1).join(" ");
-                playSeamlessAudioStream(remainingText, lang, userRate, myToken, finishSpeaking);
-                return;
+              const nextPromise =
+                idx + 1 < studioChunks.length
+                  ? fetchChunkWithTimeout(studioChunks[idx + 1])
+                  : Promise.resolve(null);
+
+              await playStudioAudioUrl(currentUrl);
+              if (myToken !== speechTokenCounter) return;
+
+              if (idx + 1 < studioChunks.length) {
+                currentUrl = await nextPromise;
+                if (myToken !== speechTokenCounter) return;
+                if (!currentUrl) {
+                  const remainingText = studioChunks.slice(idx + 1).join(" ");
+                  playSeamlessAudioStream(remainingText, lang, userRate, myToken, finishSpeaking);
+                  return;
+                }
               }
             }
-          }
 
-          state.spokenClausesSoFar = [preparedScript];
-          finishSpeaking();
-          return;
-        } catch (_) {
-          // Nếu trình duyệt chặn hoặc lỗi phát, chuyển mượt xuống giọng dự phòng bên dưới
+            state.spokenClausesSoFar = [preparedScript];
+            finishSpeaking();
+            return;
+          } catch (_) {
+            // Nếu trình duyệt chặn hoặc lỗi phát, chuyển mượt xuống giọng dự phòng bên dưới
+          }
         }
       }
     }
@@ -2758,17 +2891,26 @@
     const draftWordCount = String(effectiveDraftText || "").trim().split(/\s+/).filter(Boolean).length;
     const shouldAttachAudio = Boolean(audioDataUrl) && draftWordCount < 6;
 
+    const isNeg = Boolean(qObj?.isNegotiationScenario);
+    const negMeta = qObj?.negotiationMeta || null;
+    const effectiveMentorName = isNeg && negMeta?.buyerName
+      ? negMeta.buyerName
+      : isEn
+      ? mentor.nameEn || mentor.name
+      : isZh
+      ? mentor.nameZh || mentor.name
+      : mentor.name;
+    const effectiveMentorGender = isNeg && negMeta?.buyerGender
+      ? negMeta.buyerGender
+      : mentor.gender || (state.selectedLevel === "Intern/Fresher" ? "female" : "male");
+
     const payload = {
       audioDataUrl: shouldAttachAudio ? audioDataUrl : "",
       draftText: effectiveDraftText,
       lang: state.selectedLang,
       level: state.selectedLevel,
-      mentorName: isEn
-        ? mentor.nameEn || mentor.name
-        : isZh
-        ? mentor.nameZh || mentor.name
-        : mentor.name,
-      mentorGender: mentor.gender || (state.selectedLevel === "Intern/Fresher" ? "female" : "male"),
+      mentorName: effectiveMentorName,
+      mentorGender: effectiveMentorGender,
       trackName: isEn ? track.nameEn : isZh ? track.nameZh || track.name : track.name,
       questionText: isEn
         ? qObj.question_text_en
@@ -2790,6 +2932,9 @@
       alreadyAskedFollowup,
       previousAnswer: alreadyAskedFollowup ? state.primaryDraftByQ[qIdx]?.text || "" : "",
       previousFollowupQuestion: alreadyAskedFollowup ? state.lastFollowupQuestionByQ?.[qIdx] || "" : "",
+      cvContext: state.personalizedCvSummary || "",
+      isNegotiationMode: isNeg,
+      negotiationMeta: negMeta,
       hasNextQuestion: targetNextIdx !== -1,
       nextQuestionNumber: targetNextIdx !== -1 ? targetNextIdx + 1 : state.questionsPlan.length
     };
@@ -3208,8 +3353,9 @@ Hãy đóng vai Quản lý Vận hành phỏng vấn: nhận xét ngắn gọn 1
   }
 
   function buildRotatedSessionQuestions(track, targetCount = 3) {
-    const allPool = JSON.parse(JSON.stringify(track?.questions || []));
-    if (allPool.length <= 1) return allPool;
+    const rawPool = JSON.parse(JSON.stringify(track?.questions || []));
+    const allPool = rawPool.filter(q => !q.isNegotiationScenario);
+    if (allPool.length <= 1) return allPool.length ? allPool : rawPool;
 
     const trackKey = String(track?.id || "default");
     const store = readSeenQuestionsStore();
@@ -3296,11 +3442,38 @@ Hãy đóng vai Quản lý Vận hành phỏng vấn: nhận xét ngắn gọn 1
     const isZh = state.selectedLang === "zh";
 
     state.activeSessionId = `sess-${track.id}-${Date.now().toString().slice(-6)}`;
-    state.questionsPlan = buildRotatedSessionQuestions(track, 3);
-    const caseIdx = state.questionsPlan.findIndex(q => Boolean(q.case_study_board));
-    state.currentQIndex = state.startMode === "case_first" && caseIdx !== -1 ? caseIdx : 0;
+    if (state.startMode === "negotiation") {
+      const salesTrack = DATA.tracks.find(t => t.id === "sales_logistics") || track;
+      const negPool = JSON.parse(
+        JSON.stringify((salesTrack.questions || []).filter(q => q.isNegotiationScenario))
+      );
+      state.questionsPlan = negPool.length > 0 ? negPool : buildRotatedSessionQuestions(track, 3);
+      state.currentQIndex = 0;
+    } else {
+      const baseRotated = buildRotatedSessionQuestions(track, 3);
+      if (state.personalizedCvQuestion) {
+        const cvQ = JSON.parse(JSON.stringify(state.personalizedCvQuestion));
+        const remaining = baseRotated.slice(0, 2);
+        const hasCase = remaining.some(q => Boolean(q.case_study_board));
+        if (!hasCase) {
+          const caseCandidate = baseRotated.find(q => Boolean(q.case_study_board));
+          if (caseCandidate && remaining.length > 0) {
+            remaining[remaining.length - 1] = caseCandidate;
+          }
+        }
+        state.questionsPlan = [cvQ, ...remaining];
+        state.currentQIndex = state.startMode === "case_first"
+          ? Math.max(0, state.questionsPlan.findIndex(q => Boolean(q.case_study_board)))
+          : 0;
+      } else {
+        state.questionsPlan = baseRotated;
+        const caseIdx = state.questionsPlan.findIndex(q => Boolean(q.case_study_board));
+        state.currentQIndex = state.startMode === "case_first" && caseIdx !== -1 ? caseIdx : 0;
+      }
+    }
 
     state.hasAskedFollowUpByQ = {};
+    state.lastFollowupQuestionByQ = {};
     state.primaryDraftByQ = {};
     state.qaAnswersByQ = {};
     state.elapsedSec = 0;
@@ -3392,7 +3565,21 @@ Hãy đóng vai Quản lý Vận hành phỏng vấn: nhận xét ngắn gọn 1
         const isDone = Boolean(state.qaAnswersByQ[idx]);
         const isActive = idx === state.currentQIndex;
         const baseQ = isEn ? `Q${idx + 1}` : isZh ? `第 ${idx + 1} 题` : `Câu ${idx + 1}`;
-        const label = q.case_study_board ? `${baseQ} · Case Study` : baseQ;
+        const label = q.isNegotiationScenario
+          ? isEn
+            ? `Deal ${idx + 1} · Negotiation`
+            : isZh
+            ? `议价 ${idx + 1}`
+            : `Tình huống ${idx + 1} · Đàm phán`
+          : q.isCvPersonalized
+          ? isEn
+            ? `${baseQ} · From CV`
+            : isZh
+            ? `${baseQ} · 简历定制`
+            : `${baseQ} · Hỏi từ CV`
+          : q.case_study_board
+          ? `${baseQ} · Case Study`
+          : baseQ;
         return `<button type="button" class="q-step-pill ${isActive ? "active" : ""} ${
           isDone && !isActive ? "done" : ""
         }" data-step-q="${idx}">${isDone ? "✓ " : ""}${label}</button>`;
@@ -3772,6 +3959,46 @@ Hãy đóng vai Quản lý Vận hành phỏng vấn: nhận xét ngắn gọn 1
     const isZh = state.selectedLang === "zh";
     const track = getActiveTrack();
     const mentor = getActiveMentor();
+    const isNegQ = Boolean(q.isNegotiationScenario);
+    const negMeta = q.negotiationMeta || null;
+
+    if (el.mentorNameLabel) {
+      el.mentorNameLabel.textContent = isNegQ && negMeta?.buyerName
+        ? negMeta.buyerName
+        : isEn
+        ? mentor.nameEn || mentor.name
+        : isZh
+        ? mentor.nameZh || mentor.name
+        : mentor.name;
+    }
+    if (el.mentorRoleChip) {
+      el.mentorRoleChip.textContent = isNegQ && negMeta?.buyerRole
+        ? negMeta.buyerRole
+        : isEn
+        ? mentor.badgeEn || mentor.badge
+        : isZh
+        ? mentor.badgeZh || mentor.badge
+        : mentor.badge;
+    }
+
+    let negBanner = document.getElementById("negotiationLiveBanner");
+    if (isNegQ && negMeta) {
+      if (!negBanner && el.chatStream && el.chatStream.parentElement) {
+        negBanner = document.createElement("div");
+        negBanner.id = "negotiationLiveBanner";
+        negBanner.className = "negotiation-live-banner";
+        el.chatStream.parentElement.insertBefore(negBanner, el.chatStream);
+      }
+      if (negBanner) {
+        negBanner.style.display = "flex";
+        negBanner.innerHTML = `
+          <span>🤝 <strong>ĐÀM PHÁN GIÁ CƯỚC TRỰC TIẾP:</strong> Giá chào <strong>${escapeHtml(negMeta.quotedRate)}</strong> · Đối thủ ép <strong>${escapeHtml((negMeta.competitorRate || "").split("(")[0].trim())}</strong></span>
+          <span>🛡️ <strong>Sàn bảo vệ Margin:</strong> ${escapeHtml(negMeta.floorRate)}</span>
+        `;
+      }
+    } else if (negBanner) {
+      negBanner.style.display = "none";
+    }
     const qTitle = isEn
       ? q.title_en || q.title
       : isZh
@@ -3796,7 +4023,16 @@ Hãy đóng vai Quản lý Vận hành phỏng vấn: nhận xét ngắn gọn 1
         .replace(/\s*(?:接下来|下面)(?:我们)?(?:进入|看)第?\s*\d*\s*题[^。！？]*[。！？]?\s*$/i, "")
         .trim();
 
-    if (isInitialGreeting) {
+    if (isNegQ) {
+      const cleanLeadDisp = stripRedundantTransition(leadInDisplay);
+      const cleanLeadSpoken = stripRedundantTransition(leadInSpoken);
+      displayMsg = cleanLeadDisp ? `${cleanLeadDisp}\n\n${qTitle}:\n${qPrompt}` : `${qTitle}:\n${qPrompt}`;
+      spokenMsg = cleanLeadSpoken
+        ? `${cleanLeadSpoken} ${isEn ? qPrompt : isZh ? qPrompt : q.spoken_vi || qPrompt}`
+        : isEn || isZh
+        ? qPrompt
+        : q.spoken_vi || qPrompt;
+    } else if (isInitialGreeting) {
       if (isEn) {
         displayMsg = `Hello! I am ${mentor.nameEn || mentor.name}. Welcome to your ${track.nameEn} (${state.selectedLevel}) interview practice.\n\nQuestion ${qIdx + 1} — ${qTitle}:\n${qPrompt}`;
         spokenMsg = `Hello! I am ${mentor.spokenNameEn || mentor.nameEn}. Welcome to your ${track.nameEn} interview practice. Let's begin with Question ${qIdx + 1}. ${qPrompt}`;
@@ -3842,32 +4078,17 @@ Hãy đóng vai Quản lý Vận hành phỏng vấn: nhận xét ngắn gọn 1
       false
     );
 
-    // Tối ưu tốc độ phản hồi (0ms Cache Hit cho Câu hỏi tiếp theo):
-    // Nếu có lời khen/chuyển ý (leadInSpoken), phát riêng câu ngắn đó (~1 giây) rồi nối ngay câu hỏi đã prefetch sẵn!
+    // Gộp lời khen ngắn (leadInSpoken) và câu hỏi tiếp theo vào chung 1 luồng Web Audio Gapless
+    // để không còn khoảng khựng 1.5 - 3 giây giữa 2 lần phát rời rạc!
     const cleanLeadSpoken = !isInitialGreeting ? stripRedundantTransition(leadInSpoken) : "";
-    if (cleanLeadSpoken) {
+    if (cleanLeadSpoken && !isNegQ) {
       const baseNextSpoken = isEn
         ? `Let's move on to Question ${qIdx + 1}. ${qPrompt}`
         : isZh
         ? `接下来进入第 ${qIdx + 1} 题：${qPrompt}`
         : `Tiếp theo là câu hỏi số ${qIdx + 1}: ${q.spoken_vi || qPrompt}`;
-      const adaptedLead = adaptMentorToneByRegion(cleanLeadSpoken);
-      const adaptedBaseNext = adaptMentorToneByRegion(baseNextSpoken);
-      // Kích hoạt tải sẵn cụm câu đầu của câu hỏi tiếp theo song song trong lúc câu khen ngắn đang phát
-      const preparedNext = prepareCleanSpokenScript(adaptedBaseNext, state.selectedLang);
-      const firstNextChunk = buildStudioSentenceChunks(preparedNext, state.selectedLang)[0] || preparedNext;
-      fetchGeminiStudioAudioUrl(
-        firstNextChunk,
-        state.selectedLang,
-        state.selectedLevel,
-        state.studioVoice
-      ).catch(() => {});
-      speakMentorText(adaptedLead, {
-        skipAutoListen: true,
-        onComplete: () => {
-          speakMentorText(adaptedBaseNext);
-        }
-      });
+      const combinedSeamless = adaptMentorToneByRegion(`${cleanLeadSpoken} ${baseNextSpoken}`);
+      speakMentorText(combinedSeamless);
     } else {
       const adaptedSpoken = adaptMentorToneByRegion(spokenMsg);
       speakMentorText(adaptedSpoken);
@@ -6473,9 +6694,282 @@ QUY TẮC:
     bindSegGroup(el.qsStartModeGroup, "data-start-mode", val => {
       if (val) {
         state.startMode = val;
+        if (val === "negotiation" && state.selectedTrackId !== "sales_logistics") {
+          state.selectedTrackId = "sales_logistics";
+          const qsTrackSelEl = document.getElementById("qsTrackSelect");
+          if (qsTrackSelEl) qsTrackSelEl.value = "sales_logistics";
+          const salesTr = DATA.tracks.find(t => t.id === "sales_logistics");
+          if (salesTr) {
+            if (el.qsDomainTitle) el.qsDomainTitle.textContent = salesTr.name;
+            if (el.qsDomainCodeBadge) el.qsDomainCodeBadge.textContent = salesTr.shortTitle || "SALES";
+            if (el.qsCasePreviewText) {
+              el.qsCasePreviewText.textContent =
+                "Nhập vai Sales Logistics thương lượng báo giá FCL Cát Lái → Los Angeles & Air Cargo SGN → Frankfurt trực tiếp với Chủ hàng ép giá!";
+            }
+          }
+        }
         prefetchInitialQuestionFromModal();
       }
     });
+
+    // ==================== CV UPLOAD & AI PERSONALIZED QUESTION ====================
+    const qsCvFileInput = document.getElementById("qsCvFileInput");
+    const qsCvTextInput = document.getElementById("qsCvTextInput");
+    const qsCvFileTag = document.getElementById("qsCvFileTag");
+    const qsCvStatus = document.getElementById("qsCvAnalyzeStatus");
+    const btnFillSampleCv = document.getElementById("btnFillSampleCv");
+    const btnClearCvData = document.getElementById("btnClearCvData");
+    const btnAnalyzeCvNow = document.getElementById("btnAnalyzeCvNow");
+
+    const extractDocxPlainText = async arrayBuffer => {
+      if (typeof DecompressionStream === "undefined") return "";
+      const bytes = new Uint8Array(arrayBuffer);
+      const view = new DataView(arrayBuffer);
+      const decoder = new TextDecoder("utf-8");
+      let offset = 0;
+      while (offset + 30 < bytes.length) {
+        if (view.getUint32(offset, true) !== 0x04034b50) break;
+        const compMethod = view.getUint16(offset + 8, true);
+        const compSize = view.getUint32(offset + 18, true);
+        const nameLen = view.getUint16(offset + 26, true);
+        const extraLen = view.getUint16(offset + 28, true);
+        const entryName = decoder.decode(bytes.subarray(offset + 30, offset + 30 + nameLen));
+        const dataStart = offset + 30 + nameLen + extraLen;
+        const dataSlice = bytes.subarray(dataStart, dataStart + compSize);
+        if (entryName === "word/document.xml") {
+          let xmlStr = "";
+          if (compMethod === 0) {
+            xmlStr = decoder.decode(dataSlice);
+          } else if (compMethod === 8) {
+            const ds = new DecompressionStream("deflate-raw");
+            const writer = ds.writable.getWriter();
+            writer.write(dataSlice);
+            writer.close();
+            const decompressed = await new Response(ds.readable).arrayBuffer();
+            xmlStr = decoder.decode(decompressed);
+          }
+          return xmlStr
+            .replace(/<\/w:p>/g, "\n")
+            .replace(/<[^>]+>/g, " ")
+            .replace(/\s+/g, " ")
+            .trim();
+        }
+        offset = dataStart + compSize;
+      }
+      return "";
+    };
+
+    const buildLocalFallbackCvQuestion = (cvRaw, trackObj, levelStr) => {
+      const snippet = String(cvRaw || "").slice(0, 260).replace(/\s+/g, " ").trim();
+      const hasEcus = /ecus|vnaccs|hải quan|c\/o|chứng từ|xnk/i.test(cvRaw);
+      const hasWms = /wms|sap|erp|kho|tồn kho|fefo|fifo/i.test(cvRaw);
+      const focusTopic = hasEcus
+        ? "khai báo ECUS5/VNACCS và xử lý bộ chứng từ Invoice, Packing List, B/L, C/O Form E"
+        : hasWms
+        ? "kiểm soát tồn kho trên hệ thống WMS/ERP và đối soát chênh lệch thực tế"
+        : `triển khai nghiệp vụ ${trackObj.name}`;
+      return {
+        candidate_summary: `Đã ghi nhận hồ sơ CV (${snippet.slice(0, 95)}...). AI sẽ kiểm chứng chiều sâu thực chiến về ${focusTopic} ở cấp độ ${levelStr}.`,
+        detected_highlights: ["Kinh nghiệm thực tế từ CV", trackObj.shortTitle || "Logistics", "Mô hình STAR"],
+        customQ: {
+          question_id: `cv_personal_${Date.now().toString(36).slice(-5)}`,
+          isCvPersonalized: true,
+          domain: (trackObj.id || "LOGISTICS").toUpperCase(),
+          level: levelStr,
+          type: "behavioral_star",
+          time_limit_sec: 150,
+          title: `[Hỏi xoáy từ CV] Kiểm chứng trải nghiệm thực tế về ${focusTopic}`,
+          title_en: `[CV Deep-Dive] Validating hands-on experience in ${trackObj.nameEn || trackObj.name}`,
+          title_zh: `[简历追问] 核实 ${trackObj.nameZh || trackObj.name} 实操经验`,
+          question_text: `Mình rất ấn tượng khi đọc CV thấy bạn có đề cập kinh nghiệm liên quan đến ${focusTopic}. Hãy kể lại 1 tình huống khó khăn hoặc sai lệch số liệu thực tế nhất mà bạn từng trực tiếp xử lý theo cấu trúc STAR: lúc đó rủi ro chi phí/tiến độ là gì và kết quả định lượng bạn đạt được ra sao?`,
+          spoken_vi: `Mình rất ấn tượng khi đọc hồ sơ thấy bạn có kinh nghiệm liên quan đến ${focusTopic}. Bạn hãy kể lại một tình huống khó khăn hoặc sai lệch số liệu thực tế nhất mà bạn từng trực tiếp xử lý theo mô hình Tình huống, Hành động và Kết quả nhé. Lúc đó rủi ro tiến độ là gì và kết quả cụ thể bạn đạt được ra sao?`,
+          question_text_en: `Looking at your CV, I noticed your background related to ${trackObj.nameEn || "Logistics operations"}. Using the STAR method, walk me through the toughest discrepancy or operational bottleneck you personally resolved and the measurable outcome you achieved.`,
+          question_text_zh: `看到您的简历中提到了相关物流实践经历，请用 STAR 法则分享一次您亲自处理过的最棘手单证或运营异常案例，以及最终量化的改进结果。`,
+          expected_keywords: [...(trackObj.questions?.[0]?.expected_keywords || ["STAR", "KPI", "SLA"]).slice(0, 4)],
+          followup_probe_vi: "Nếu được làm lại tình huống trong CV đó ở quy mô sản lượng gấp 3 lần mùa cao điểm, bạn sẽ chuẩn hóa quy trình hoặc công cụ nào để phòng ngừa lỗi từ sớm?",
+          spoken_probe_vi: "Nếu gặp lại đúng tình huống trong hồ sơ đó nhưng ở quy mô sản lượng gấp ba lần mùa cao điểm, bạn sẽ chuẩn hóa quy trình kiểm soát nào để ngăn ngừa lỗi ngay từ đầu?",
+          followup_probe_en: "If you faced that exact situation from your CV again at 3x peak-season volume, what preventive control would you standardize?",
+          followup_probe_zh: "如果旺季货量翻三倍时再次遇到简历中的这一场景，您会建立什么前置防错机制？",
+          ideal_answer: "Trình bày rõ theo 4 bước STAR gắn với trải nghiệm thật trong CV: (S) Bối cảnh kỳ thực tập/dự án & quy mô lô hàng; (T) Áp lực thời gian Cut-off/SLA cần bảo vệ; (A) Các bước đối chiếu chứng từ/hệ thống cụ thể bạn trực tiếp thực hiện; (R) Con số kết quả đo lường được (0 lỗi chứng từ, tiết kiệm chi phí DEM/DET hoặc rút ngắn thời gian xử lý)."
+        }
+      };
+    };
+
+    if (btnFillSampleCv && qsCvTextInput) {
+      btnFillSampleCv.addEventListener("click", () => {
+        const tr = getActiveTrack();
+        const samplesByTrack = {
+          customs:
+            "Thực tập sinh Chứng từ Xuất nhập khẩu 3 tháng tại Công ty Forwarder Quận 4: Trực tiếp kiểm tra bộ chứng từ Invoice, Packing List, Bill of Lading cho 25 lô hàng FCL/LCL/tháng tại cảng Cát Lái; hỗ trợ truyền tờ khai nháp trên ECUS5/VNACCS và xin C/O Form E hàng nhập từ Trung Quốc.",
+          sales_logistics:
+            "Thực tập sinh Sales Logistics (Sea & Air) 4 tháng tại Forwarder Tân Bình: Tìm kiếm chủ hàng xuất khẩu gỗ & dệt may, lập hơn 40 bảng Quotation tuyến Mỹ/Châu Âu và hàng Air qua kho SCSC/TCS; phối hợp bộ phận Pricing & Cus chăm sóc 6 khách hàng FCL thường xuyên.",
+          wms:
+            "Thực tập sinh Vận hành Kho phân phối FMCG Bình Dương (3,500 SKU): Tham gia kiểm kê Cycle Count hàng tuần trên phần mềm WMS, giám sát xuất hàng theo nguyên tắc FEFO cho nhóm hàng cận date và xử lý chênh lệch tồn kho khu vực Staging.",
+          tms:
+            "Thực tập sinh Điều phối Vận tải nội địa (Đội xe 25 chiếc 1.9T - 8T tại TP.HCM): Lên kế hoạch ghép tuyến giao siêu thị tránh khung giờ cấm tải nội đô, theo dõi định vị GPS và đối soát chứng từ POD/chi phí nhiên liệu cuối ca."
+        };
+        qsCvTextInput.value =
+          samplesByTrack[tr?.id] ||
+          `Sinh viên năm cuối ngành Quản lý Chuỗi cung ứng & Logistics (GPA 3.4/4.0): Từng thực tập 3 tháng mảng ${tr?.name || "vận hành Logistics"}, sử dụng thành thạo Excel PivotTable, hỗ trợ theo dõi KPI OTIF/SLA và làm đồ án tối ưu quy trình vận hành thực tế.`;
+        state.personalizedCvPdfDataUrl = "";
+        state.personalizedCvFileName = "CV_Mau_Sinh_Vien_Logistics.txt";
+        if (qsCvFileTag) qsCvFileTag.textContent = "📄 Đã nạp CV mẫu";
+        if (btnClearCvData) btnClearCvData.style.display = "inline-flex";
+      });
+    }
+
+    if (btnClearCvData) {
+      btnClearCvData.addEventListener("click", () => {
+        state.personalizedCvSummary = "";
+        state.personalizedCvQuestion = null;
+        state.personalizedCvPdfDataUrl = "";
+        state.personalizedCvFileName = "";
+        if (qsCvTextInput) qsCvTextInput.value = "";
+        if (qsCvFileInput) qsCvFileInput.value = "";
+        if (qsCvFileTag) qsCvFileTag.textContent = "";
+        if (qsCvStatus) {
+          qsCvStatus.style.display = "none";
+          qsCvStatus.innerHTML = "";
+        }
+        btnClearCvData.style.display = "none";
+      });
+    }
+
+    if (qsCvFileInput) {
+      qsCvFileInput.addEventListener("change", async () => {
+        const file = qsCvFileInput.files?.[0];
+        if (!file) return;
+        if (file.size > 3.2 * 1024 * 1024) {
+          if (qsCvStatus) {
+            qsCvStatus.className = "qs-cv-status-box is-error";
+            qsCvStatus.style.display = "block";
+            qsCvStatus.textContent = "⚠ File CV quá lớn (> 3.2 MB). Vui lòng chọn bản PDF gọn hơn hoặc dán tóm tắt văn bản.";
+          }
+          return;
+        }
+        state.personalizedCvFileName = file.name;
+        state.personalizedCvPdfDataUrl = "";
+        const lowerName = file.name.toLowerCase();
+        if (lowerName.endsWith(".pdf") || file.type === "application/pdf") {
+          const dataUrl = await new Promise(res => {
+            const reader = new FileReader();
+            reader.onload = () => res(String(reader.result || ""));
+            reader.onerror = () => res("");
+            reader.readAsDataURL(file);
+          });
+          state.personalizedCvPdfDataUrl = dataUrl;
+          if (qsCvFileTag) qsCvFileTag.textContent = `📎 ${file.name} (PDF sẵn sàng phân tích)`;
+        } else if (lowerName.endsWith(".docx")) {
+          const ab = await file.arrayBuffer();
+          const extracted = await extractDocxPlainText(ab);
+          if (qsCvTextInput && extracted) qsCvTextInput.value = extracted.slice(0, 5000);
+          if (qsCvFileTag) qsCvFileTag.textContent = `📎 ${file.name}`;
+        } else {
+          const txt = await file.text();
+          if (qsCvTextInput) qsCvTextInput.value = txt.slice(0, 5000);
+          if (qsCvFileTag) qsCvFileTag.textContent = `📎 ${file.name}`;
+        }
+        if (btnClearCvData) btnClearCvData.style.display = "inline-flex";
+      });
+    }
+
+    if (btnAnalyzeCvNow) {
+      btnAnalyzeCvNow.addEventListener("click", async () => {
+        const rawCv = (qsCvTextInput?.value || "").trim();
+        const pdfUrl = state.personalizedCvPdfDataUrl || "";
+        if (!rawCv && !pdfUrl) {
+          if (qsCvStatus) {
+            qsCvStatus.className = "qs-cv-status-box is-error";
+            qsCvStatus.style.display = "block";
+            qsCvStatus.textContent = "💡 Bạn hãy tải file CV (PDF/DOCX), dán vài dòng kinh nghiệm hoặc bấm '✨ Thử CV mẫu' trước nhé!";
+          }
+          return;
+        }
+        const tr = getActiveTrack();
+        const origText = btnAnalyzeCvNow.textContent;
+        btnAnalyzeCvNow.disabled = true;
+        btnAnalyzeCvNow.textContent = "⏳ AI đang đọc CV & soạn câu hỏi riêng...";
+        if (qsCvStatus) {
+          qsCvStatus.className = "qs-cv-status-box";
+          qsCvStatus.style.display = "block";
+          qsCvStatus.textContent = "✨ Đang trích xuất kinh nghiệm thực tập, kỹ năng & thiết kế Câu 1 bám sát hồ sơ của bạn...";
+        }
+
+        let built = null;
+        try {
+          const headers = { "Content-Type": "application/json" };
+          if (state.geminiApiKey) headers["x-gemini-api-key"] = state.geminiApiKey;
+          const resp = await fetch("/api/ai/analyze-cv", {
+            method: "POST",
+            headers,
+            body: JSON.stringify({
+              cvText: rawCv,
+              pdfDataUrl: pdfUrl,
+              trackId: tr.id,
+              trackName: tr.name,
+              level: state.selectedLevel,
+              lang: state.selectedLang
+            })
+          });
+          if (resp.ok) {
+            const json = await resp.json();
+            const d = json?.data;
+            if (d && d.question_text) {
+              built = {
+                candidate_summary: d.candidate_summary || "",
+                detected_highlights: Array.isArray(d.detected_highlights) ? d.detected_highlights : [],
+                customQ: {
+                  question_id: `cv_personal_${Date.now().toString(36).slice(-5)}`,
+                  isCvPersonalized: true,
+                  domain: (tr.id || "LOGISTICS").toUpperCase(),
+                  level: state.selectedLevel,
+                  type: "behavioral_star",
+                  time_limit_sec: 150,
+                  title: d.title || "[Hỏi xoáy từ CV] Kiểm chứng kinh nghiệm thực tế trong hồ sơ",
+                  title_en: d.title_en || d.title || "[CV Deep-Dive] Resume Experience Verification",
+                  title_zh: d.title_zh || d.title || "[简历定制追问] 实操经历核实",
+                  question_text: d.question_text,
+                  spoken_vi: d.spoken_vi || d.question_text,
+                  question_text_en: d.question_text_en || d.question_text,
+                  question_text_zh: d.question_text_zh || d.question_text,
+                  expected_keywords:
+                    Array.isArray(d.expected_keywords) && d.expected_keywords.length > 0
+                      ? d.expected_keywords
+                      : ["STAR", "KPI", "Quy trình thực tế"],
+                  followup_probe_vi: d.followup_probe_vi || "Kết quả định lượng cụ thể bạn rút ra từ trải nghiệm đó là gì?",
+                  spoken_probe_vi: d.spoken_probe_vi || d.followup_probe_vi || "Kết quả cụ thể bạn rút ra từ trải nghiệm đó là gì?",
+                  followup_probe_en: d.followup_probe_en || d.followup_probe_vi || "",
+                  followup_probe_zh: d.followup_probe_zh || d.followup_probe_vi || "",
+                  ideal_answer: d.ideal_answer || "Trình bày mạch lạc theo cấu trúc STAR kèm số liệu kết quả thực tế từ kỳ thực tập/dự án trong CV."
+                }
+              };
+            }
+          }
+        } catch (_) {}
+
+        if (!built) {
+          built = buildLocalFallbackCvQuestion(rawCv || state.personalizedCvFileName, tr, state.selectedLevel);
+        }
+
+        state.personalizedCvSummary = built.candidate_summary;
+        state.personalizedCvQuestion = built.customQ;
+        if (btnClearCvData) btnClearCvData.style.display = "inline-flex";
+        if (qsCvStatus) {
+          const tagsHtml = (built.detected_highlights || [])
+            .slice(0, 5)
+            .map(h => `<strong style="display:inline-block; margin-right:6px;">#${escapeHtml(h)}</strong>`)
+            .join("");
+          qsCvStatus.className = "qs-cv-status-box";
+          qsCvStatus.style.display = "block";
+          qsCvStatus.innerHTML = `
+            <div>✅ <strong>Đã tạo Câu 1 từ CV của bạn!</strong> ${escapeHtml(built.candidate_summary)}</div>
+            ${tagsHtml ? `<div style="margin-top:4px; font-size:0.73rem; opacity:0.92;">Điểm nhấn CV: ${tagsHtml}</div>` : ""}
+          `;
+        }
+        btnAnalyzeCvNow.disabled = false;
+        btnAnalyzeCvNow.textContent = origText;
+      });
+    }
 
     const stopPreviewSpeechIfOutsideRoom = () => {
       if (state.currentView !== "interview") {

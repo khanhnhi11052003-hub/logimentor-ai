@@ -91,6 +91,9 @@ export default async function handler(req, res) {
       alreadyAskedFollowup = false,
       previousAnswer = "",
       previousFollowupQuestion = "",
+      cvContext = "",
+      isNegotiationMode = false,
+      negotiationMeta = null,
       hasNextQuestion = true,
       nextQuestionNumber = 2
     } = body;
@@ -129,6 +132,29 @@ export default async function handler(req, res) {
       }
     }
 
+    const cvInstructionVi = cvContext
+      ? `\nNGỮ CẢNH HỒ SƠ CV CỦA ỨNG VIÊN: ${sanitizeUntrustedText(cvContext, 600)} (Nếu phù hợp, hãy kết nối khéo léo với trải nghiệm trong CV này).`
+      : "";
+    const negInstructionVi = isNegotiationMode
+      ? `\nCHẾ ĐỘ ĐẶC BIỆT — NHẬP VAI KHÁCH HÀNG ĐÀM PHÁN GIÁ CƯỚC (FREIGHT NEGOTIATION ROLEPLAY):
+- Bạn đang nhập vai CHỦ HÀNG / KHÁCH HÀNG (${sanitizeUntrustedText(
+          negotiationMeta?.buyerRole || mentorName,
+          140
+        )}) đang thương lượng trực tiếp giá cước vận tải với nhân viên Sales Logistics.
+- Thông số thương lượng nội bộ: ${sanitizeUntrustedText(
+          JSON.stringify(negotiationMeta || {}),
+          700
+        )}.
+- Nếu already_asked_followup = false (Hiệp 1): BẮT BUỘC đặt needs_followup = true để ra đòn thương lượng tiếp theo!
+  + Nếu ứng viên vội vàng hạ giá THẤP HƠN mức sàn bảo vệ biên lợi nhuận (floorRate) mà không có điều kiện đi kèm: Hãy tỏ ra nghi ngờ chất lượng dịch vụ ("Hạ sâu thế liệu mùa cao điểm có bị rớt cont / delay không em?") và ép thêm điều khoản Free DEM/DET hoặc công nợ.
+  + Nếu ứng viên bảo vệ giá tốt bằng giá trị thực tế (Direct service nhanh hơn, 14 ngày Free DEM/DET tiết kiệm phí lưu bãi tại cảng đích, cam kết giữ chỗ Space Guarantee): Hãy công nhận lý lẽ đó thuyết phục, nhưng ra điều kiện chốt Deal cuối cùng ("Nghe 14 ngày Free DEM/DET cũng hợp lý đấy, vậy nếu anh cam kết sản lượng đều hàng tháng thì mức giá thiện chí tốt nhất em chốt cho lô tuần này là bao nhiêu để anh ký Booking luôn?").
+- Nếu already_asked_followup = true (Hiệp 2 — Chốt Deal): BẮT BUỘC đặt needs_followup = false. Hãy chốt kết quả thương lượng tự nhiên trong 1-2 câu (đồng ý ký Booking nếu ứng viên giữ được biên lợi nhuận hợp lý + giải pháp rõ ràng, hoặc nhận xét thẳng thắn dưới góc độ chủ hàng).${
+          hasNextQuestion
+            ? " TUYỆT ĐỐI KHÔNG nói câu chuyển sang câu hỏi số " + nextQuestionNumber + "."
+            : ""
+        }`
+      : "";
+
     const systemPrompt = isEn
       ? `You are ${mentorName}, a warm, sharp, and encouraging ${level}-level Logistics Interviewer (${trackName}).
 TASKS:
@@ -154,7 +180,7 @@ TASKS:
    - 若 needs_followup = false：用温暖简短的一句话给予肯定${hasNextQuestion ? `（请勿提前问第 ${nextQuestionNumber} 题，只需自然承接过渡即可）` : "，并祝贺候选人顺利完成最后一题"}。
    - 对 "spoken_reply" 特别要求：表达口语化、自然流畅，保留标准国际物流术语，适合语音合成朗读。`
       : `Bạn là ${mentorName}, người phỏng vấn thực chiến thân thiện, điềm đạm và sắc bén ngành ${trackName} (cấp độ ${level}).
-${viPronounRule}
+${viPronounRule}${cvInstructionVi}${negInstructionVi}
 NHIỆM VỤ:
 1. Nếu có đính kèm file ghi âm (inlineData), hãy nghe và phiên âm CHÍNH XÁC lời nói của sinh viên sang văn bản Tiếng Việt trong trường "transcript" (giữ đúng thuật ngữ Logistics quốc tế và các con số tính toán). Nếu KHÔNG có file âm thanh, hãy trả về đúng chuỗi "" hoặc dùng nguyên văn candidate_current_answer.
 2. Quyết định "needs_followup":

@@ -76,40 +76,40 @@ function pickVieNeuVoiceId(level = "Junior", requestedVoiceId = "", dialect = "n
     return process.env.VIENEU_VOICE_ID.trim();
   }
   const reg = String(dialect || "neutral").toLowerCase();
-  // Đồng bộ 5 nhân vật Mentor & khóa chặt giới tính theo cấp độ (chuẩn danh mục VieNeu v4 48kHz)
-  if (voiceName === "Kore") return "tuong-vy"; // Nữ miền Nam ngọt ngào, truyền cảm (Chị Thảo Vy)
-  if (voiceName === "Puck") return "the-anh"; // Nam miền Nam quyết đoán, năng động (Anh Minh Khôi)
+  // Tuyển chọn nhóm giọng HỘI THOẠI / PODCAST tự nhiên như người thật (loại bỏ tông phát thanh viên tin tức cứng nhắc)
+  if (voiceName === "Kore") return "tuong-vy"; // Nữ miền Nam truyền cảm, thân thiện (Chị Thảo Vy)
+  if (voiceName === "Puck") return reg === "south" ? "dang-quan" : "chi-khang"; // Nam Podcast nhịp nhanh, sắc bén (Anh Minh Khôi / Khách hàng Đàm phán)
   if (voiceName === "Aoede") {
     if (reg === "south") return "tuong-vy";
     if (reg === "central") return "thanh-sen";
-    return "huyen-my"; // Nữ miền Bắc hoạt ngôn, chuẩn giọng (Chị Minh Anh)
+    return "thuy-vien"; // Nữ miền Bắc trẻ trung, nhẹ nhàng, hội thoại gần gũi (Chị Minh Anh)
   }
   if (voiceName === "Orus") {
-    return reg === "south" ? "the-anh" : "ngoc-tuan"; // Nam cấp Giám đốc uy tín (Anh Quốc Bảo)
+    return reg === "south" ? "the-anh" : "tieu-long"; // Nam điềm đạm, chững chạc cấp Giám đốc (Anh Quốc Bảo)
   }
   if (voiceName === "Charon") {
     if (reg === "south") return "dang-quan";
     if (reg === "central") return "trung-dung";
-    return "thanh-tung"; // Nam miền Bắc gần gũi, phân tích kỹ thuật (Anh Hoàng Nam)
+    return "tuan-huy"; // Nam miền Bắc trầm ấm, đối thoại tự nhiên 100% (Anh Hoàng Nam)
   }
 
   const gender = resolveVoiceGender(voiceName, level);
   if (gender === "female") {
     if (reg === "south") return "tuong-vy";
     if (reg === "central") return "thanh-sen";
-    return "huyen-my";
+    return "thuy-vien";
   }
-  if (level === "Senior") return reg === "south" ? "the-anh" : "ngoc-tuan";
+  if (level === "Senior") return reg === "south" ? "the-anh" : "tieu-long";
   if (reg === "south") return "dang-quan";
   if (reg === "central") return "trung-dung";
-  return "thanh-tung";
+  return "tuan-huy";
 }
 
 async function synthesizeVieNeuV4({ vieneuKey, rawText, level, dialect, voiceName, requestedVoiceId = "" }) {
   const voice = pickVieNeuVoiceId(level, requestedVoiceId, dialect, voiceName);
   const resp = await fetch("https://api.vieneu.io/api/v1/audio/speech", {
     method: "POST",
-    signal: AbortSignal.timeout(8500),
+    signal: AbortSignal.timeout(7800),
     headers: {
       "Content-Type": "application/json",
       Authorization: `Bearer ${vieneuKey}`
@@ -118,6 +118,7 @@ async function synthesizeVieNeuV4({ vieneuKey, rawText, level, dialect, voiceNam
       model: "vieneu-v4",
       input: rawText,
       voice,
+      speed: 1.04,
       response_format: "mp3"
     })
   });

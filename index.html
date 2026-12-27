@@ -7,7 +7,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;600;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="styles.css?v=20261227a" />
+  <link rel="stylesheet" href="styles.css?v=20261227c" />
 </head>
 <body>
 
@@ -1635,14 +1635,44 @@
 
         <div class="qs-section-card">
           <div class="qs-section-title">5. Lộ trình vào bài</div>
-          <div class="segmented-pills cols-2" id="qsStartModeGroup">
+          <div class="segmented-pills cols-3-responsive" id="qsStartModeGroup">
             <button type="button" class="seg-pill active" data-start-mode="full">
               <strong>Trọn bộ 3 câu thực chiến</strong>
             </button>
             <button type="button" class="seg-pill" data-start-mode="case_first">
-              <strong>Vào thẳng Bảng Case Study</strong>
+              <strong>Vào thẳng Case Study</strong>
+            </button>
+            <button type="button" class="seg-pill seg-pill-negotiation" data-start-mode="negotiation" id="btnStartModeNegotiation" title="Nhập vai Sales Logistics thương lượng báo giá FCL & Air Cargo trực tiếp với Chủ hàng khó tính">
+              <strong>🤝 Đàm phán Giá cước</strong>
             </button>
           </div>
+        </div>
+
+        <div class="qs-section-card qs-cv-card" id="qsCvPersonalizeCard">
+          <div class="qs-cv-header-row">
+            <div class="qs-section-title" style="margin-bottom:0;">6. Tải CV để AI hỏi xoáy theo đúng Hồ sơ (Tùy chọn)</div>
+            <div class="qs-cv-toolbar">
+              <label class="btn-cv-upload" for="qsCvFileInput" title="Hỗ trợ file PDF, DOCX, TXT">
+                <span>📎 Tải file CV (PDF/DOCX)</span>
+                <input type="file" id="qsCvFileInput" accept=".pdf,.docx,.txt,.md,application/pdf" style="display:none;" />
+              </label>
+              <button type="button" class="btn-cv-sample" id="btnFillSampleCv">✨ Thử CV mẫu</button>
+              <button type="button" class="btn-cv-clear" id="btnClearCvData" style="display:none;">✕ Xóa</button>
+            </div>
+          </div>
+          <textarea
+            id="qsCvTextInput"
+            class="clean-input qs-cv-textarea"
+            rows="2"
+            placeholder="Hoặc dán nhanh kinh nghiệm thực tập, đồ án môn học, kỹ năng trong CV (VD: Thực tập chứng từ XNK 3 tháng, dùng ECUS5/VNACCS, làm C/O Form E...)"
+          ></textarea>
+          <div class="qs-cv-action-row">
+            <button type="button" class="btn-outline-sm btn-analyze-cv" id="btnAnalyzeCvNow">
+              🔍 Phân tích CV &amp; Tạo Câu 1 cá nhân hóa
+            </button>
+            <span class="qs-cv-file-tag" id="qsCvFileTag"></span>
+          </div>
+          <div class="qs-cv-status-box" id="qsCvAnalyzeStatus" style="display:none;"></div>
         </div>
 
         <div class="qs-consent-card" id="qsConsentCard">
@@ -2094,9 +2124,9 @@
   <script src="https://cdn.jsdelivr.net/npm/onnxruntime-web@1.22.0/dist/ort.wasm.min.js" defer></script>
   <script src="https://cdn.jsdelivr.net/npm/@ricky0123/vad-web@latest/dist/bundle.min.js" defer></script>
 
-  <script src="data.js?v=20261221d"></script>
+  <script src="data.js?v=20261227c"></script>
   <script src="live-voice.js?v=20261215i"></script>
-  <script src="app.js?v=20261227b"></script>
+  <script src="app.js?v=20261227c"></script>
   <script src="hero-particles.js?v=20261224c" defer></script>
 </body>
 </html>

@@ -16,3 +16,7 @@
 - Khi chỉnh CSS, kiểm tra tương phản ở cả Light Mode và Dark Mode (`[data-theme="dark"]`).
 - **Không** commit `*.docx`, `.env.local`, hoặc `VietNote/`.
 - Trước khi commit, chạy `node --check` cho mọi file `.js` đã sửa. Trên Windows PowerShell 5.1, truyền script Node nhiều dòng qua `@' ... '@ | node` thay vì `node -e '...'`.
+
+## 4. Chủ động Tự phát hiện & Sửa lỗi (Proactive Self-Healing)
+- Trong mọi lần làm việc, khi phát hiện bất kỳ lỗi tiềm ẩn hoặc lỗi thực tế nào (UI, Dark Mode, Mobile, TTS/STT, đồng bộ điểm Supabase/Cổng Giảng viên, timeout, rate-limit), **tự động sửa triệt để, kiểm thử `node --check` / E2E và deploy ngay** mà không dừng lại hỏi xin phép người dùng đối với các bản vá giúp hệ thống vận hành trơn tru.
+- Chỉ hỏi ý kiến người dùng khi có quyết định liên quan đến chi phí phát sinh hoặc thay đổi lớn về định hướng nghiệp vụ/giao diện.

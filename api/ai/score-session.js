@@ -8,6 +8,7 @@ import {
   enforceRateLimit,
   sanitizeUntrustedText,
   resolveGeminiKeyPool,
+  markGeminiKeyCooldown,
   redactSecrets,
   callGeminiInteractionsJson
 } from "../_rate-limit.js";
@@ -358,6 +359,7 @@ export default async function handler(req, res) {
               interRes.status === 403 ||
               isInvalidKey400
             ) {
+              markGeminiKeyCooldown(activeKey, interRes.status === 429 ? 90 * 1000 : 30 * 60 * 1000);
               continue;
             }
             break;
@@ -421,6 +423,7 @@ export default async function handler(req, res) {
             geminiResp.status === 403 ||
             isInvalidKey400
           ) {
+            markGeminiKeyCooldown(activeKey, geminiResp.status === 429 ? 90 * 1000 : 30 * 60 * 1000);
             continue;
           }
           break;

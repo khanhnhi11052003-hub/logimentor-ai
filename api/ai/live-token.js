@@ -13,6 +13,7 @@ import {
   enforceRateLimit,
   sanitizeUntrustedText,
   resolveGeminiKeyPool,
+  markGeminiKeyCooldown,
   redactSecrets,
   ANTI_PROMPT_INJECTION_CLAUSE
 } from "../_rate-limit.js";
@@ -217,6 +218,7 @@ export default async function handler(req, res) {
             result.status === 403 ||
             isInvalidKey400
           ) {
+            markGeminiKeyCooldown(activeKey, result.status === 429 ? 90 * 1000 : 30 * 60 * 1000);
             continue;
           }
           break;

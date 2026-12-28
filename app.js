@@ -320,6 +320,34 @@
     ).padStart(2, "0")}`;
   }
 
+  function extractSessionDateIso(sess) {
+    if (!sess || typeof sess !== "object") return getTodayIsoDate();
+    if (typeof sess.createdDateIso === "string" && /^\d{4}-\d{2}-\d{2}$/.test(sess.createdDateIso)) {
+      return sess.createdDateIso;
+    }
+    if (typeof sess.createdIso === "string" && /^\d{4}-\d{2}-\d{2}/.test(sess.createdIso)) {
+      return sess.createdIso.slice(0, 10);
+    }
+    const raw = String(sess.createdAt || "").trim();
+    if (/^\d{4}-\d{2}-\d{2}/.test(raw)) return raw.slice(0, 10);
+    const vnMatch = raw.match(/(\d{1,2})\/(\d{1,2})\/(\d{4})/);
+    if (vnMatch) {
+      return `${vnMatch[3]}-${vnMatch[2].padStart(2, "0")}-${vnMatch[1].padStart(2, "0")}`;
+    }
+    return getTodayIsoDate();
+  }
+
+  function extractSessionTimestampMs(sess) {
+    if (!sess || typeof sess !== "object") return 0;
+    if (sess.createdIso) {
+      const t = Date.parse(sess.createdIso);
+      if (Number.isFinite(t)) return t;
+    }
+    const isoDate = extractSessionDateIso(sess);
+    const t2 = Date.parse(`${isoDate}T00:00:00`);
+    return Number.isFinite(t2) ? t2 : 0;
+  }
+
   function getSavedSessions() {
     try {
       const raw = localStorage.getItem(SESSIONS_STORAGE_KEY);
@@ -367,7 +395,7 @@
   }
 
   function buildCloudPayloadFromSession(sess) {
-    const ev = sess.evaluation || {};
+    const ev = sess.reportJson || sess.evaluation || {};
     const qEvals = Array.isArray(ev.question_evaluations) ? ev.question_evaluations : [];
     const matched = new Set();
     const missing = new Set();
@@ -384,8 +412,8 @@
       student_email: prof.email || "sinhvien@edu.vn",
       track_id: String(sess.trackId || "WMS").trim().toUpperCase(),
       level: sess.level || "Junior",
-      language: sess.language || "vi",
-      total_score: Number(ev.total_score) || 0,
+      language: sess.lang || sess.language || "vi",
+      total_score: Math.max(0, Math.min(100, Math.round(Number(ev.total_score) || 0))),
       radar_scores: ev.radar_scores || {
         domain_knowledge: 0,
         case_study_solving: 0,
@@ -394,7 +422,11 @@
       },
       matched_keywords: Array.from(matched),
       missing_keywords: Array.from(missing),
-      feedback: qEvals[0]?.feedback || ev.executive_summary?.weaknesses?.[0] || ""
+      feedback:
+        qEvals[0]?.feedback ||
+        ev.executive_summary?.weaknesses?.[0] ||
+        ev.executive_summary?.strengths?.[0] ||
+        ""
     };
   }
 
@@ -552,7 +584,7 @@
     // Cập nhật Daily Mission & XP Card
     const xp = sessions.length * 50;
     const todayIso = getTodayIsoDate();
-    const todaySessions = sessions.filter(s => (s.createdAt || "").slice(0, 10) === todayIso).length;
+    const todaySessions = sessions.filter(s => extractSessionDateIso(s) === todayIso).length;
     const levelLabel =
       xp >= 300 ? "🏆 Chuyên gia Supply Chain" : xp >= 100 ? "🚀 Thực chiến Junior" : "⚡ Tân binh Logistics";
 
@@ -2059,7 +2091,11 @@
     if (!cleanText || !hasStudioTtsCapability()) return null;
     const providerTag = mapEngineToTtsProvider();
     const voiceName = resolveStudioVoiceName(level, voicePref);
-    const cacheKey = `${providerTag}|${lang}|${voiceName}|${cleanText}`;
+    const dialectTag = lang === "vi" ? state.detectedRegion || "north" : "neutral";
+    const cacheKey =
+      lang === "vi" && dialectTag !== "north"
+        ? `${providerTag}|${lang}|${dialectTag}|${voiceName}|${cleanText}`
+        : `${providerTag}|${lang}|${voiceName}|${cleanText}`;
 
     if (geminiTtsBlobCache.has(cacheKey)) {
       return geminiTtsBlobCache.get(cacheKey);
@@ -2092,7 +2128,7 @@
                 lang,
                 level,
                 voice: voiceName,
-                dialect: state.detectedDialect || "neutral",
+                dialect: dialectTag,
                 provider: state.ttsProvider || "auto"
               })
             });
@@ -2175,7 +2211,7 @@
   // Tách đoạn văn dài thành các cụm câu hoàn chỉnh (~130-215 ký tự) để gemini-3.8-flash-tts sinh trong ~3-4s/cụm,
   // tải ngầm tuần tự cụm sau trong lúc cụm trước đang phát (~6-10s) => 0ms độ trễ nối câu, không bao giờ timeout hay rớt giọng robot!
   function buildStudioSentenceChunks(script, language) {
-    const maxChunk = language === "zh" ? 95 : 215;
+    const maxChunk = language === "zh" ? 95 : language === "vi" ? 185 : 215;
     const minChunk = language === "zh" ? 24 : 58;
     if (!script || script.length <= maxChunk) return [script];
 
@@ -2382,7 +2418,7 @@
       const fetchChunkWithTimeout = chunkText =>
         Promise.race([
           fetchGeminiStudioAudioUrl(chunkText, lang, state.selectedLevel, effectiveVoicePref),
-          new Promise(resolve => setTimeout(() => resolve(null), 13500))
+          new Promise(resolve => setTimeout(() => resolve(null), 16500))
         ]);
 
       const firstChunkUrl = await fetchChunkWithTimeout(studioChunks[0]);
@@ -5777,6 +5813,8 @@ QUY TẮC:
     const sessionRecord = {
       sessionId: state.activeSessionId || `sess-${track.id}-${Date.now().toString().slice(-6)}`,
       createdAt: new Date().toLocaleString("vi-VN"),
+      createdIso: new Date().toISOString(),
+      createdDateIso: getTodayIsoDate(),
       trackId: track.id,
       trackName: track.name,
       trackShort: track.shortTitle,
@@ -6273,13 +6311,47 @@ QUY TẮC:
     el.reportQuestionsMount.querySelectorAll("[data-jump-room-retry]").forEach(btn => {
       btn.addEventListener("click", () => {
         const idx = parseInt(btn.getAttribute("data-jump-room-retry"), 10);
-        if (!Number.isNaN(idx) && state.questionsPlan[idx]) {
-          const track = getActiveTrack();
-          state.activeSessionId = `sess-${track.id}-${Date.now().toString().slice(-6)}`;
-          state.currentQIndex = idx;
-          switchView("interview", "/interview");
-          loadQuestionIntoRoom(idx, false);
+        const sourceQuestions = Array.isArray(sessionObj?.questions) ? sessionObj.questions : [];
+        if (Number.isNaN(idx) || !sourceQuestions[idx]) return;
+
+        unlockAudioPlayback();
+        if (sessionObj.trackId && DATA.tracks.some(t => t.id === sessionObj.trackId)) {
+          state.selectedTrackId = sessionObj.trackId;
         }
+        state.selectedLevel = sessionObj.level || state.selectedLevel || "Junior";
+        state.selectedLang = sessionObj.lang || state.selectedLang || "vi";
+        state.practiceMode = sessionObj.practiceMode === "exam" ? "exam" : "practice";
+        if (typeof window.__applyPracticeModeUI === "function") {
+          window.__applyPracticeModeUI(state.practiceMode);
+        }
+
+        const track = getActiveTrack();
+        state.activeSessionId = `sess-${track.id}-${Date.now().toString().slice(-6)}`;
+        state.questionsPlan = JSON.parse(JSON.stringify(sourceQuestions));
+        state.currentQIndex = idx;
+        state.hasAskedFollowUpByQ = {};
+        state.lastFollowupQuestionByQ = {};
+        state.primaryDraftByQ = {};
+        state.qaAnswersByQ = {};
+        (sessionObj.answers || []).forEach((a, i) => {
+          if (i !== idx && a && a.userAnswer) {
+            state.qaAnswersByQ[i] = {
+              userAnswer: a.userAnswer,
+              audioUrl: "",
+              audioDataUrl: a.audioDataUrl || "",
+              latencySec: a.latencySec || 3.0,
+              wordCount: String(a.userAnswer).split(/\s+/).filter(Boolean).length
+            };
+          }
+        });
+        state.proctoringLogs = { tabSwitchCount: 0, fullscreenExitCount: 0, pasteDetected: false };
+
+        applyRoomHeaderMeta();
+        switchView("interview", "/interview");
+        startElapsedTimer(0);
+        loadQuestionIntoRoom(idx, true, "", "", {
+          restoredDraftInput: sessionObj.answers?.[idx]?.userAnswer || ""
+        });
       });
     });
 
@@ -6315,10 +6387,8 @@ QUY TẮC:
       btn.addEventListener("click", async () => {
         const idx = parseInt(btn.getAttribute("data-submit-retry"), 10);
         const inp = document.getElementById(`retryInput_${idx}`);
-        if (!inp || !inp.value.trim()) {
-          if (inp) inp.focus();
-          return;
-        }
+        if (!inp) return;
+
         const isRecordingThisRetry =
           state.isMicRecording && state.activeMicTargetTextarea === inp;
         const recAudio = isRecordingThisRetry
@@ -6326,14 +6396,32 @@ QUY TẮC:
           : { audioUrl: "", audioDataUrl: "" };
         stopMicRecording();
 
-        const fixedRetryText =
-          sessionObj.lang === "vi" ? applyPhoneticVietlishFix(inp.value.trim()) : inp.value.trim();
-        inp.value = fixedRetryText;
-
+        let rawRetryVal = inp.value.trim();
+        const qObj = sessionObj.questions[idx];
         btn.disabled = true;
         btn.textContent = "Đang chấm lại...";
 
-        const qObj = sessionObj.questions[idx];
+        if (!rawRetryVal && recAudio.audioDataUrl) {
+          try {
+            const turnRes = await runGeminiVoiceTurn(recAudio.audioDataUrl, "", qObj, idx);
+            if (turnRes && turnRes.transcript && turnRes.transcript.trim()) {
+              rawRetryVal = turnRes.transcript.trim();
+              inp.value = rawRetryVal;
+            }
+          } catch (_) {}
+        }
+
+        if (!rawRetryVal) {
+          btn.disabled = false;
+          btn.textContent = "Chấm điểm lại ngay";
+          inp.focus();
+          return;
+        }
+
+        const fixedRetryText =
+          sessionObj.lang === "vi" ? applyPhoneticVietlishFix(rawRetryVal) : rawRetryVal;
+        inp.value = fixedRetryText;
+
         const updatedSingleEval = await rescoreSingleQuestionImmediately(qObj, fixedRetryText);
 
         sessionObj.answers[idx] = {
@@ -6695,17 +6783,17 @@ QUY TẮC:
       trackId: normalizeTrackCode(r.trackId)
     }));
     const localSessions = [...getSavedSessions()].sort(
-      (a, b) => new Date(b.createdAt || 0).getTime() - new Date(a.createdAt || 0).getTime()
+      (a, b) => extractSessionTimestampMs(b) - extractSessionTimestampMs(a)
     );
 
     const localGrouped = new Map();
     localSessions.forEach((sess, idx) => {
-      const ev = sess.evaluation || {};
+      const ev = sess.reportJson || sess.evaluation || {};
       const radar = ev.radar_scores || {
-        domain_knowledge: 70,
-        case_study_solving: 70,
-        kpi_data_thinking: 70,
-        communication_star: 70
+        domain_knowledge: 0,
+        case_study_solving: 0,
+        kpi_data_thinking: 0,
+        communication_star: 0
       };
       const qEvals = Array.isArray(ev.question_evaluations) ? ev.question_evaluations : [];
       const matchedSet = new Set();
@@ -6717,7 +6805,7 @@ QUY TẮC:
       const prof = sess.studentProfile || {};
       const mssvVal = prof.mssv || `SV-LIVE-${String(idx + 1).padStart(2, "0")}`;
       const key = (prof.mssv || prof.email || sess.sessionId || mssvVal).toUpperCase();
-      const sessScore = Number(ev.total_score) || 70;
+      const sessScore = Number.isFinite(Number(ev.total_score)) ? Math.round(Number(ev.total_score)) : 0;
       const firstFeedback =
         qEvals[0]?.feedback || ev.executive_summary?.weaknesses?.[0] || "Phiên luyện tập trực tiếp từ trình duyệt.";
       const existing = localGrouped.get(key);
@@ -6735,7 +6823,7 @@ QUY TẮC:
           radarScores: radar,
           matchedKeywords: Array.from(matchedSet),
           missingKeywords: Array.from(missingSet),
-          lastDate: (sess.createdAt || new Date().toISOString()).slice(0, 10),
+          lastDate: extractSessionDateIso(sess),
           feedback: firstFeedback,
           isLiveSession: true
         });

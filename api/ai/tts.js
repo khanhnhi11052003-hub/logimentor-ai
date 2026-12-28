@@ -109,7 +109,7 @@ async function synthesizeVieNeuV4({ vieneuKey, rawText, level, dialect, voiceNam
   const voice = pickVieNeuVoiceId(level, requestedVoiceId, dialect, voiceName);
   const resp = await fetch("https://api.vieneu.io/api/v1/audio/speech", {
     method: "POST",
-    signal: AbortSignal.timeout(7800),
+    signal: AbortSignal.timeout(13000),
     headers: {
       "Content-Type": "application/json",
       Authorization: `Bearer ${vieneuKey}`

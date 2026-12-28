@@ -7,7 +7,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;600;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="styles.css?v=20261227c" />
+  <link rel="stylesheet" href="styles.css?v=20261228a" />
 </head>
 <body>
 
@@ -172,6 +172,8 @@
           <p class="hero-lead-text">
             Luyện tập tình huống thực tế, nâng cao kỹ năng chuyên môn và tự tin chinh phục nhà tuyển dụng.
           </p>
+
+          <div class="resume-session-banner" id="heroResumeBanner" style="display:none;" role="region" aria-label="Tiếp tục buổi phỏng vấn đang dở"></div>
 
           <div class="hero-cta-group">
             <button type="button" class="btn-hero-primary" id="btnHeroStartPractice">
@@ -739,6 +741,9 @@
         <!-- CỘT 1 (TRÁI): KHU VỰC AI MENTOR & CÂU HỎI PHỎNG VẤN -->
         <section class="mentor-ai-col">
 
+          <!-- Thông báo khôi phục phiên / cảnh báo mạng chậm / nhắc rời tab Thực chiến -->
+          <div class="room-live-toast" id="roomLiveToast" style="display:none;" role="status" aria-live="polite"></div>
+
           <!-- AI MENTOR STUDIO POD (3 Trạng thái sóng âm: Đang trả lời | Đang lắng nghe | Đang suy nghĩ) -->
           <div class="mentor-stage-card state-ai-asking" id="mentorStageCard">
             <div class="mentor-stage-left">
@@ -881,6 +886,11 @@
                   <span class="mic-inline-wave" aria-hidden="true">
                     <span></span><span></span><span></span><span></span>
                   </span>
+                </button>
+
+                <button type="button" class="btn-done-answering" id="btnDoneAnsweringQuick" style="display:none;" title="Chốt lượt nói và gửi câu trả lời ngay lập tức">
+                  <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
+                  <span id="doneAnsweringLabel">Đã trả lời xong</span>
                 </button>
 
                 <button type="button" class="btn-hint-toggle" id="btnToggleKeywordHints">
@@ -1553,6 +1563,7 @@
       </div>
 
       <div class="modal-body-scroll">
+        <div class="resume-session-banner is-compact" id="qsResumeBanner" style="display:none;" role="region" aria-label="Tiếp tục buổi phỏng vấn đang dở"></div>
         <div class="qs-case-callout" id="qsCasePreviewText"></div>
         <div class="qs-teacher-materials" id="qsTeacherMaterialsWrap" style="display:none;"></div>
 
@@ -2126,7 +2137,7 @@
 
   <script src="data.js?v=20261227c"></script>
   <script src="live-voice.js?v=20261215i"></script>
-  <script src="app.js?v=20261227d"></script>
+  <script src="app.js?v=20261228a"></script>
   <script src="hero-particles.js?v=20261224c" defer></script>
 </body>
 </html>

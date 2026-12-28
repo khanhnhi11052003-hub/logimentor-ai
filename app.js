@@ -68,6 +68,7 @@
     selectedLevel: "Junior",
     selectedLang: "vi",
     startMode: "full",
+    practiceMode: "practice",
     detectedRegion: "north",
 
     activeSessionId: "",
@@ -77,6 +78,7 @@
     lastFollowupQuestionByQ: {},
     primaryDraftByQ: {},
     qaAnswersByQ: {},
+    proctoringLogs: { tabSwitchCount: 0, fullscreenExitCount: 0, pasteDetected: false },
     personalizedCvSummary: "",
     personalizedCvQuestion: null,
     personalizedCvPdfDataUrl: "",
@@ -99,6 +101,7 @@
         ? "fpt_ai"
         : "auto",
     isAnalyzing: false,
+    isSubmittingTurn: false,
     isMicRecording: false,
     userStoppedMic: true,
     activeMicTargetTextarea: null,
@@ -180,14 +183,14 @@
       "view-home", "view-interview", "view-report",
       "btnBrandHome", "streakCountText", "sessionCountText", "btnOpenHistoryDrawer",
       "btnOpenApiModal", "apiConnectionDot", "apiStatusShortText",
-      "domainsGrid",
+      "domainsGrid", "heroResumeBanner", "qsResumeBanner",
       "btnBackHomeFromRoom", "roomTrackBadge", "roomLevelBadge", "roomDialectBadge",
       "questionStepperPills", "roomElapsedTimer", "btnFinishSessionEarly",
-      "interviewLayoutGrid", "mentorStageCard", "mentorAvatarIcon", "mentorNameLabel", "mentorRoleChip",
+      "interviewLayoutGrid", "roomLiveToast", "mentorStageCard", "mentorAvatarIcon", "mentorNameLabel", "mentorRoleChip",
       "mentorStatusText", "waveformVisualizer", "voiceRateSelect", "btnReplayQuestionAudio",
       "btnOpenVoiceStudioFromRoom", "roomVoiceEngineBadge", "chkHandsFreeMode", "chkEnableAiVoice", "chkEnableBargeIn",
       "chatStream", "keywordHintPanel", "hintKeywordsTags", "hintGuideBullets",
-      "btnMicRecord", "micBtnLabel", "btnToggleKeywordHints",
+      "btnMicRecord", "micBtnLabel", "btnDoneAnsweringQuick", "doneAnsweringLabel", "btnToggleKeywordHints",
       "starBadgeS", "starBadgeT", "starBadgeA", "starBadgeR",
       "vietlishQuickChips", "answerTranscriptInput", "micLiveNotice", "btnClearTranscript", "btnSubmitAnswer",
       "caseStudyAside", "btnToggleMobileSheet", "mobileSheetToggleLabel",
@@ -709,6 +712,9 @@
   // ==================== ROUTING ====================
   function switchView(viewName, hashTarget) {
     if (viewName !== "interview") {
+      if (state.currentView === "interview" && state.questionsPlan.length > 0) {
+        saveActiveSessionSnapshot();
+      }
       stopAllAiSpeech();
       stopElapsedTimer();
       if (state.isMicRecording && state.activeMicTargetTextarea === el.answerTranscriptInput) {
@@ -726,6 +732,10 @@
     Object.entries(views).forEach(([k, dom]) => {
       if (dom) dom.classList.toggle("active", k === viewName);
     });
+
+    if (viewName === "home") {
+      renderResumeSessionBanners();
+    }
 
     if (hashTarget && window.location.hash !== `#${hashTarget}`) {
       try {
@@ -861,9 +871,15 @@
         switchView("report", `/report/${found.sessionId}`);
         return;
       }
-    } else if (rawHash.startsWith("/interview") && state.questionsPlan.length > 0) {
-      switchView("interview", "/interview");
-      return;
+    } else if (rawHash.startsWith("/interview")) {
+      if (state.questionsPlan.length > 0) {
+        switchView("interview", "/interview");
+        return;
+      }
+      if (readActiveSessionSnapshot()) {
+        resumeSavedPracticeSession({ silentSpeech: true });
+        return;
+      }
     }
     switchView("home", "/");
   }
@@ -1066,6 +1082,7 @@
     const qsConsentErr = document.getElementById("qsConsentErrorMsg");
     if (qsConsentCard) qsConsentCard.classList.remove("has-error");
     if (qsConsentErr) qsConsentErr.style.display = "none";
+    renderResumeSessionBanners();
     if (el.quickStartModal) el.quickStartModal.classList.add("open");
     // Không tự động gọi TTS khi mới mở Modal để tránh đốt quota & đụng luồng song song khi bấm Bắt đầu
   }
@@ -2817,6 +2834,7 @@
             state.currentView === "interview" &&
             state.activeMicTargetTextarea === el.answerTranscriptInput &&
             !state.isAnalyzing &&
+            !state.isSubmittingTurn &&
             !recentlyUsedCalc &&
             turnVoiceActiveFrames >= 35 &&
             nowMs - turnLastVoiceMs >= 2500
@@ -2824,7 +2842,10 @@
             const draftWords = (el.answerTranscriptInput?.value || "").trim().split(/\s+/).filter(Boolean).length;
             const canSubmitAudioDirectly = hasGeminiCapability() && state.sttEngine === "gemini_audio";
             if (draftWords >= 4 || canSubmitAudioDirectly) {
-              turnVoiceActiveFrames = 0;
+              if (freqAnimId) {
+                cancelAnimationFrame(freqAnimId);
+                freqAnimId = null;
+              }
               handleRoomSubmitAnswer();
               return;
             }
@@ -3145,6 +3166,16 @@ Hãy đóng vai Quản lý Vận hành phỏng vấn: nhận xét ngắn gọn 1
           ? "正在聆听... (点击暂停麦克风)"
           : "Đang lắng nghe bạn... (Bấm để dừng)";
       }
+      if (el.btnDoneAnsweringQuick) {
+        el.btnDoneAnsweringQuick.style.display = "inline-flex";
+      }
+      if (el.doneAnsweringLabel) {
+        el.doneAnsweringLabel.textContent = isEn
+          ? "Done answering"
+          : isZh
+          ? "回答完毕"
+          : "Đã trả lời xong";
+      }
       setMentorStageVisual(
         "user_answering",
         isEn
@@ -3236,6 +3267,7 @@ Hãy đóng vai Quản lý Vận hành phỏng vấn: nhận xét ngắn gọn 1
       if (targetBox === el.answerTranscriptInput) {
         updateStarBadges(fixedText);
         detectVietnameseDialect(fixedText);
+        saveCurrentQuestionDraft(fixedText);
       }
     };
 
@@ -3310,6 +3342,7 @@ Hãy đóng vai Quản lý Vận hành phỏng vấn: nhận xét ngắn gọn 1
     recordedChunks = [];
     turnVoiceActiveFrames = 0;
     if (el.btnMicRecord) el.btnMicRecord.classList.remove("recording");
+    if (el.btnDoneAnsweringQuick) el.btnDoneAnsweringQuick.style.display = "none";
     if (el.micBtnLabel) {
       el.micBtnLabel.textContent =
         state.selectedLang === "en"
@@ -3437,6 +3470,291 @@ Hãy đóng vai Quản lý Vận hành phỏng vấn: nhận xét ngắn gọn 1
     return selected;
   }
 
+  // ==================== ACTIVE SESSION SNAPSHOT, RESUME & ROOM TOAST ====================
+  const ACTIVE_SESSION_STORAGE_KEY = "logimentor_active_session_v1";
+  const ACTIVE_SESSION_MAX_AGE_MS = 24 * 60 * 60 * 1000;
+  let activeSessionSaveTimer = null;
+  let roomToastHideTimer = null;
+
+  function hideRoomLiveToast() {
+    if (roomToastHideTimer) {
+      clearTimeout(roomToastHideTimer);
+      roomToastHideTimer = null;
+    }
+    if (el.roomLiveToast) {
+      el.roomLiveToast.style.display = "none";
+      el.roomLiveToast.innerHTML = "";
+    }
+  }
+
+  function showRoomLiveToast(message, variant = "info", durationMs = 6000) {
+    if (!el.roomLiveToast || !message) return;
+    if (roomToastHideTimer) {
+      clearTimeout(roomToastHideTimer);
+      roomToastHideTimer = null;
+    }
+    el.roomLiveToast.className = `room-live-toast is-${variant}`;
+    el.roomLiveToast.innerHTML = `
+      <span>${escapeHtml(message)}</span>
+      <button type="button" class="room-toast-close" aria-label="Đóng thông báo">✕</button>
+    `;
+    el.roomLiveToast.style.display = "flex";
+    const closeBtn = el.roomLiveToast.querySelector(".room-toast-close");
+    if (closeBtn) closeBtn.addEventListener("click", hideRoomLiveToast);
+    if (durationMs > 0) {
+      roomToastHideTimer = setTimeout(hideRoomLiveToast, durationMs);
+    }
+  }
+
+  function sanitizeAnswerMapForSnapshot(mapObj) {
+    const out = {};
+    if (!mapObj || typeof mapObj !== "object") return out;
+    Object.entries(mapObj).forEach(([k, val]) => {
+      if (!val || typeof val !== "object") return;
+      const clone = { ...val };
+      if (typeof clone.audioUrl === "string" && clone.audioUrl.startsWith("blob:")) {
+        clone.audioUrl = "";
+      }
+      if (typeof clone.audioDataUrl === "string" && clone.audioDataUrl.length > 75000) {
+        clone.audioDataUrl = "";
+      }
+      out[k] = clone;
+    });
+    return out;
+  }
+
+  function saveActiveSessionSnapshot() {
+    try {
+      if (!Array.isArray(state.questionsPlan) || state.questionsPlan.length === 0) return;
+      const snapshot = {
+        savedAt: Date.now(),
+        activeSessionId: state.activeSessionId,
+        selectedTrackId: state.selectedTrackId,
+        selectedLevel: state.selectedLevel,
+        selectedLang: state.selectedLang,
+        startMode: state.startMode,
+        practiceMode: state.practiceMode || "practice",
+        studioVoice: state.studioVoice || "auto",
+        detectedRegion: state.detectedRegion || "north",
+        questionsPlan: state.questionsPlan,
+        currentQIndex: state.currentQIndex,
+        elapsedSec: state.elapsedSec || 0,
+        hasAskedFollowUpByQ: state.hasAskedFollowUpByQ || {},
+        lastFollowupQuestionByQ: state.lastFollowupQuestionByQ || {},
+        primaryDraftByQ: sanitizeAnswerMapForSnapshot(state.primaryDraftByQ),
+        qaAnswersByQ: sanitizeAnswerMapForSnapshot(state.qaAnswersByQ),
+        proctoringLogs: state.proctoringLogs || {
+          tabSwitchCount: 0,
+          fullscreenExitCount: 0,
+          pasteDetected: false
+        },
+        personalizedCvSummary: state.personalizedCvSummary || "",
+        currentDraftInput: el.answerTranscriptInput ? el.answerTranscriptInput.value : "",
+        scratchpadText: el.scratchpadTextarea ? el.scratchpadTextarea.value : ""
+      };
+      localStorage.setItem(ACTIVE_SESSION_STORAGE_KEY, JSON.stringify(snapshot));
+    } catch (_) {}
+  }
+
+  function scheduleActiveSessionSave() {
+    if (activeSessionSaveTimer) clearTimeout(activeSessionSaveTimer);
+    activeSessionSaveTimer = setTimeout(() => {
+      activeSessionSaveTimer = null;
+      if (state.currentView === "interview" && state.questionsPlan.length > 0) {
+        saveActiveSessionSnapshot();
+      }
+    }, 380);
+  }
+
+  function readActiveSessionSnapshot() {
+    try {
+      const raw = localStorage.getItem(ACTIVE_SESSION_STORAGE_KEY);
+      if (!raw) return null;
+      const parsed = JSON.parse(raw);
+      if (!parsed || !Array.isArray(parsed.questionsPlan) || parsed.questionsPlan.length === 0) {
+        return null;
+      }
+      if (Date.now() - Number(parsed.savedAt || 0) > ACTIVE_SESSION_MAX_AGE_MS) {
+        localStorage.removeItem(ACTIVE_SESSION_STORAGE_KEY);
+        return null;
+      }
+      return parsed;
+    } catch (_) {
+      return null;
+    }
+  }
+
+  function clearActiveSessionSnapshot() {
+    if (activeSessionSaveTimer) {
+      clearTimeout(activeSessionSaveTimer);
+      activeSessionSaveTimer = null;
+    }
+    try {
+      localStorage.removeItem(ACTIVE_SESSION_STORAGE_KEY);
+    } catch (_) {}
+  }
+
+  function renderResumeSessionBanners() {
+    const snap = readActiveSessionSnapshot();
+    const targets = [el.heroResumeBanner, el.qsResumeBanner].filter(Boolean);
+    if (!targets.length) return;
+
+    if (!snap) {
+      targets.forEach(node => {
+        node.style.display = "none";
+        node.innerHTML = "";
+      });
+      return;
+    }
+
+    const track = DATA.tracks.find(t => t.id === snap.selectedTrackId) || DATA.tracks[0];
+    const totalQ = snap.questionsPlan.length;
+    const answeredCount = Object.keys(snap.qaAnswersByQ || {}).filter(k =>
+      Boolean(snap.qaAnswersByQ[k]?.userAnswer)
+    ).length;
+    const currentNum = Math.min(totalQ, Math.max(1, Number(snap.currentQIndex || 0) + 1));
+    const minsAgo = Math.max(1, Math.round((Date.now() - Number(snap.savedAt || Date.now())) / 60000));
+    const timeLabel = minsAgo < 60 ? `${minsAgo} phút trước` : `${Math.round(minsAgo / 60)} giờ trước`;
+
+    targets.forEach(node => {
+      node.style.display = "flex";
+      node.innerHTML = `
+        <div class="resume-banner-info">
+          <div class="resume-banner-title">
+            <span class="resume-banner-dot"></span>
+            <span>Buổi phỏng vấn đang tạm dừng (${escapeHtml(track.shortTitle || track.name)} · ${escapeHtml(snap.selectedLevel || "Junior")})</span>
+          </div>
+          <div class="resume-banner-sub">
+            Đã hoàn thành <strong>${answeredCount}/${totalQ}</strong> câu · Đang ở <strong>Câu ${currentNum}</strong> · Tự lưu ${timeLabel}
+          </div>
+        </div>
+        <div class="resume-banner-actions">
+          <button type="button" class="btn-resume-continue" data-action="resume-session">
+            ▶ Tiếp tục phỏng vấn
+          </button>
+          <button type="button" class="btn-resume-discard" data-action="discard-session" title="Xóa phiên đang dở để bắt đầu mới">
+            ✕ Bỏ qua
+          </button>
+        </div>
+      `;
+      const btnCont = node.querySelector('[data-action="resume-session"]');
+      const btnDisc = node.querySelector('[data-action="discard-session"]');
+      if (btnCont) {
+        btnCont.addEventListener("click", () => {
+          unlockAudioPlayback();
+          resumeSavedPracticeSession({ silentSpeech: false });
+        });
+      }
+      if (btnDisc) {
+        btnDisc.addEventListener("click", () => {
+          clearActiveSessionSnapshot();
+          if (state.currentView !== "interview") {
+            state.questionsPlan = [];
+          }
+          renderResumeSessionBanners();
+        });
+      }
+    });
+  }
+
+  function applyRoomHeaderMeta() {
+    const track = getActiveTrack();
+    const mentor = getActiveMentor();
+    const isEn = state.selectedLang === "en";
+    const isZh = state.selectedLang === "zh";
+
+    if (el.roomTrackBadge) {
+      el.roomTrackBadge.textContent = isEn
+        ? track.shortTitleEn || track.nameEn
+        : isZh
+        ? track.shortTitleZh || track.nameZh || track.shortTitle
+        : track.shortTitle;
+    }
+    if (el.roomLevelBadge) el.roomLevelBadge.textContent = state.selectedLevel;
+    if (el.mentorNameLabel) {
+      el.mentorNameLabel.textContent = isEn
+        ? mentor.nameEn || mentor.name
+        : isZh
+        ? mentor.nameZh || mentor.name
+        : mentor.name;
+    }
+    if (el.mentorRoleChip) {
+      el.mentorRoleChip.textContent = isEn
+        ? mentor.badgeEn || mentor.badge
+        : isZh
+        ? mentor.badgeZh || mentor.badge
+        : mentor.badge;
+    }
+    if (el.answerTranscriptInput) {
+      el.answerTranscriptInput.placeholder = isEn
+        ? "Click the Mic to speak in English, or type your structured STAR answer here..."
+        : isZh
+        ? "点击麦克风用中文普通话作答，或在此输入您的 STAR 结构化回答..."
+        : "Bấm nút Mic để trả lời bằng giọng nói hoặc gõ trực tiếp câu trả lời của bạn tại đây...";
+    }
+    updateDialectBadgeUI();
+    renderVietlishQuickChips(track);
+  }
+
+  function resumeSavedPracticeSession(options = {}) {
+    const snap = readActiveSessionSnapshot();
+    if (!snap) return false;
+
+    state.activeSessionId = snap.activeSessionId || `sess-resumed-${Date.now().toString().slice(-6)}`;
+    state.selectedTrackId = snap.selectedTrackId || DATA.tracks[0].id;
+    state.selectedLevel = snap.selectedLevel || "Junior";
+    state.selectedLang = snap.selectedLang || "vi";
+    state.startMode = snap.startMode || "full";
+    state.practiceMode = snap.practiceMode || "practice";
+    state.studioVoice = snap.studioVoice || state.studioVoice || "auto";
+    state.detectedRegion = snap.detectedRegion || "north";
+    state.questionsPlan = snap.questionsPlan;
+    state.currentQIndex = Math.min(
+      snap.questionsPlan.length - 1,
+      Math.max(0, Number(snap.currentQIndex) || 0)
+    );
+    state.hasAskedFollowUpByQ = snap.hasAskedFollowUpByQ || {};
+    state.lastFollowupQuestionByQ = snap.lastFollowupQuestionByQ || {};
+    state.primaryDraftByQ = snap.primaryDraftByQ || {};
+    state.qaAnswersByQ = snap.qaAnswersByQ || {};
+    state.proctoringLogs = snap.proctoringLogs || {
+      tabSwitchCount: 0,
+      fullscreenExitCount: 0,
+      pasteDetected: false
+    };
+    state.personalizedCvSummary = snap.personalizedCvSummary || "";
+
+    if (el.quickStartModal) el.quickStartModal.classList.remove("open");
+    if (typeof window.__applyPracticeModeUI === "function") {
+      window.__applyPracticeModeUI(state.practiceMode);
+    }
+    applyRoomHeaderMeta();
+    if (el.scratchpadTextarea) {
+      el.scratchpadTextarea.value = snap.scratchpadText || "";
+    }
+    resetMiniCalculator();
+
+    switchView("interview", "/interview");
+    startElapsedTimer(Number(snap.elapsedSec) || 0);
+    loadQuestionIntoRoom(state.currentQIndex, true, "", "", {
+      restoredSession: true,
+      silentSpeech: Boolean(options.silentSpeech),
+      restoredDraftInput: snap.currentDraftInput || ""
+    });
+
+    const qNum = state.currentQIndex + 1;
+    showRoomLiveToast(
+      state.selectedLang === "en"
+        ? `✓ Session restored at Question ${qNum}. Your previous answers and draft are preserved.`
+        : state.selectedLang === "zh"
+        ? `✓ 已恢复至第 ${qNum} 题，您之前的回答与草稿均已保留。`
+        : `✓ Đã khôi phục buổi phỏng vấn tại Câu ${qNum} — câu trả lời và bản nháp của bạn được giữ nguyên.`,
+      "success",
+      6500
+    );
+    return true;
+  }
+
   // ==================== INTERVIEW ROOM EXECUTION ====================
   function startNewPracticeSession() {
     const track = getActiveTrack();
@@ -3479,51 +3797,25 @@ Hãy đóng vai Quản lý Vận hành phỏng vấn: nhận xét ngắn gọn 1
     state.lastFollowupQuestionByQ = {};
     state.primaryDraftByQ = {};
     state.qaAnswersByQ = {};
+    state.proctoringLogs = { tabSwitchCount: 0, fullscreenExitCount: 0, pasteDetected: false };
     state.elapsedSec = 0;
+    hideRoomLiveToast();
 
     if (el.quickStartModal) el.quickStartModal.classList.remove("open");
-    if (el.roomTrackBadge) {
-      el.roomTrackBadge.textContent = isEn
-        ? track.shortTitleEn || track.nameEn
-        : isZh
-        ? track.shortTitleZh || track.nameZh || track.shortTitle
-        : track.shortTitle;
-    }
-    if (el.roomLevelBadge) el.roomLevelBadge.textContent = state.selectedLevel;
-    if (el.mentorNameLabel) {
-      el.mentorNameLabel.textContent = isEn
-        ? mentor.nameEn || mentor.name
-        : isZh
-        ? mentor.nameZh || mentor.name
-        : mentor.name;
-    }
-    if (el.mentorRoleChip) {
-      el.mentorRoleChip.textContent = isEn
-        ? mentor.badgeEn || mentor.badge
-        : isZh
-        ? mentor.badgeZh || mentor.badge
-        : mentor.badge;
-    }
-    if (el.answerTranscriptInput) {
-      el.answerTranscriptInput.placeholder = isEn
-        ? "Click the Mic to speak in English, or type your structured STAR answer here..."
-        : isZh
-        ? "点击麦克风用中文普通话作答，或在此输入您的 STAR 结构化回答..."
-        : "Bấm nút Mic để trả lời bằng giọng nói hoặc gõ trực tiếp câu trả lời của bạn tại đây...";
-    }
+    applyRoomHeaderMeta();
     if (el.scratchpadTextarea) el.scratchpadTextarea.value = "";
     resetMiniCalculator();
-    updateDialectBadgeUI();
-    renderVietlishQuickChips(track);
 
     switchView("interview", "/interview");
-    startElapsedTimer();
+    startElapsedTimer(0);
     loadQuestionIntoRoom(state.currentQIndex, true);
+    saveActiveSessionSnapshot();
+    renderResumeSessionBanners();
   }
 
-  function startElapsedTimer() {
+  function startElapsedTimer(initialSec = 0) {
     stopElapsedTimer();
-    state.elapsedSec = 0;
+    state.elapsedSec = Math.max(0, Math.floor(Number(initialSec) || 0));
     const renderTime = () => {
       if (!el.roomElapsedTimer) return;
       const mm = String(Math.floor(state.elapsedSec / 60)).padStart(2, "0");
@@ -3658,6 +3950,7 @@ Hãy đóng vai Quản lý Vận hành phỏng vấn: nhận xét ngắn gọn 1
         sessionStorage.removeItem(key);
         if (badge) badge.style.display = "none";
       }
+      scheduleActiveSessionSave();
     } catch (_) {}
   }
 
@@ -3931,7 +4224,7 @@ Hãy đóng vai Quản lý Vận hành phỏng vấn: nhận xét ngắn gọn 1
     }
   };
 
-  function loadQuestionIntoRoom(qIdx, isInitialGreeting, leadInDisplay = "", leadInSpoken = "") {
+  function loadQuestionIntoRoom(qIdx, isInitialGreeting, leadInDisplay = "", leadInSpoken = "", options = {}) {
     const q = state.questionsPlan[qIdx];
     if (!q) return;
 
@@ -3945,7 +4238,10 @@ Hãy đóng vai Quản lý Vận hành phỏng vấn: nhận xét ngắn gọn 1
     activeGlossaryTermLabel = "";
     renderTermGlossaryBar(q);
     if (el.answerTranscriptInput) {
-      const prevSaved = state.qaAnswersByQ[qIdx]?.userAnswer || readQuestionDraft(qIdx) || "";
+      const prevSaved =
+        typeof options.restoredDraftInput === "string" && options.restoredDraftInput.trim()
+          ? options.restoredDraftInput
+          : state.qaAnswersByQ[qIdx]?.userAnswer || readQuestionDraft(qIdx) || "";
       el.answerTranscriptInput.value = prevSaved;
       updateStarBadges(prevSaved);
       const badge = document.getElementById("draftAutosaveStatus");
@@ -4081,8 +4377,7 @@ Hãy đóng vai Quản lý Vận hành phỏng vấn: nhận xét ngắn gọn 1
       false
     );
 
-    // Gộp lời khen ngắn (leadInSpoken) và câu hỏi tiếp theo vào chung 1 luồng Web Audio Gapless
-    // để không còn khoảng khựng 1.5 - 3 giây giữa 2 lần phát rời rạc!
+    let effectiveSpokenForTurn = "";
     const cleanLeadSpoken = !isInitialGreeting ? stripRedundantTransition(leadInSpoken) : "";
     if (cleanLeadSpoken && !isNegQ) {
       const baseNextSpoken = isEn
@@ -4090,13 +4385,50 @@ Hãy đóng vai Quản lý Vận hành phỏng vấn: nhận xét ngắn gọn 1
         : isZh
         ? `接下来进入第 ${qIdx + 1} 题：${qPrompt}`
         : `Tiếp theo là câu hỏi số ${qIdx + 1}: ${q.spoken_vi || qPrompt}`;
-      const combinedSeamless = adaptMentorToneByRegion(`${cleanLeadSpoken} ${baseNextSpoken}`);
-      speakMentorText(combinedSeamless);
+      effectiveSpokenForTurn = adaptMentorToneByRegion(`${cleanLeadSpoken} ${baseNextSpoken}`);
     } else {
-      const adaptedSpoken = adaptMentorToneByRegion(spokenMsg);
-      speakMentorText(adaptedSpoken);
+      effectiveSpokenForTurn = adaptMentorToneByRegion(spokenMsg);
+    }
+
+    // Nếu khôi phục phiên đang ở giữa Câu hỏi phụ tầng 2 -> dựng lại bong bóng trả lời Tầng 1 + câu hỏi phụ AI
+    if (options.restoredSession && state.hasAskedFollowUpByQ[qIdx] && state.primaryDraftByQ[qIdx]?.text) {
+      const turn1Text = state.primaryDraftByQ[qIdx].text;
+      const turn1Words = isZh ? turn1Text.replace(/\s+/g, "").length : turn1Text.split(/\s+/).filter(Boolean).length;
+      appendChatBubble(
+        "user",
+        turn1Text,
+        isEn ? `${turn1Words} words · Saved` : isZh ? `${turn1Words} 字 · 已保存` : `${turn1Words} từ · Đã lưu`,
+        false,
+        ""
+      );
+      const savedProbe = state.lastFollowupQuestionByQ?.[qIdx] || "";
+      if (savedProbe) {
+        appendChatBubble(
+          "ai",
+          savedProbe,
+          isEn ? "Follow-up Question" : isZh ? "深入追问" : "Câu hỏi gợi mở tầng 2",
+          true
+        );
+        effectiveSpokenForTurn = savedProbe;
+      }
+    }
+
+    if (options.silentSpeech) {
+      state.lastAiSpokenText = effectiveSpokenForTurn;
+      setMentorStageVisual(
+        "ai_asking",
+        isEn
+          ? "Session restored — Click 'Replay' to listen or continue answering below."
+          : isZh
+          ? "面试已恢复 — 点击“重播”收听题目，或直接在下方继续作答。"
+          : "Đã khôi phục câu hỏi — Bấm 'Nghe lại' để nghe giọng AI hoặc trả lời tiếp ngay bên dưới.",
+        false
+      );
+    } else {
+      speakMentorText(effectiveSpokenForTurn);
     }
     prefetchNextQuestionStudioAudio(qIdx + 1);
+    saveActiveSessionSnapshot();
   }
 
   function updateCaseStudyPanelForQuestion(q) {
@@ -4605,16 +4937,21 @@ Hãy đóng vai Quản lý Vận hành phỏng vấn: nhận xét ngắn gọn 1
 
   // ==================== SUBMIT ANSWER ====================
   async function handleRoomSubmitAnswer() {
-    if (state.isAnalyzing) return;
+    if (state.isAnalyzing || state.isSubmittingTurn) return;
+    state.isSubmittingTurn = true;
     stopAllAiSpeech();
 
     let recorded = { audioUrl: "", audioDataUrl: "" };
-    if (state.isMicRecording) {
-      stopMicRecording();
+    try {
+      const wasMicRecording = state.isMicRecording;
       recorded = await stopAndCollectRecordedAudio();
-    } else {
-      recorded = await stopAndCollectRecordedAudio();
+      if (wasMicRecording) {
+        stopMicRecording();
+      }
+    } catch (_) {
+      if (state.isMicRecording) stopMicRecording();
     }
+    state.isSubmittingTurn = false;
 
     const qIdx = state.currentQIndex;
     const qObj = state.questionsPlan[qIdx];
@@ -4627,6 +4964,9 @@ Hãy đóng vai Quản lý Vận hành phỏng vấn: nhận xét ngắn gọn 1
       if (el.answerTranscriptInput) el.answerTranscriptInput.focus();
       return;
     }
+
+    // Lưu snapshot an toàn trước khi gọi mạng để dù rớt Wi-Fi / tải lại trang cũng không bao giờ mất bài
+    saveActiveSessionSnapshot();
 
     state.isAnalyzing = true;
     if (el.btnSubmitAnswer) el.btnSubmitAnswer.disabled = true;
@@ -4646,7 +4986,24 @@ Hãy đóng vai Quản lý Vận hành phỏng vấn: nhận xét ngắn gọn 1
           : "✨ AI Mentor đang lắng nghe và suy nghĩ phản hồi trực tiếp...",
         false
       );
-      geminiTurnResult = await runGeminiVoiceTurn(recorded.audioDataUrl, rawInput, qObj, qIdx);
+      const slowTurnTimer = setTimeout(() => {
+        if (state.isAnalyzing && state.currentView === "interview") {
+          showRoomLiveToast(
+            isEnSession
+              ? "⏳ Connection is slower than usual — your answer is safely saved. Please wait a moment..."
+              : isZhSession
+              ? "⏳ 当前网络响应较慢 — 您的回答已安全保存，请稍候..."
+              : "⏳ Mạng đang phản hồi chậm — câu trả lời của bạn đã được lưu an toàn, vui lòng đợi thêm giây lát...",
+            "warn",
+            12000
+          );
+        }
+      }, 8500);
+      try {
+        geminiTurnResult = await runGeminiVoiceTurn(recorded.audioDataUrl, rawInput, qObj, qIdx);
+      } finally {
+        clearTimeout(slowTurnTimer);
+      }
       if (geminiTurnResult && geminiTurnResult.transcript && geminiTurnResult.transcript.trim()) {
         rawInput = geminiTurnResult.transcript.trim();
       }
@@ -4654,12 +5011,22 @@ Hãy đóng vai Quản lý Vận hành phỏng vấn: nhận xét ngắn gọn 1
 
     state.isAnalyzing = false;
     if (el.btnSubmitAnswer) el.btnSubmitAnswer.disabled = false;
-    clearQuestionDraft(qIdx);
 
     if (!rawInput) {
+      showRoomLiveToast(
+        isEnSession
+          ? "⚠️ Audio could not be transcribed over a slow connection. Please tap the Mic again or type key points below."
+          : isZhSession
+          ? "⚠️ 网络较慢未能及时识别语音，请重新点击麦克风作答或在下方输入要点。"
+          : "⚠️ Mạng chậm nên chưa nhận diện kịp giọng nói vừa thu. Bạn hãy bấm Mic nói lại hoặc gõ nhanh ý chính vào ô bên dưới nhé.",
+        "warn",
+        7500
+      );
       if (el.answerTranscriptInput) el.answerTranscriptInput.focus();
       return;
     }
+
+    clearQuestionDraft(qIdx);
 
     const cleanAnswer = state.selectedLang === "vi" ? applyPhoneticVietlishFix(rawInput) : rawInput;
     detectVietnameseDialect(cleanAnswer);
@@ -4769,6 +5136,7 @@ Hãy đóng vai Quản lý Vận hành phỏng vấn: nhận xét ngắn gọn 1
 
       if (!state.lastFollowupQuestionByQ) state.lastFollowupQuestionByQ = {};
       state.lastFollowupQuestionByQ[qIdx] = displayProbe;
+      saveActiveSessionSnapshot();
 
       appendChatBubble(
         "ai",
@@ -4792,6 +5160,7 @@ Hãy đóng vai Quản lý Vận hành phỏng vấn: nhận xét ngắn gọn 1
       latencySec: prevDraft?.latencySec || latencySec,
       wordCount: finalCombinedText.split(/\s+/).filter(Boolean).length
     };
+    saveActiveSessionSnapshot();
 
     renderQuestionStepperPills();
 
@@ -5097,17 +5466,37 @@ QUY TẮC:
     }
   };
 
+  function computeClientCheatingRiskLevel(proctoring) {
+    if (state.practiceMode !== "exam") return "Low";
+    const tabSwitches = Number(proctoring?.tab_switch_count) || 0;
+    const fsExits = Number(proctoring?.fullscreen_exit_count) || 0;
+    const pasteDetected = Boolean(proctoring?.paste_detected);
+    if (tabSwitches >= 4 || fsExits >= 3 || (pasteDetected && tabSwitches >= 2)) return "High";
+    if (tabSwitches >= 2 || fsExits >= 1 || pasteDetected) return "Medium";
+    return "Low";
+  }
+
   async function scoreSessionWithGeminiOrFallback(track, level, questions, answersMap) {
     const localQEvals = questions.map((q, idx) =>
       evaluateSingleQuestionLocally(q, answersMap[idx]?.userAnswer || "")
     );
     const localFallbackReport = recomputeAggregateFromQuestionEvals(localQEvals);
+    const isExamMode = state.practiceMode === "exam";
+    const proctoringPayload = isExamMode
+      ? {
+          tab_switch_count: Number(state.proctoringLogs?.tabSwitchCount) || 0,
+          fullscreen_exit_count: Number(state.proctoringLogs?.fullscreenExitCount) || 0,
+          paste_detected: Boolean(state.proctoringLogs?.pasteDetected)
+        }
+      : { tab_switch_count: 0, fullscreen_exit_count: 0, paste_detected: false };
+    const computedRisk = computeClientCheatingRiskLevel(proctoringPayload);
+    localFallbackReport.cheating_risk_level = computedRisk;
 
     const payload = {
       job_title: track.name,
       level,
       scoring_weights: { domain: 35, case_study: 35, communication: 30 },
-      proctoring_logs: { tab_switch_count: 0, fullscreen_exit_count: 0, paste_detected: false },
+      proctoring_logs: proctoringPayload,
       questions_and_answers: questions.map((q, idx) => ({
         question_id: q.question_id,
         title: q.title,
@@ -5130,7 +5519,9 @@ QUY TẮC:
         });
         if (r.ok) {
           const json = await r.json();
-          json.cheating_risk_level = "Low";
+          json.cheating_risk_level = isExamMode
+            ? json.cheating_risk_level || computedRisk
+            : "Low";
           return json;
         }
       } catch (_) {}
@@ -5172,7 +5563,7 @@ QUY TẮC:
             .trim();
           if (rawText) {
             const parsed = JSON.parse(rawText);
-            parsed.cheating_risk_level = "Low";
+            parsed.cheating_risk_level = computedRisk;
             return parsed;
           }
         }
@@ -5358,15 +5749,30 @@ QUY TẮC:
     });
 
     state.isAnalyzing = true;
+    saveActiveSessionSnapshot();
     setMentorStageVisual("ai_analyzing", "AI Mentor đang chấm điểm 4 trục và tổng hợp sửa bài...", false);
+    const slowScoreTimer = setTimeout(() => {
+      if (state.isAnalyzing) {
+        showRoomLiveToast(
+          "⏳ Đang tổng hợp báo cáo chấm điểm chi tiết — bài làm của bạn đã được lưu an toàn, vui lòng giữ trang thêm giây lát...",
+          "warn",
+          15000
+        );
+      }
+    }, 8500);
 
     const track = getActiveTrack();
-    const reportJson = await scoreSessionWithGeminiOrFallback(
-      track,
-      state.selectedLevel,
-      state.questionsPlan,
-      state.qaAnswersByQ
-    );
+    let reportJson;
+    try {
+      reportJson = await scoreSessionWithGeminiOrFallback(
+        track,
+        state.selectedLevel,
+        state.questionsPlan,
+        state.qaAnswersByQ
+      );
+    } finally {
+      clearTimeout(slowScoreTimer);
+    }
 
     const sessionRecord = {
       sessionId: state.activeSessionId || `sess-${track.id}-${Date.now().toString().slice(-6)}`,
@@ -5376,6 +5782,8 @@ QUY TẮC:
       trackShort: track.shortTitle,
       level: state.selectedLevel,
       lang: state.selectedLang,
+      practiceMode: state.practiceMode || "practice",
+      proctoringLogs: state.proctoringLogs || { tabSwitchCount: 0, fullscreenExitCount: 0, pasteDetected: false },
       questions: JSON.parse(JSON.stringify(state.questionsPlan)),
       answers: state.questionsPlan.map((_, idx) => ({
         userAnswer: state.qaAnswersByQ[idx]?.userAnswer || "",
@@ -5387,7 +5795,11 @@ QUY TẮC:
     };
 
     state.isAnalyzing = false;
+    hideRoomLiveToast();
     saveSessionRecord(sessionRecord);
+    clearActiveSessionSnapshot();
+    state.questionsPlan = [];
+    renderResumeSessionBanners();
     renderReportView(sessionRecord);
     switchView("report", `/report/${sessionRecord.sessionId}`);
   }
@@ -7435,6 +7847,9 @@ QUY TẮC:
     if (el.btnMicRecord) {
       el.btnMicRecord.addEventListener("click", () => toggleMicForTextarea(el.answerTranscriptInput));
     }
+    if (el.btnDoneAnsweringQuick) {
+      el.btnDoneAnsweringQuick.addEventListener("click", handleRoomSubmitAnswer);
+    }
     if (el.btnToggleKeywordHints) {
       el.btnToggleKeywordHints.addEventListener("click", toggleKeywordHintsDrawer);
     }
@@ -7446,6 +7861,17 @@ QUY TẮC:
         }
         updateStarBadges(el.answerTranscriptInput.value);
         saveCurrentQuestionDraft(el.answerTranscriptInput.value);
+      });
+      el.answerTranscriptInput.addEventListener("paste", e => {
+        if (state.currentView !== "interview" || state.practiceMode !== "exam") return;
+        const pasted = (e.clipboardData || window.clipboardData)?.getData("text") || "";
+        if (pasted.trim().length >= 120) {
+          if (!state.proctoringLogs) {
+            state.proctoringLogs = { tabSwitchCount: 0, fullscreenExitCount: 0, pasteDetected: false };
+          }
+          state.proctoringLogs.pasteDetected = true;
+          scheduleActiveSessionSave();
+        }
       });
     }
     if (el.scratchpadTextarea) {
@@ -8347,7 +8773,12 @@ QUY TẮC:
       if (typeof window.__syncTermGlossaryMode === "function") {
         window.__syncTermGlossaryMode(normalized);
       }
+      if (state.currentView === "interview" && state.questionsPlan.length > 0) {
+        scheduleActiveSessionSave();
+      }
     }
+
+    window.__applyPracticeModeUI = setPracticeMode;
 
     if (btnModePractice) btnModePractice.addEventListener("click", () => setPracticeMode("practice"));
     if (btnModeExam) btnModeExam.addEventListener("click", () => setPracticeMode("exam"));
@@ -8750,6 +9181,43 @@ QUY TẮC:
     renderTeacherLessonsList();
     renderTeacherCustomCasesList();
     renderTeacherAssignmentsList();
+    renderResumeSessionBanners();
+
+    let tabHiddenAtMs = 0;
+    document.addEventListener("visibilitychange", () => {
+      if (state.currentView !== "interview" || state.questionsPlan.length === 0) return;
+      if (document.hidden) {
+        tabHiddenAtMs = Date.now();
+        saveActiveSessionSnapshot();
+      } else if (tabHiddenAtMs > 0) {
+        const awayMs = Date.now() - tabHiddenAtMs;
+        tabHiddenAtMs = 0;
+        if (state.practiceMode === "exam" && awayMs >= 1200) {
+          if (!state.proctoringLogs) {
+            state.proctoringLogs = { tabSwitchCount: 0, fullscreenExitCount: 0, pasteDetected: false };
+          }
+          state.proctoringLogs.tabSwitchCount = (Number(state.proctoringLogs.tabSwitchCount) || 0) + 1;
+          saveActiveSessionSnapshot();
+          const count = state.proctoringLogs.tabSwitchCount;
+          showRoomLiveToast(
+            state.selectedLang === "en"
+              ? `⚠️ Exam Mode: Tab switch recorded (#${count}). Please stay on this interview tab.`
+              : state.selectedLang === "zh"
+              ? `⚠️ 实战考核模式：已记录切出页面（第 ${count} 次），请保持在面试页面。`
+              : `⚠️ Chế độ Thực chiến: Đã ghi nhận rời khỏi tab phỏng vấn (${count} lần). Hãy giữ màn hình để đảm bảo minh bạch.`,
+            "warn",
+            6800
+          );
+        }
+      }
+    });
+
+    window.addEventListener("beforeunload", () => {
+      if (state.currentView === "interview" && state.questionsPlan.length > 0) {
+        saveActiveSessionSnapshot();
+      }
+    });
+
     handleHashChange();
     detectServerGeminiStatus();
     syncTeacherContentFromCloud();

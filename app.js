@@ -173,7 +173,33 @@
     arrowUpRight: `<svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="M7 17 17 7"/><path d="M7 7h10v10"/></svg>`,
     check: `<svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>`,
     cross: `<svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>`,
-    refresh: `<svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 0 1 9-9 9.75 9.75 0 0 1 6.74 2.74L21 8"/><path d="M21 3v5h-5"/><path d="M21 12a9 9 0 0 1-9 9 9.75 9.75 0 0 1-6.74-2.74L3 16"/><path d="M8 16H3v5"/></svg>`
+    refresh: `<svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 0 1 9-9 9.75 9.75 0 0 1 6.74 2.74L21 8"/><path d="M21 3v5h-5"/><path d="M21 12a9 9 0 0 1-9 9 9.75 9.75 0 0 1-6.74-2.74L3 16"/><path d="M8 16H3v5"/></svg>`,
+    micSm: `<svg class="ui-svg-inline" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" x2="12" y1="19" y2="22"/></svg>`,
+    volumeSm: `<svg class="ui-svg-inline" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/></svg>`,
+    sparklesSm: `<svg class="ui-svg-inline" viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m12 3-1.9 5.8a2 2 0 0 1-1.3 1.3L3 12l5.8 1.9a2 2 0 0 1 1.3 1.3L12 21l1.9-5.8a2 2 0 0 1 1.3-1.3L21 12l-5.8-1.9a2 2 0 0 1-1.3-1.3Z"/></svg>`,
+    waveformSm: `<svg class="ui-svg-inline" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 10v3"/><path d="M6 6v11"/><path d="M10 3v18"/><path d="M14 8v7"/><path d="M18 5v13"/><path d="M22 10v3"/></svg>`,
+    zapSm: `<svg class="ui-svg-inline" viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>`,
+    settingsSm: `<svg class="ui-svg-inline" viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>`,
+    awardSm: `<svg class="ui-svg-inline" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="6"/><path d="M15.477 12.89 17 22l-5-3-5 3 1.523-9.11"/></svg>`,
+    rocketSm: `<svg class="ui-svg-inline" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4.5 16.5c-1.5 1.26-2 5-2 5s3.74-.5 5-2c.71-.84.7-2.13-.09-2.91a2.18 2.18 0 0 0-2.91-.09z"/><path d="m12 15-3-3a22 22 0 0 1 2-3.95A12.88 12.88 0 0 1 22 2c0 2.72-.78 7.5-6 11a22.35 22.35 0 0 1-4 2z"/></svg>`,
+    bookSm: `<svg class="ui-svg-inline" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/></svg>`,
+    fileTextSm: `<svg class="ui-svg-inline" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14.5 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7.5L14.5 2z"/><polyline points="14 2 14 8 20 8"/><line x1="16" x2="8" y1="13" y2="13"/><line x1="16" x2="8" y1="17" y2="17"/></svg>`,
+    paperclipSm: `<svg class="ui-svg-inline" viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m21.44 11.05-9.19 9.19a6 6 0 0 1-8.49-8.49l8.57-8.57A4 4 0 1 1 18 8.84l-8.59 8.57a2 2 0 0 1-2.83-2.83l8.49-8.48"/></svg>`,
+    searchSm: `<svg class="ui-svg-inline" viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>`,
+    maximizeSm: `<svg class="ui-svg-inline" viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="15 3 21 3 21 9"/><polyline points="9 21 3 21 3 15"/><line x1="21" x2="14" y1="3" y2="10"/><line x1="3" x2="10" y1="21" y2="14"/></svg>`,
+    minimizeSm: `<svg class="ui-svg-inline" viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="4 14 10 14 10 20"/><polyline points="20 10 14 10 14 4"/><line x1="14" x2="21" y1="10" y2="3"/><line x1="3" x2="10" y1="21" y2="14"/></svg>`,
+    shieldSm: `<svg class="ui-svg-inline" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>`,
+    handshakeSm: `<svg class="ui-svg-inline" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m11 17 2 2a1 1 0 1 0 3-3"/><path d="m14 14 2.5 2.5a1 1 0 1 0 3-3l-3.88-3.88a3 3 0 0 0-4.24 0l-.88.88a1 1 0 1 1-3-3l2.81-2.81a5.79 5.79 0 0 1 7.06-.87l.47.28a2 2 0 0 0 1.42.25L21 4"/><path d="m21 3 1 11h-2"/><path d="M3 3 2 14l6.5 6.5a1 1 0 1 0 3-3"/><path d="M3 4h8"/></svg>`,
+    checkCircleSm: `<svg class="ui-svg-inline" viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>`,
+    alertSm: `<svg class="ui-svg-inline" viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3Z"/><path d="M12 9v4"/><path d="M12 17h.01"/></svg>`,
+    infoSm: `<svg class="ui-svg-inline" viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4"/><path d="M12 8h.01"/></svg>`,
+    clockSm: `<svg class="ui-svg-inline" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>`,
+    stopSm: `<svg class="ui-svg-inline" viewBox="0 0 24 24" width="13" height="13" fill="currentColor" stroke="none" aria-hidden="true"><rect width="14" height="14" x="5" y="5" rx="2"/></svg>`,
+    trendUpSm: `<svg class="ui-svg-inline" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="22 7 13.5 15.5 8.5 10.5 2 17"/><polyline points="16 7 22 7 22 13"/></svg>`,
+    imageSm: `<svg class="ui-svg-inline" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="18" height="18" x="3" y="3" rx="2" ry="2"/><circle cx="9" cy="9" r="2"/><path d="m21 15-3.086-3.086a2 2 0 0 0-2.828 0L6 21"/></svg>`,
+    flagVi: `<svg class="lang-flag-svg" viewBox="0 0 28 20" width="19" height="14" aria-hidden="true"><rect width="28" height="20" fill="#DA251D"/><polygon points="14,3.8 15.45,8.25 20.1,8.25 16.35,11 17.8,15.45 14,12.7 10.2,15.45 11.65,11 7.9,8.25 12.55,8.25" fill="#FFCD00"/></svg>`,
+    flagEn: `<svg class="lang-flag-svg" viewBox="0 0 28 20" width="19" height="14" aria-hidden="true"><rect width="28" height="20" fill="#012169"/><path d="M0,0 L28,20 M28,0 L0,20" stroke="#FFFFFF" stroke-width="3.8"/><path d="M0,0 L28,20 M28,0 L0,20" stroke="#C8102E" stroke-width="2"/><path d="M14,0 V20 M0,10 H28" stroke="#FFFFFF" stroke-width="6"/><path d="M14,0 V20 M0,10 H28" stroke="#C8102E" stroke-width="3.6"/></svg>`,
+    flagZh: `<svg class="lang-flag-svg" viewBox="0 0 28 20" width="19" height="14" aria-hidden="true"><rect width="28" height="20" fill="#DE2910"/><polygon points="6.2,3.2 7.05,5.8 9.8,5.8 7.58,7.42 8.43,10.02 6.2,8.4 3.97,10.02 4.82,7.42 2.6,5.8 5.35,5.8" fill="#FFDE00"/><circle cx="11.6" cy="2.9" r="0.95" fill="#FFDE00"/><circle cx="13.4" cy="4.9" r="0.95" fill="#FFDE00"/><circle cx="13.3" cy="7.6" r="0.95" fill="#FFDE00"/><circle cx="11.5" cy="9.6" r="0.95" fill="#FFDE00"/></svg>`
   };
 
   // ==================== DOM REFERENCES ====================
@@ -182,7 +208,7 @@
     const ids = [
       "view-home", "view-interview", "view-report",
       "btnBrandHome", "streakCountText", "sessionCountText", "btnOpenHistoryDrawer",
-      "btnOpenApiModal", "apiConnectionDot", "apiStatusShortText",
+      "btnOpenApiModal", "apiConnectionDot", "apiStatusShortText", "homeQuickLangGroup",
       "domainsGrid", "heroResumeBanner", "qsResumeBanner",
       "btnBackHomeFromRoom", "roomTrackBadge", "roomLevelBadge", "roomDialectBadge",
       "questionStepperPills", "roomElapsedTimer", "btnFinishSessionEarly",
@@ -585,15 +611,19 @@
     const xp = sessions.length * 50;
     const todayIso = getTodayIsoDate();
     const todaySessions = sessions.filter(s => extractSessionDateIso(s) === todayIso).length;
-    const levelLabel =
-      xp >= 300 ? "🏆 Chuyên gia Supply Chain" : xp >= 100 ? "🚀 Thực chiến Junior" : "⚡ Tân binh Logistics";
+    const levelHtml =
+      xp >= 300
+        ? `${ICONS.awardSm} <span>Chuyên gia Supply Chain</span>`
+        : xp >= 100
+        ? `${ICONS.rocketSm} <span>Thực chiến Junior</span>`
+        : `${ICONS.zapSm} <span>Tân binh Logistics</span>`;
 
-    if (el.dmLevelBadge) el.dmLevelBadge.textContent = levelLabel;
+    if (el.dmLevelBadge) el.dmLevelBadge.innerHTML = levelHtml;
     if (el.dmXpText) el.dmXpText.textContent = `${xp} XP`;
     if (el.dmGoalLabel) {
       el.dmGoalLabel.innerHTML =
         todaySessions >= 1
-          ? `Mục tiêu hôm nay: <strong>${todaySessions}/1 buổi ✓ Đạt!</strong>`
+          ? `Mục tiêu hôm nay: <strong>${todaySessions}/1 buổi · Đạt</strong>`
           : `Mục tiêu hôm nay: <strong>0/1 buổi</strong>`;
     }
     if (el.dmProgressFill) {
@@ -611,7 +641,7 @@
     }
     if (el.apiStatusShortText) {
       el.apiStatusShortText.textContent = isGeminiReady
-        ? "✨ AI Voice Studio"
+        ? "AI Voice Studio"
         : isCozeReady
         ? "Coze Bot Live"
         : "Cài đặt Voice AI";
@@ -708,13 +738,13 @@
     if (el.geminiServerStatusText) {
       if (state.geminiServerConfigured) {
         el.geminiServerStatusText.innerHTML =
-          "✓ <strong>Hệ thống Âm thanh &amp; AI Mentor đã sẵn sàng!</strong> Bạn có thể nghe thử giọng bên dưới và bắt đầu luyện tập ngay.";
+          `${ICONS.checkCircleSm} <span><strong>Hệ thống Âm thanh &amp; AI Mentor đã sẵn sàng!</strong> Bạn có thể nghe thử giọng bên dưới và bắt đầu luyện tập ngay.</span>`;
       } else if (state.geminiApiKey) {
         el.geminiServerStatusText.innerHTML =
-          "✓ <strong>Đã kết nối khóa AI cá nhân!</strong> Giọng đọc và chấm điểm đã sẵn sàng.";
+          `${ICONS.checkCircleSm} <span><strong>Đã kết nối khóa AI cá nhân!</strong> Giọng đọc và chấm điểm đã sẵn sàng.</span>`;
       } else {
         el.geminiServerStatusText.innerHTML =
-          "💡 Mở mục <strong>Cấu hình kỹ thuật nâng cao</strong> bên dưới nếu bạn cần nhập API Key riêng.";
+          `${ICONS.infoSm} <span>Mở mục <strong>Cấu hình kỹ thuật nâng cao</strong> bên dưới nếu bạn cần nhập API Key riêng.</span>`;
       }
     }
     const fptOpt = document.getElementById("optFptAiTts");
@@ -728,15 +758,15 @@
         (state.ttsEngine === "vieneu_v4" && (vnReady || ready)) ||
         (state.ttsEngine === "gemini_studio" && vnReady && state.selectedLang === "vi")
       ) {
-        el.roomVoiceEngineBadge.textContent = "🦜 VieNeu v4 Studio";
+        el.roomVoiceEngineBadge.innerHTML = `${ICONS.waveformSm} <span>VieNeu v4 Studio</span>`;
       } else if (state.ttsEngine === "fpt_ai_vn" && (hasFptAiCapability() || ready)) {
-        el.roomVoiceEngineBadge.textContent = "🇻🇳 FPT.AI 3 Miền";
+        el.roomVoiceEngineBadge.innerHTML = `${ICONS.flagVi} <span>FPT.AI 3 Miền</span>`;
       } else if (state.ttsEngine === "elevenlabs_pro" && (elReady || ready)) {
-        el.roomVoiceEngineBadge.textContent = "🎙️ ElevenLabs Pro";
+        el.roomVoiceEngineBadge.innerHTML = `${ICONS.micSm} <span>ElevenLabs Pro</span>`;
       } else if (ready && state.ttsEngine === "gemini_studio") {
-        el.roomVoiceEngineBadge.textContent = "✨ Gemini 3.8 Studio";
+        el.roomVoiceEngineBadge.innerHTML = `${ICONS.sparklesSm} <span>Gemini 3.8 Studio</span>`;
       } else {
-        el.roomVoiceEngineBadge.textContent = "⚙️ Cài giọng Studio";
+        el.roomVoiceEngineBadge.innerHTML = `${ICONS.settingsSm} <span>Cài giọng Studio</span>`;
       }
     }
   }
@@ -1070,7 +1100,7 @@
       if (trackLessons.length > 0) {
         tmWrap.style.display = "flex";
         tmWrap.innerHTML = `
-          <div class="qs-tm-head">📚 Giáo án & Tài liệu Giảng viên đính kèm (${trackLessons.length})</div>
+          <div class="qs-tm-head">${ICONS.bookSm} <span>Giáo án &amp; Tài liệu Giảng viên đính kèm (${trackLessons.length})</span></div>
           ${trackLessons
             .slice(0, 3)
             .map(
@@ -1104,6 +1134,7 @@
     if (qsTrackSel) qsTrackSel.value = state.selectedTrackId;
     const qsVoiceSel = document.getElementById("qsStudioVoiceSelect");
     if (qsVoiceSel) qsVoiceSel.value = state.studioVoice || "auto";
+    syncLanguageSelectionUI(state.selectedLang || "vi");
     const qsConsentChk = document.getElementById("qsPrivacyConsentChk");
     if (qsConsentChk) {
       try {
@@ -2394,10 +2425,10 @@
       setMentorStageVisual(
         "ai_asking",
         lang === "en"
-          ? "✨ Preparing Studio Mentor voice..."
+          ? "Preparing Studio Mentor voice..."
           : lang === "zh"
-          ? "✨ AI 面试官正在生成专业语音..."
-          : "✨ AI Mentor đang chuẩn bị giọng nói Studio...",
+          ? "AI 面试官正在生成专业语音..."
+          : "AI Mentor đang chuẩn bị giọng nói Studio...",
         true
       );
 
@@ -2451,10 +2482,10 @@
         setMentorStageVisual(
           "ai_asking",
           lang === "en"
-            ? "🎙️ AI Mentor is speaking (Studio Neural Voice)..."
+            ? "AI Mentor is speaking (Studio Neural Voice)..."
             : lang === "zh"
-            ? "🎙️ AI 面试官正在直接对话（Studio 原声）..."
-            : "🎙️ AI Mentor đang trao đổi trực tiếp (Giọng Studio tự nhiên)...",
+            ? "AI 面试官正在直接对话（Studio 原声）..."
+            : "AI Mentor đang trao đổi trực tiếp (Giọng Studio tự nhiên)...",
           true
         );
 
@@ -2751,22 +2782,43 @@
     updateDialectBadgeUI();
   }
 
+  function getLangFlagSvg(lang = state.selectedLang) {
+    if (lang === "en") return ICONS.flagEn;
+    if (lang === "zh") return ICONS.flagZh;
+    return ICONS.flagVi;
+  }
+
+  function syncLanguageSelectionUI(lang = state.selectedLang) {
+    const normalized = lang === "en" ? "en" : lang === "zh" ? "zh" : "vi";
+    state.selectedLang = normalized;
+    [el.qsLangGroup, el.homeQuickLangGroup].forEach(group => {
+      if (!group) return;
+      group.querySelectorAll("[data-lang]").forEach(btn => {
+        const isMatch = btn.getAttribute("data-lang") === normalized;
+        btn.classList.toggle("active", isMatch);
+        btn.setAttribute("aria-pressed", isMatch ? "true" : "false");
+      });
+    });
+    updateDialectBadgeUI();
+    updateGeminiBannerUI();
+  }
+
   function updateDialectBadgeUI() {
     if (!el.roomDialectBadge) return;
     if (state.selectedLang === "en") {
-      el.roomDialectBadge.textContent = "English Native Voice";
+      el.roomDialectBadge.innerHTML = `${ICONS.flagEn} <span>EN · Native</span>`;
       return;
     }
     if (state.selectedLang === "zh") {
-      el.roomDialectBadge.textContent = "中文普通话 (Mandarin)";
+      el.roomDialectBadge.innerHTML = `${ICONS.flagZh} <span>ZH · 普通话</span>`;
       return;
     }
     const labels = {
-      north: "Song ngữ Việt (Bắc) – Anh",
-      central: "Song ngữ Việt (Trung) – Anh",
-      south: "Song ngữ Việt (Nam) – Anh"
+      north: "Bắc · Song ngữ",
+      central: "Trung · Song ngữ",
+      south: "Nam · Song ngữ"
     };
-    el.roomDialectBadge.textContent = labels[state.detectedRegion] || labels.north;
+    el.roomDialectBadge.innerHTML = `${ICONS.flagVi} <span>${labels[state.detectedRegion] || labels.north}</span>`;
   }
 
   function adaptMentorToneByRegion(text) {
@@ -3216,15 +3268,15 @@ Hãy đóng vai Quản lý Vận hành phỏng vấn: nhận xét ngắn gọn 1
         "user_answering",
         isEn
           ? state.handsFreeMode
-            ? "🎙️ Listening hands-free — Speak naturally; pause 2.5s when finished to auto-send!"
-            : "🎙️ Listening — Pause anytime to calculate or edit text."
+            ? "Listening hands-free — Speak naturally; pause 2.5s when finished to auto-send!"
+            : "Listening — Pause anytime to calculate or edit text."
           : isZh
           ? state.handsFreeMode
-            ? "🎙️ 免提自动聆听中 — 请自然作答，说完停顿 2.5 秒将自动提交！"
-            : "🎙️ 正在聆听 — 您可以随时暂停进行计算或编辑文字。"
+            ? "免提自动聆听中 — 请自然作答，说完停顿 2.5 秒将自动提交！"
+            : "正在聆听 — 您可以随时暂停进行计算或编辑文字。"
           : state.handsFreeMode
-          ? "🎙️ Đang lắng nghe tự động — Cứ nói tự nhiên, dừng 2.5 giây khi chốt ý AI sẽ tự đáp lại!"
-          : "🎙️ Bạn đang trả lời — Cứ dừng lại tính toán thoải mái, bấm Gửi khi hoàn tất.",
+          ? "Đang lắng nghe tự động — Cứ nói tự nhiên, dừng 2.5 giây khi chốt ý AI sẽ tự đáp lại!"
+          : "Bạn đang trả lời — Cứ dừng lại tính toán thoải mái, bấm Gửi khi hoàn tất.",
         true
       );
     } else if (retryBtnEl) {
@@ -3529,9 +3581,16 @@ Hãy đóng vai Quản lý Vận hành phỏng vấn: nhận xét ngắn gọn 1
       clearTimeout(roomToastHideTimer);
       roomToastHideTimer = null;
     }
+    const cleanMsg = String(message || "").replace(/^[✓⏳⚠️\s]+/u, "").trim();
+    const leadIcon =
+      variant === "success"
+        ? ICONS.checkCircleSm
+        : variant === "warn"
+        ? ICONS.alertSm
+        : ICONS.infoSm;
     el.roomLiveToast.className = `room-live-toast is-${variant}`;
     el.roomLiveToast.innerHTML = `
-      <span>${escapeHtml(message)}</span>
+      <span class="room-toast-lead">${leadIcon}<span>${escapeHtml(cleanMsg)}</span></span>
       <button type="button" class="room-toast-close" aria-label="Đóng thông báo">✕</button>
     `;
     el.roomLiveToast.style.display = "flex";
@@ -3764,6 +3823,7 @@ Hãy đóng vai Quản lý Vận hành phỏng vấn: nhận xét ngắn gọn 1
     if (typeof window.__applyPracticeModeUI === "function") {
       window.__applyPracticeModeUI(state.practiceMode);
     }
+    syncLanguageSelectionUI(state.selectedLang);
     applyRoomHeaderMeta();
     if (el.scratchpadTextarea) {
       el.scratchpadTextarea.value = snap.scratchpadText || "";
@@ -4033,7 +4093,9 @@ Hãy đóng vai Quản lý Vận hành phỏng vấn: nhận xét ngắn gọn 1
     document.body.classList.toggle("case-lightbox-active", nextOpen);
     const btn = document.getElementById("btnToggleCaseLightbox");
     if (btn) {
-      btn.textContent = nextOpen ? "✕ Thu nhỏ" : "🔍 Phóng to";
+      btn.innerHTML = nextOpen
+        ? `${ICONS.minimizeSm} <span>Thu nhỏ</span>`
+        : `${ICONS.maximizeSm} <span>Phóng to</span>`;
     }
   }
 
@@ -4327,8 +4389,8 @@ Hãy đóng vai Quản lý Vận hành phỏng vấn: nhận xét ngắn gọn 1
       if (negBanner) {
         negBanner.style.display = "flex";
         negBanner.innerHTML = `
-          <span>🤝 <strong>ĐÀM PHÁN GIÁ CƯỚC TRỰC TIẾP:</strong> Giá chào <strong>${escapeHtml(negMeta.quotedRate)}</strong> · Đối thủ ép <strong>${escapeHtml((negMeta.competitorRate || "").split("(")[0].trim())}</strong></span>
-          <span>🛡️ <strong>Sàn bảo vệ Margin:</strong> ${escapeHtml(negMeta.floorRate)}</span>
+          <span class="inline-icon-label">${ICONS.handshakeSm} <span><strong>ĐÀM PHÁN GIÁ CƯỚC TRỰC TIẾP:</strong> Giá chào <strong>${escapeHtml(negMeta.quotedRate)}</strong> · Đối thủ ép <strong>${escapeHtml((negMeta.competitorRate || "").split("(")[0].trim())}</strong></span></span>
+          <span class="inline-icon-label">${ICONS.shieldSm} <span><strong>Sàn bảo vệ Margin:</strong> ${escapeHtml(negMeta.floorRate)}</span></span>
         `;
       }
     } else if (negBanner) {
@@ -4549,16 +4611,17 @@ Hãy đóng vai Quản lý Vận hành phỏng vấn: nhận xét ngắn gọn 1
 
     if (tabBtnDocs) {
       tabBtnDocs.style.display = hasDocs ? "inline-flex" : "none";
-      const docBaseLabel = isEn ? "📄 Documents" : isZh ? "📄 业务单证" : "📄 Chứng từ";
-      tabBtnDocs.textContent = docs.length > 0 ? `${docBaseLabel} (${docs.length})` : docBaseLabel;
+      const docBaseLabel = isEn ? "Documents" : isZh ? "业务单证" : "Chứng từ";
+      const fullDocLabel = docs.length > 0 ? `${docBaseLabel} (${docs.length})` : docBaseLabel;
+      tabBtnDocs.innerHTML = `${ICONS.fileTextSm} <span>${escapeHtml(fullDocLabel)}</span>`;
     }
 
     if (docsMount) {
       const viewerHeadTitle = isEn
-        ? "🔍 LIVE TRADE DOCUMENTS — SWITCH TABS TO INSPECT DISCREPANCIES"
+        ? `${ICONS.searchSm} <span>LIVE TRADE DOCUMENTS — SWITCH TABS TO INSPECT DISCREPANCIES</span>`
         : isZh
-        ? "🔍 真实业务单证 — 点击标签页核对单证差异"
-        : "🔍 BỘ CHỨNG TỪ THỰC TẾ — BẤM TỪNG TAB ĐỂ SOI LỆCH";
+        ? `${ICONS.searchSm} <span>真实业务单证 — 点击标签页核对单证差异</span>`
+        : `${ICONS.searchSm} <span>BỘ CHỨNG TỪ THỰC TẾ — BẤM TỪNG TAB ĐỂ SOI LỆCH</span>`;
       const viewerCountLabel = isEn
         ? `${docs.length} docs`
         : isZh
@@ -4576,9 +4639,11 @@ Hãy đóng vai Quản lý Vận hành phỏng vấn: nhận xét ngắn gọn 1
               ${docs
                 .map(
                   (d, dIdx) =>
-                    `<button type="button" class="doc-tab-btn ${
+                    `<button type="button" class="doc-tab-btn inline-icon-label ${
                       dIdx === 0 ? "active" : ""
-                    }" data-doc-tab="${dIdx}">${escapeHtml(d.tab_label || d.doc_code || `Chứng từ ${dIdx + 1}`)}</button>`
+                    }" data-doc-tab="${dIdx}">${ICONS.fileTextSm} <span>${escapeHtml(
+                      String(d.tab_label || d.doc_code || `Chứng từ ${dIdx + 1}`).replace(/^[\u{1F300}-\u{1FAFF}\s]+/gu, "")
+                    )}</span></button>`
                 )
                 .join("")}
             </div>
@@ -4600,7 +4665,13 @@ Hãy đóng vai Quản lý Vận hành phỏng vấn: nhận xét ngắn gọn 1
                     <div class="doc-field-row ${f.alert ? "has-alert" : ""}">
                       <span class="doc-field-label">${escapeHtml(f.label)}</span>
                       <span class="doc-field-val">${escapeHtml(f.value)}</span>
-                      ${f.alert ? `<span class="doc-field-alert">${escapeHtml(f.alert)}</span>` : ""}
+                      ${
+                        f.alert
+                          ? `<span class="doc-field-alert inline-icon-label">${ICONS.alertSm} <span>${escapeHtml(
+                              String(f.alert).replace(/^[\u{1F300}-\u{1FAFF}\u{26A0}\u{FE0F}\s]+/gu, "")
+                            )}</span></span>`
+                          : ""
+                      }
                     </div>
                   `
                     )
@@ -4618,15 +4689,15 @@ Hãy đóng vai Quản lý Vận hành phỏng vấn: nhận xét ngắn gọn 1
         /^data:image\//i.test(cleanDocUrl) ||
         /\.(png|jpe?g|webp|gif|svg)(\?.*)?$/i.test(cleanDocUrl);
       const imgHeadText = isEn
-        ? "🖼️ Attached Document Preview — Click image to zoom in"
+        ? `${ICONS.imageSm} <span>Attached Document Preview — Click image to zoom in</span>`
         : isZh
-        ? "🖼️ 附加单证预览 — 点击图片放大查看细节"
-        : "🖼️ Ảnh Chứng từ Đính kèm — Nhấp vào ảnh để phóng to soi chi tiết";
+        ? `${ICONS.imageSm} <span>附加单证预览 — 点击图片放大查看细节</span>`
+        : `${ICONS.imageSm} <span>Ảnh Chứng từ Đính kèm — Nhấp vào ảnh để phóng to soi chi tiết</span>`;
       const extLinkText = isEn
-        ? "📎 Open Original Lecturer Document Attachment ↗"
+        ? `${ICONS.paperclipSm} <span>Open Original Lecturer Document Attachment ↗</span>`
         : isZh
-        ? "📎 打开教师原始单证附件 ↗"
-        : "📎 Mở tệp Chứng từ gốc đính kèm của Giảng viên ↗";
+        ? `${ICONS.paperclipSm} <span>打开教师原始单证附件 ↗</span>`
+        : `${ICONS.paperclipSm} <span>Mở tệp Chứng từ gốc đính kèm của Giảng viên ↗</span>`;
       const inlineImageHtml =
         cleanDocUrl && isImageDoc
           ? `
@@ -5016,20 +5087,20 @@ Hãy đóng vai Quản lý Vận hành phỏng vấn: nhận xét ngắn gọn 1
       setMentorStageVisual(
         "ai_analyzing",
         isEnSession
-          ? "✨ AI Mentor is listening & thinking..."
+          ? "AI Mentor is listening & thinking..."
           : isZhSession
-          ? "✨ AI 面试官正在聆听并思考回复..."
-          : "✨ AI Mentor đang lắng nghe và suy nghĩ phản hồi trực tiếp...",
+          ? "AI 面试官正在聆听并思考回复..."
+          : "AI Mentor đang lắng nghe và suy nghĩ phản hồi trực tiếp...",
         false
       );
       const slowTurnTimer = setTimeout(() => {
         if (state.isAnalyzing && state.currentView === "interview") {
           showRoomLiveToast(
             isEnSession
-              ? "⏳ Connection is slower than usual — your answer is safely saved. Please wait a moment..."
+              ? "Connection is slower than usual — your answer is safely saved. Please wait a moment..."
               : isZhSession
-              ? "⏳ 当前网络响应较慢 — 您的回答已安全保存，请稍候..."
-              : "⏳ Mạng đang phản hồi chậm — câu trả lời của bạn đã được lưu an toàn, vui lòng đợi thêm giây lát...",
+              ? "当前网络响应较慢 — 您的回答已安全保存，请稍候..."
+              : "Mạng đang phản hồi chậm — câu trả lời của bạn đã được lưu an toàn, vui lòng đợi thêm giây lát...",
             "warn",
             12000
           );
@@ -5790,7 +5861,7 @@ QUY TẮC:
     const slowScoreTimer = setTimeout(() => {
       if (state.isAnalyzing) {
         showRoomLiveToast(
-          "⏳ Đang tổng hợp báo cáo chấm điểm chi tiết — bài làm của bạn đã được lưu an toàn, vui lòng giữ trang thêm giây lát...",
+          "Đang tổng hợp báo cáo chấm điểm chi tiết — bài làm của bạn đã được lưu an toàn, vui lòng giữ trang thêm giây lát...",
           "warn",
           15000
         );
@@ -6275,7 +6346,8 @@ QUY TẮC:
               </span>
               <div class="q-eval-footer-actions">
                 <button type="button" class="btn-retry-room-live" data-jump-room-retry="${idx}">
-                  <span>🎙️ Luyện nói lại trong Phòng Live</span>
+                  ${ICONS.micSm}
+                  <span>Luyện nói lại trong Phòng Live</span>
                 </button>
                 <button type="button" class="btn-retry-inline" data-open-retry="${idx}">
                   ${ICONS.refresh}
@@ -6569,7 +6641,7 @@ QUY TẮC:
                 <div class="teacher-saved-meta">
                   <span>${escapeHtml(track?.shortTitle || item.trackId)}</span>
                   <span>· ${escapeHtml(item.level || "Junior")}</span>
-                  <span>· ${escapeHtml((item.lang || "vi").toUpperCase())}</span>
+                  <span class="inline-icon-label">· ${getLangFlagSvg(item.lang || "vi")}</span>
                   <span>· ${modeLabel}</span>
                   <span>· ${entryLabel}</span>
                 </div>
@@ -6655,9 +6727,7 @@ QUY TẮC:
       });
     }
     if (el.qsLangGroup) {
-      el.qsLangGroup.querySelectorAll("[data-lang]").forEach(b => {
-        b.classList.toggle("active", b.getAttribute("data-lang") === state.selectedLang);
-      });
+      syncLanguageSelectionUI(state.selectedLang);
     }
     if (el.qsStartModeGroup) {
       el.qsStartModeGroup.querySelectorAll("[data-start-mode]").forEach(b => {
@@ -7013,11 +7083,11 @@ QUY TẮC:
                 multiTried.reduce((acc, s) => acc + Number(s.scoreDelta || 0), 0) / multiTried.length
               ).toFixed(1);
               const prefix = Number(avgD) >= 0 ? `+${avgD}` : `${avgD}`;
-              return `<br/>📈 <strong>Đo lường tiến bộ Trước – Sau:</strong> Có <strong>${multiTried.length} sinh viên</strong> luyện tập ≥2 lần, mức cải thiện điểm trung bình đạt <strong>${prefix} điểm</strong> so với lần đầu.`;
+              return `<br/><span class="inline-icon-label">${ICONS.trendUpSm} <strong>Đo lường tiến bộ Trước – Sau:</strong></span> Có <strong>${multiTried.length} sinh viên</strong> luyện tập ≥2 lần, mức cải thiện điểm trung bình đạt <strong>${prefix} điểm</strong> so với lần đầu.`;
             })()
           : "";
       el.teacherActionInsightBox.innerHTML = `
-        <strong>💡 Gợi ý giảng dạy cho Thầy/Cô buổi tới:</strong><br/>
+        <strong class="inline-icon-label">${ICONS.infoSm} <span>Gợi ý giảng dạy cho Thầy/Cô buổi tới:</span></strong><br/>
         Trục năng lực thấp nhất của lớp hiện là <strong>${escapeHtml(weakest.label)} (${weakest.avg}/100)</strong> và kiến thức bị thiếu nhiều nhất là <strong>${escapeHtml(topGapName)}</strong>. Thầy/Cô có thể dành 15 phút đầu giờ chữa mẫu 1 Case Study về chủ đề này.${avgDeltaText}
       `;
     }
@@ -7190,10 +7260,18 @@ QUY TẮC:
     });
     bindSegGroup(el.qsLangGroup, "data-lang", val => {
       if (val) {
-        state.selectedLang = val;
+        syncLanguageSelectionUI(val);
         prefetchInitialQuestionFromModal();
       }
     });
+    if (el.homeQuickLangGroup) {
+      el.homeQuickLangGroup.querySelectorAll("[data-lang]").forEach(btn => {
+        btn.addEventListener("click", () => {
+          const val = btn.getAttribute("data-lang");
+          if (val) syncLanguageSelectionUI(val);
+        });
+      });
+    }
     bindSegGroup(el.qsStartModeGroup, "data-start-mode", val => {
       if (val) {
         state.startMode = val;
@@ -7316,7 +7394,7 @@ QUY TẮC:
           `Sinh viên năm cuối ngành Quản lý Chuỗi cung ứng & Logistics (GPA 3.4/4.0): Từng thực tập 3 tháng mảng ${tr?.name || "vận hành Logistics"}, sử dụng thành thạo Excel PivotTable, hỗ trợ theo dõi KPI OTIF/SLA và làm đồ án tối ưu quy trình vận hành thực tế.`;
         state.personalizedCvPdfDataUrl = "";
         state.personalizedCvFileName = "CV_Mau_Sinh_Vien_Logistics.txt";
-        if (qsCvFileTag) qsCvFileTag.textContent = "📄 Đã nạp CV mẫu";
+        if (qsCvFileTag) qsCvFileTag.innerHTML = `${ICONS.fileTextSm} <span>Đã nạp CV mẫu</span>`;
         if (btnClearCvData) btnClearCvData.style.display = "inline-flex";
       });
     }
@@ -7346,7 +7424,7 @@ QUY TẮC:
           if (qsCvStatus) {
             qsCvStatus.className = "qs-cv-status-box is-error";
             qsCvStatus.style.display = "block";
-            qsCvStatus.textContent = "⚠ File CV quá lớn (> 3.2 MB). Vui lòng chọn bản PDF gọn hơn hoặc dán tóm tắt văn bản.";
+            qsCvStatus.textContent = "File CV quá lớn (> 3.2 MB). Vui lòng chọn bản PDF gọn hơn hoặc dán tóm tắt văn bản.";
           }
           return;
         }
@@ -7361,16 +7439,16 @@ QUY TẮC:
             reader.readAsDataURL(file);
           });
           state.personalizedCvPdfDataUrl = dataUrl;
-          if (qsCvFileTag) qsCvFileTag.textContent = `📎 ${file.name} (PDF sẵn sàng phân tích)`;
+          if (qsCvFileTag) qsCvFileTag.innerHTML = `${ICONS.paperclipSm} <span>${escapeHtml(file.name)} (PDF sẵn sàng phân tích)</span>`;
         } else if (lowerName.endsWith(".docx")) {
           const ab = await file.arrayBuffer();
           const extracted = await extractDocxPlainText(ab);
           if (qsCvTextInput && extracted) qsCvTextInput.value = extracted.slice(0, 5000);
-          if (qsCvFileTag) qsCvFileTag.textContent = `📎 ${file.name}`;
+          if (qsCvFileTag) qsCvFileTag.innerHTML = `${ICONS.paperclipSm} <span>${escapeHtml(file.name)}</span>`;
         } else {
           const txt = await file.text();
           if (qsCvTextInput) qsCvTextInput.value = txt.slice(0, 5000);
-          if (qsCvFileTag) qsCvFileTag.textContent = `📎 ${file.name}`;
+          if (qsCvFileTag) qsCvFileTag.innerHTML = `${ICONS.paperclipSm} <span>${escapeHtml(file.name)}</span>`;
         }
         if (btnClearCvData) btnClearCvData.style.display = "inline-flex";
       });
@@ -7384,18 +7462,18 @@ QUY TẮC:
           if (qsCvStatus) {
             qsCvStatus.className = "qs-cv-status-box is-error";
             qsCvStatus.style.display = "block";
-            qsCvStatus.textContent = "💡 Bạn hãy tải file CV (PDF/DOCX), dán vài dòng kinh nghiệm hoặc bấm '✨ Thử CV mẫu' trước nhé!";
+            qsCvStatus.textContent = "Bạn hãy tải file CV (PDF/DOCX), dán vài dòng kinh nghiệm hoặc bấm 'Thử CV mẫu' trước nhé!";
           }
           return;
         }
         const tr = getActiveTrack();
-        const origText = btnAnalyzeCvNow.textContent;
+        const origHtml = btnAnalyzeCvNow.innerHTML;
         btnAnalyzeCvNow.disabled = true;
-        btnAnalyzeCvNow.textContent = "⏳ AI đang đọc CV & soạn câu hỏi riêng...";
+        btnAnalyzeCvNow.innerHTML = `${ICONS.clockSm} <span>AI đang đọc CV &amp; soạn câu hỏi riêng...</span>`;
         if (qsCvStatus) {
           qsCvStatus.className = "qs-cv-status-box";
           qsCvStatus.style.display = "block";
-          qsCvStatus.textContent = "✨ Đang trích xuất kinh nghiệm thực tập, kỹ năng & thiết kế Câu 1 bám sát hồ sơ của bạn...";
+          qsCvStatus.textContent = "Đang trích xuất kinh nghiệm thực tập, kỹ năng & thiết kế Câu 1 bám sát hồ sơ của bạn...";
         }
 
         let built = null;
@@ -7465,12 +7543,12 @@ QUY TẮC:
           qsCvStatus.className = "qs-cv-status-box";
           qsCvStatus.style.display = "block";
           qsCvStatus.innerHTML = `
-            <div>✅ <strong>Đã tạo Câu 1 từ CV của bạn!</strong> ${escapeHtml(built.candidate_summary)}</div>
+            <div class="inline-icon-label">${ICONS.checkCircleSm} <span><strong>Đã tạo Câu 1 từ CV của bạn!</strong> ${escapeHtml(built.candidate_summary)}</span></div>
             ${tagsHtml ? `<div style="margin-top:4px; font-size:0.73rem; opacity:0.92;">Điểm nhấn CV: ${tagsHtml}</div>` : ""}
           `;
         }
         btnAnalyzeCvNow.disabled = false;
-        btnAnalyzeCvNow.textContent = origText;
+        btnAnalyzeCvNow.innerHTML = origHtml;
       });
     }
 
@@ -7573,8 +7651,8 @@ QUY TẮC:
           sessionStorage.setItem("logimentor_studio_voice", state.studioVoice);
           localStorage.setItem("logimentor_studio_voice", state.studioVoice);
         } catch (_) {}
-        const origLabel = btnQsTestVoice.textContent;
-        btnQsTestVoice.textContent = "⏳ Đang phát...";
+        const origHtml = btnQsTestVoice.innerHTML;
+        btnQsTestVoice.innerHTML = `${ICONS.clockSm} <span>Đang phát...</span>`;
         btnQsTestVoice.disabled = true;
         try {
           const isEn = state.selectedLang === "en";
@@ -7588,7 +7666,7 @@ QUY TẮC:
           await playVoicePreviewWithFallback(sampleText, state.studioVoice);
         } catch (_) {
         } finally {
-          btnQsTestVoice.textContent = origLabel;
+          btnQsTestVoice.innerHTML = origHtml;
           btnQsTestVoice.disabled = false;
         }
       });
@@ -7777,8 +7855,8 @@ QUY TẮC:
           return;
         }
 
-        const origLabel = el.btnTestStudioVoice.textContent;
-        el.btnTestStudioVoice.textContent = "⏳ Đang tạo giọng...";
+        const origHtml = el.btnTestStudioVoice.innerHTML;
+        el.btnTestStudioVoice.innerHTML = `${ICONS.clockSm} <span>Đang tạo giọng...</span>`;
         el.btnTestStudioVoice.disabled = true;
 
         const prevVoice = state.studioVoice;
@@ -7805,7 +7883,7 @@ QUY TẮC:
           state.elevenLabsApiKey = prevElevenKey;
           state.fptApiKey = prevFptKey;
         }
-        el.btnTestStudioVoice.textContent = origLabel;
+        el.btnTestStudioVoice.innerHTML = origHtml;
         el.btnTestStudioVoice.disabled = false;
       });
     }
@@ -8419,7 +8497,7 @@ QUY TẮC:
                 <div class="teacher-saved-title">${escapeHtml(item.title)}</div>
                 <div class="teacher-saved-meta">
                   <span class="ts-pill-tag">${escapeHtml(track?.shortTitle || item.trackId)}</span>
-                  ${item.fileName ? `<span>📎 ${escapeHtml(item.fileName)} (${escapeHtml(item.fileSizeLabel || "")})</span>` : ""}
+                  ${item.fileName ? `<span class="inline-icon-label">${ICONS.paperclipSm} <span>${escapeHtml(item.fileName)} (${escapeHtml(item.fileSizeLabel || "")})</span></span>` : ""}
                   <span>· ${escapeHtml(item.uploadedAt)}</span>
                 </div>
               </div>
@@ -8469,7 +8547,7 @@ QUY TẮC:
                 <div class="teacher-saved-meta">
                   <span class="ts-pill-tag">${escapeHtml(track?.shortTitle || item.trackId)}</span>
                   <span>Cấp độ: ${escapeHtml(item.level || "Junior")}</span>
-                  ${item.docUrl ? `<span>· 📎 Có chứng từ đính kèm</span>` : ""}
+                  ${item.docUrl ? `<span class="inline-icon-label">· ${ICONS.paperclipSm} <span>Có chứng từ đính kèm</span></span>` : ""}
                   <span>· ${escapeHtml(item.createdAt)}</span>
                 </div>
               </div>
@@ -8885,7 +8963,7 @@ QUY TẮC:
       }
       testMicCtx = null;
       if (micFillEl) micFillEl.style.width = "0%";
-      if (btnRunMicTest) btnRunMicTest.textContent = "🎙️ Thử Micro";
+      if (btnRunMicTest) btnRunMicTest.innerHTML = `${ICONS.micSm} <span>Thử Micro</span>`;
     }
 
     function openDeviceCheck() {
@@ -8918,7 +8996,7 @@ QUY TẮC:
         }
         try {
           if (micStatusEl) micStatusEl.textContent = "Đang lắng nghe 5 giây... Hãy nói thử một câu!";
-          btnRunMicTest.textContent = "⏹️ Dừng thử";
+          btnRunMicTest.innerHTML = `${ICONS.stopSm} <span>Dừng thử</span>`;
           const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
           testMicStream = stream;
           const AudioCtx = window.AudioContext || window.webkitAudioContext;
@@ -9112,7 +9190,7 @@ QUY TẮC:
       if (!btnToggleLive) return;
       btnToggleLive.classList.toggle("live-active", Boolean(active));
       if (liveVoiceBtnLabel) {
-        liveVoiceBtnLabel.textContent = labelText || (active ? "🟢 Đang Live (< 1s)" : "⚡ Live (< 1s)");
+        liveVoiceBtnLabel.textContent = labelText || (active ? "Đang Live (< 1s)" : "Live (< 1s)");
       }
     }
 
@@ -9139,17 +9217,17 @@ QUY TẮC:
 
         stopAllAiSpeech();
         if (state.isMicRecording) stopMicRecording();
-        setLiveButtonUI(false, "⏳ Đang nối Live...");
+        setLiveButtonUI(false, "Đang nối Live...");
 
         liveAccumulatedTurnsText = el.answerTranscriptInput ? el.answerTranscriptInput.value.trim() : "";
         const ctx = buildLiveQuestionContext();
         liveEngine = new window.LogiMentorLiveEngine({
           onStateChange: (st, detail) => {
             if (st === "listening") {
-              setLiveButtonUI(true, "🟢 Đang Live (< 1s)");
+              setLiveButtonUI(true, "Đang Live (< 1s)");
               setMentorStageVisual("user_speaking", detail || "Gemini 4 Live đang lắng nghe bạn...", true);
             } else if (st === "speaking") {
-              setLiveButtonUI(true, "🟢 AI đang đối đáp...");
+              setLiveButtonUI(true, "AI đang đối đáp...");
               setMentorStageVisual("ai_asking", detail || "AI Mentor đang phản hồi trực tiếp...", true);
             } else if (st === "interrupted") {
               setMentorStageVisual("user_speaking", detail || "Bạn vừa ngắt lời — cứ nói tiếp nhé!", true);
@@ -9201,7 +9279,7 @@ QUY TẮC:
               const liveWho = escapeHtml(
                 el.mentorNameLabel ? el.mentorNameLabel.textContent.trim() : "AI Mentor"
               );
-              bubble.innerHTML = `<div class="chat-msg-meta"><span class="msg-role-badge">⚡ <span>${liveWho} (Live)</span></span></div><div class="chat-msg-body" style="white-space:pre-line;"></div>`;
+              bubble.innerHTML = `<div class="chat-msg-meta"><span class="msg-role-badge">${ICONS.zapSm} <span>${liveWho} (Live)</span></span></div><div class="chat-msg-body" style="white-space:pre-line;"></div>`;
               bubble.querySelector(".chat-msg-body").textContent = aiText;
               el.chatStream.appendChild(bubble);
               el.chatStream.scrollTop = el.chatStream.scrollHeight;

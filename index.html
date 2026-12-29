@@ -7,7 +7,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;600;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="styles.css?v=20261229a" />
+  <link rel="stylesheet" href="styles.css?v=20261229b" />
 </head>
 <body>
 
@@ -81,10 +81,14 @@
           <button type="button" class="skeuo-theme-toggle" id="btnThemeToggle" role="switch" aria-checked="false" aria-label="Chuyển chế độ Sáng / Tối" title="Chuyển chế độ Sáng / Tối">
             <span class="skeuo-toggle-track">
               <span class="skeuo-sky-clouds" aria-hidden="true"></span>
-              <span class="skeuo-sky-stars" aria-hidden="true">✦ ✧ ·</span>
+              <span class="skeuo-sky-stars" aria-hidden="true">· ·</span>
               <span class="skeuo-toggle-thumb">
-                <span class="skeuo-sun-icon" aria-hidden="true">☀</span>
-                <span class="skeuo-moon-icon" aria-hidden="true">☾</span>
+                <span class="skeuo-sun-icon" aria-hidden="true">
+                  <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2m-7.07-14.93 1.41 1.41m11.32 11.32 1.41 1.41M2 12h2m16 0h2M4.93 19.07l1.41-1.41m11.32-11.32 1.41-1.41"/></svg>
+                </span>
+                <span class="skeuo-moon-icon" aria-hidden="true">
+                  <svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg>
+                </span>
               </span>
             </span>
           </button>
@@ -138,6 +142,18 @@
         </div>
 
         <div class="student-utility-right">
+          <div class="quick-lang-icon-group" id="homeQuickLangGroup" role="group" aria-label="Chọn ngôn ngữ phỏng vấn">
+            <button type="button" class="lang-icon-btn active" data-lang="vi" aria-label="Tiếng Việt" title="Tiếng Việt">
+              <svg class="lang-flag-svg" viewBox="0 0 28 20" width="22" height="16" aria-hidden="true"><rect width="28" height="20" fill="#DA251D"/><polygon points="14,3.8 15.45,8.25 20.1,8.25 16.35,11 17.8,15.45 14,12.7 10.2,15.45 11.65,11 7.9,8.25 12.55,8.25" fill="#FFCD00"/></svg>
+            </button>
+            <button type="button" class="lang-icon-btn" data-lang="en" aria-label="English (MNC)" title="English (MNC)">
+              <svg class="lang-flag-svg" viewBox="0 0 28 20" width="22" height="16" aria-hidden="true"><rect width="28" height="20" fill="#012169"/><path d="M0,0 L28,20 M28,0 L0,20" stroke="#FFFFFF" stroke-width="3.8"/><path d="M0,0 L28,20 M28,0 L0,20" stroke="#C8102E" stroke-width="2"/><path d="M14,0 V20 M0,10 H28" stroke="#FFFFFF" stroke-width="6"/><path d="M14,0 V20 M0,10 H28" stroke="#C8102E" stroke-width="3.6"/></svg>
+            </button>
+            <button type="button" class="lang-icon-btn" data-lang="zh" aria-label="Tiếng Trung (中文)" title="Tiếng Trung (中文)">
+              <svg class="lang-flag-svg" viewBox="0 0 28 20" width="22" height="16" aria-hidden="true"><rect width="28" height="20" fill="#DE2910"/><polygon points="6.2,3.2 7.05,5.8 9.8,5.8 7.58,7.42 8.43,10.02 6.2,8.4 3.97,10.02 4.82,7.42 2.6,5.8 5.35,5.8" fill="#FFDE00"/><circle cx="11.6" cy="2.9" r="0.95" fill="#FFDE00"/><circle cx="13.4" cy="4.9" r="0.95" fill="#FFDE00"/><circle cx="13.3" cy="7.6" r="0.95" fill="#FFDE00"/><circle cx="11.5" cy="9.6" r="0.95" fill="#FFDE00"/></svg>
+            </button>
+          </div>
+
           <button type="button" class="nav-btn-pill" id="btnOpenHistoryDrawer" title="Xem lại các phiên phỏng vấn đã hoàn thành">
             <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
               <path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/>
@@ -161,7 +177,8 @@
         <div class="hero-left-col">
           <div class="hero-badge-pill">
             <span class="hero-badge-dot"></span>
-            <span>✨ AI-POWERED • LOGISTICS INTERVIEW MENTOR</span>
+            <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m12 3-1.9 5.8a2 2 0 0 1-1.3 1.3L3 12l5.8 1.9a2 2 0 0 1 1.3 1.3L12 21l1.9-5.8a2 2 0 0 1 1.3-1.3L21 12l-5.8-1.9a2 2 0 0 1-1.3-1.3Z"/></svg>
+            <span>AI-POWERED • LOGISTICS INTERVIEW MENTOR</span>
           </div>
 
           <h1 class="hero-main-title">
@@ -770,11 +787,20 @@
                   Đang chuẩn bị câu hỏi phỏng vấn...
                 </div>
                 <div class="mentor-turn-stepper" id="mentorTurnStepper" aria-label="Tiến trình lượt đối thoại">
-                  <span class="mentor-step-chip" data-step="listen">🎙️ Bạn nói</span>
+                  <span class="mentor-step-chip" data-step="listen">
+                    <svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" x2="12" y1="19" y2="22"/></svg>
+                    <span>Bạn nói</span>
+                  </span>
                   <span class="mentor-step-arrow">›</span>
-                  <span class="mentor-step-chip" data-step="think">🧠 AI phân tích</span>
+                  <span class="mentor-step-chip" data-step="think">
+                    <svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="16" height="16" x="4" y="4" rx="2"/><rect width="6" height="6" x="9" y="9" rx="1"/><path d="M15 2v2M15 20v2M2 15h2M2 9h2M20 15h2M20 9h2M9 2v2M9 20v2"/></svg>
+                    <span>AI phân tích</span>
+                  </span>
                   <span class="mentor-step-arrow">›</span>
-                  <span class="mentor-step-chip is-active" data-step="speak">🔊 Mentor phản hồi</span>
+                  <span class="mentor-step-chip is-active" data-step="speak">
+                    <svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/></svg>
+                    <span>Mentor phản hồi</span>
+                  </span>
                 </div>
               </div>
             </div>
@@ -802,15 +828,20 @@
 
                 <button type="button" class="btn-stage-ctrl btn-live-voice-pill" id="btnToggleLiveVoice" title="Đàm thoại trực tiếp thời gian thực (< 1 giây)">
                   <span class="live-pulse-dot"></span>
-                  <span id="liveVoiceBtnLabel">⚡ Live (&lt; 1s)</span>
+                  <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>
+                  <span id="liveVoiceBtnLabel">Live (&lt; 1s)</span>
                 </button>
 
                 <button type="button" class="btn-stage-ctrl" id="btnOpenDeviceCheck" title="Kiểm tra Micro và Loa (5 giây)">
-                  <span>🎧 Test Mic</span>
+                  <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 14h3a2 2 0 0 1 2 2v3a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-7a9 9 0 0 1 18 0v7a2 2 0 0 1-2 2h-1a2 2 0 0 1-2-2v-3a2 2 0 0 1 2-2h3"/></svg>
+                  <span>Test Mic</span>
                 </button>
 
                 <button type="button" class="btn-stage-ctrl studio-pill-btn" id="btnOpenVoiceStudioFromRoom" title="Đổi giọng đọc Studio AI hoặc cấu hình Gemini Key">
-                  <span id="roomVoiceEngineBadge">✨ Studio AI</span>
+                  <span id="roomVoiceEngineBadge" class="inline-icon-label">
+                    <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m12 3-1.9 5.8a2 2 0 0 1-1.3 1.3L3 12l5.8 1.9a2 2 0 0 1 1.3 1.3L12 21l1.9-5.8a2 2 0 0 1 1.3-1.3L21 12l-5.8-1.9a2 2 0 0 1-1.3-1.3Z"/></svg>
+                    <span>Studio AI</span>
+                  </span>
                 </button>
 
                 <label class="voice-mute-toggle" title="Tự động mở Mic sau khi AI hỏi xong và tự gửi khi bạn nói xong">
@@ -838,7 +869,9 @@
           <div class="term-glossary-bar" id="termGlossaryBar" style="display:none;">
             <div class="term-glossary-header">
               <div class="term-glossary-title-group">
-                <span class="term-glossary-icon">📖</span>
+                <span class="term-glossary-icon" aria-hidden="true">
+                  <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/></svg>
+                </span>
                 <span class="term-glossary-title" id="termGlossaryTitle">Thuật ngữ chuyên ngành</span>
                 <span class="term-glossary-badge" id="termGlossaryBadge">Chạm để xem nghĩa</span>
               </div>
@@ -958,10 +991,22 @@
                 <h3 class="case-board-title" id="caseBoardTitle">Bảng số liệu tình huống thực chiến</h3>
               </div>
               <div class="cs-workspace-tabs" id="csWorkspaceTabs" role="tablist">
-                <button type="button" class="cs-ws-tab active" data-cs-tab="board" id="csTabBtnBoard">📊 Bảng số liệu</button>
-                <button type="button" class="cs-ws-tab" data-cs-tab="docs" id="csTabBtnDocs" style="display:none;">📄 Chứng từ</button>
-                <button type="button" class="cs-ws-tab" data-cs-tab="tools" id="csTabBtnTools">🧮 Máy tính &amp; Nháp</button>
-                <button type="button" class="btn-case-zoom" id="btnToggleCaseLightbox" title="Phóng to toàn màn hình để soi chứng từ & bảng số liệu (Phím ESC để đóng)">🔍 Phóng to</button>
+                <button type="button" class="cs-ws-tab active" data-cs-tab="board" id="csTabBtnBoard">
+                  <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 3v18h18"/><path d="M18 17V9"/><path d="M13 17V5"/><path d="M8 17v-3"/></svg>
+                  <span>Bảng số liệu</span>
+                </button>
+                <button type="button" class="cs-ws-tab" data-cs-tab="docs" id="csTabBtnDocs" style="display:none;">
+                  <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14.5 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7.5L14.5 2z"/><polyline points="14 2 14 8 20 8"/><line x1="16" x2="8" y1="13" y2="13"/><line x1="16" x2="8" y1="17" y2="17"/></svg>
+                  <span>Chứng từ</span>
+                </button>
+                <button type="button" class="cs-ws-tab" data-cs-tab="tools" id="csTabBtnTools">
+                  <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="16" height="20" x="4" y="2" rx="2"/><line x1="8" x2="16" y1="6" y2="6"/><path d="M8 10h.01M12 10h.01M16 10h.01M8 14h.01M12 14h.01M16 14h.01"/></svg>
+                  <span>Máy tính &amp; Nháp</span>
+                </button>
+                <button type="button" class="btn-case-zoom" id="btnToggleCaseLightbox" title="Phóng to toàn màn hình để soi chứng từ & bảng số liệu (Phím ESC để đóng)">
+                  <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="15 3 21 3 21 9"/><polyline points="9 21 3 21 3 15"/><line x1="21" x2="14" y1="3" y2="10"/><line x1="3" x2="10" y1="21" y2="14"/></svg>
+                  <span>Phóng to</span>
+                </button>
               </div>
             </div>
 
@@ -1153,7 +1198,9 @@
         <div class="report-card voice-delivery-card">
           <div class="card-head-compact">
             <div class="card-heading-icon-row">
-              <span class="card-heading-emoji" aria-hidden="true">🎙️</span>
+              <span class="card-heading-svg-box" aria-hidden="true">
+                <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" x2="12" y1="19" y2="22"/></svg>
+              </span>
               <h3>Phân Tích Phong Thái Đối Đáp</h3>
             </div>
             <p>Tốc độ nói (WPM), độ trôi chảy &amp; từ ngập ngừng khi trình bày</p>
@@ -1164,7 +1211,9 @@
         <div class="report-card score-journey-card">
           <div class="card-head-compact">
             <div class="card-heading-icon-row">
-              <span class="card-heading-emoji" aria-hidden="true">📈</span>
+              <span class="card-heading-svg-box" aria-hidden="true">
+                <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><polyline points="22 7 13.5 15.5 8.5 10.5 2 17"/><polyline points="16 7 22 7 22 13"/></svg>
+              </span>
               <h3>Hành Trình Điểm Số (Score Journey)</h3>
             </div>
             <p>Biến động điểm số qua từng câu hỏi trong buổi phỏng vấn</p>
@@ -1470,7 +1519,10 @@
       <section class="teacher-panel teacher-assignment-panel" style="margin-top:1.25rem;">
         <div class="teacher-panel-head">
           <div>
-            <h3>🎯 Giao Mã Bài Tập Theo Tuần / Học Phần (Assignment Code)</h3>
+            <h3 class="inline-icon-heading">
+              <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="2"/></svg>
+              <span>Giao Mã Bài Tập Theo Tuần / Học Phần (Assignment Code)</span>
+            </h3>
             <p>Tạo mã bài tập ngắn (VD: <strong>TUAN4-TMS</strong>) để sinh viên nhập ở màn hình bắt đầu và vào đúng chuyên ngành, cấp độ, chế độ thi Thầy/Cô giao.</p>
           </div>
           <span class="teacher-count-badge tabular-nums" id="teacherAssignmentCountBadge">0 mã bài tập</span>
@@ -1568,7 +1620,10 @@
         <div class="qs-teacher-materials" id="qsTeacherMaterialsWrap" style="display:none;"></div>
 
         <div class="qs-section-card qs-assignment-box">
-          <div class="qs-section-title">🔑 Nhập Mã bài tập của Giảng viên (Tùy chọn)</div>
+          <div class="qs-section-title inline-icon-label">
+            <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="7.5" cy="15.5" r="5.5"/><path d="m21 2-9.6 9.6"/><path d="m15.5 7.5 3 3L22 7l-3-3"/></svg>
+            <span>Nhập Mã bài tập của Giảng viên (Tùy chọn)</span>
+          </div>
           <div class="qs-assignment-row">
             <input type="text" id="qsAssignmentCodeInput" class="clean-input tabular-nums" placeholder="VD: TUAN4-TMS" maxlength="28" />
             <button type="button" class="btn-outline-sm" id="btnApplyAssignmentCode">Áp dụng mã</button>
@@ -1616,15 +1671,18 @@
 
         <div class="qs-section-card">
           <div class="qs-section-title">3. Ngôn ngữ phỏng vấn</div>
-          <div class="segmented-pills" id="qsLangGroup">
-            <button type="button" class="seg-pill active" data-lang="vi">
-              <strong>Tiếng Việt</strong>
+          <div class="segmented-pills qs-lang-icon-pills" id="qsLangGroup" role="radiogroup" aria-label="Ngôn ngữ phỏng vấn">
+            <button type="button" class="seg-pill seg-pill-lang-icon active" data-lang="vi" aria-label="Tiếng Việt" title="Tiếng Việt">
+              <svg class="lang-flag-svg" viewBox="0 0 28 20" width="28" height="20" aria-hidden="true"><rect width="28" height="20" fill="#DA251D"/><polygon points="14,3.8 15.45,8.25 20.1,8.25 16.35,11 17.8,15.45 14,12.7 10.2,15.45 11.65,11 7.9,8.25 12.55,8.25" fill="#FFCD00"/></svg>
+              <span class="lang-code-tag">VI</span>
             </button>
-            <button type="button" class="seg-pill" data-lang="en">
-              <strong>English (MNC)</strong>
+            <button type="button" class="seg-pill seg-pill-lang-icon" data-lang="en" aria-label="English (MNC)" title="English (MNC)">
+              <svg class="lang-flag-svg" viewBox="0 0 28 20" width="28" height="20" aria-hidden="true"><rect width="28" height="20" fill="#012169"/><path d="M0,0 L28,20 M28,0 L0,20" stroke="#FFFFFF" stroke-width="3.8"/><path d="M0,0 L28,20 M28,0 L0,20" stroke="#C8102E" stroke-width="2"/><path d="M14,0 V20 M0,10 H28" stroke="#FFFFFF" stroke-width="6"/><path d="M14,0 V20 M0,10 H28" stroke="#C8102E" stroke-width="3.6"/></svg>
+              <span class="lang-code-tag">EN</span>
             </button>
-            <button type="button" class="seg-pill" data-lang="zh">
-              <strong>中文 (Tiếng Trung)</strong>
+            <button type="button" class="seg-pill seg-pill-lang-icon" data-lang="zh" aria-label="Tiếng Trung (中文)" title="Tiếng Trung (中文)">
+              <svg class="lang-flag-svg" viewBox="0 0 28 20" width="28" height="20" aria-hidden="true"><rect width="28" height="20" fill="#DE2910"/><polygon points="6.2,3.2 7.05,5.8 9.8,5.8 7.58,7.42 8.43,10.02 6.2,8.4 3.97,10.02 4.82,7.42 2.6,5.8 5.35,5.8" fill="#FFDE00"/><circle cx="11.6" cy="2.9" r="0.95" fill="#FFDE00"/><circle cx="13.4" cy="4.9" r="0.95" fill="#FFDE00"/><circle cx="13.3" cy="7.6" r="0.95" fill="#FFDE00"/><circle cx="11.5" cy="9.6" r="0.95" fill="#FFDE00"/></svg>
+              <span class="lang-code-tag">ZH</span>
             </button>
           </div>
         </div>
@@ -1640,7 +1698,10 @@
               <option value="Orus">Quốc Bảo — Giọng Nam chững chạc, cấp Giám đốc</option>
               <option value="Puck">Minh Khôi — Giọng Nam trẻ trung, linh hoạt</option>
             </select>
-            <button type="button" class="btn-test-voice" id="btnQsTestVoice">🔊 Nghe thử</button>
+            <button type="button" class="btn-test-voice" id="btnQsTestVoice">
+              <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/></svg>
+              <span>Nghe thử</span>
+            </button>
           </div>
         </div>
 
@@ -1654,7 +1715,10 @@
               <strong>Vào thẳng Case Study</strong>
             </button>
             <button type="button" class="seg-pill seg-pill-negotiation" data-start-mode="negotiation" id="btnStartModeNegotiation" title="Nhập vai Sales Logistics thương lượng báo giá FCL & Air Cargo trực tiếp với Chủ hàng khó tính">
-              <strong>🤝 Đàm phán Giá cước</strong>
+              <strong class="inline-icon-label">
+                <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m11 17 2 2a1 1 0 1 0 3-3"/><path d="m14 14 2.5 2.5a1 1 0 1 0 3-3l-3.88-3.88a3 3 0 0 0-4.24 0l-.88.88a1 1 0 1 1-3-3l2.81-2.81a5.79 5.79 0 0 1 7.06-.87l.47.28a2 2 0 0 0 1.42.25L21 4"/><path d="m21 3 1 11h-2"/><path d="M3 3 2 14l6.5 6.5a1 1 0 1 0 3-3"/><path d="M3 4h8"/></svg>
+                <span>Đàm phán Giá cước</span>
+              </strong>
             </button>
           </div>
         </div>
@@ -1664,10 +1728,14 @@
             <div class="qs-section-title" style="margin-bottom:0;">6. Tải CV để AI hỏi xoáy theo đúng Hồ sơ (Tùy chọn)</div>
             <div class="qs-cv-toolbar">
               <label class="btn-cv-upload" for="qsCvFileInput" title="Hỗ trợ file PDF, DOCX, TXT">
-                <span>📎 Tải file CV (PDF/DOCX)</span>
+                <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m21.44 11.05-9.19 9.19a6 6 0 0 1-8.49-8.49l8.57-8.57A4 4 0 1 1 18 8.84l-8.59 8.57a2 2 0 0 1-2.83-2.83l8.49-8.48"/></svg>
+                <span>Tải file CV (PDF/DOCX)</span>
                 <input type="file" id="qsCvFileInput" accept=".pdf,.docx,.txt,.md,application/pdf" style="display:none;" />
               </label>
-              <button type="button" class="btn-cv-sample" id="btnFillSampleCv">✨ Thử CV mẫu</button>
+              <button type="button" class="btn-cv-sample" id="btnFillSampleCv">
+                <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m12 3-1.9 5.8a2 2 0 0 1-1.3 1.3L3 12l5.8 1.9a2 2 0 0 1 1.3 1.3L12 21l1.9-5.8a2 2 0 0 1 1.3-1.3L21 12l-5.8-1.9a2 2 0 0 1-1.3-1.3Z"/></svg>
+                <span>Thử CV mẫu</span>
+              </button>
               <button type="button" class="btn-cv-clear" id="btnClearCvData" style="display:none;">✕ Xóa</button>
             </div>
           </div>
@@ -1678,8 +1746,9 @@
             placeholder="Hoặc dán nhanh kinh nghiệm thực tập, đồ án môn học, kỹ năng trong CV (VD: Thực tập chứng từ XNK 3 tháng, dùng ECUS5/VNACCS, làm C/O Form E...)"
           ></textarea>
           <div class="qs-cv-action-row">
-            <button type="button" class="btn-outline-sm btn-analyze-cv" id="btnAnalyzeCvNow">
-              🔍 Phân tích CV &amp; Tạo Câu 1 cá nhân hóa
+            <button type="button" class="btn-outline-sm btn-analyze-cv inline-icon-label" id="btnAnalyzeCvNow">
+              <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+              <span>Phân tích CV &amp; Tạo Câu 1 cá nhân hóa</span>
             </button>
             <span class="qs-cv-file-tag" id="qsCvFileTag"></span>
           </div>
@@ -1694,8 +1763,9 @@
               <button type="button" class="inline-legal-link" id="btnOpenPrivacyModalQs">Chính sách bảo mật &amp; Miễn trừ AI</button>.
             </span>
           </label>
-          <div class="qs-consent-error" id="qsConsentErrorMsg" style="display:none;">
-            ⚠ Vui lòng tích đồng ý chính sách xử lý dữ liệu trước khi bắt đầu luyện tập.
+          <div class="qs-consent-error inline-icon-label" id="qsConsentErrorMsg" style="display:none;">
+            <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3Z"/><path d="M12 9v4"/><path d="M12 17h.01"/></svg>
+            <span>Vui lòng tích đồng ý chính sách xử lý dữ liệu trước khi bắt đầu luyện tập.</span>
           </div>
         </div>
       </div>
@@ -1744,18 +1814,18 @@
 
       <div class="modal-body-scroll">
         <div class="studio-status-banner" id="geminiServerStatusBanner">
-          <span id="geminiServerStatusText">💡 Nhập <strong>GEMINI_API_KEY</strong> trên Vercel (hoặc dán vào ô bên dưới) để kích hoạt giọng Studio mượt nhất.</span>
+          <span id="geminiServerStatusText">Nhập <strong>GEMINI_API_KEY</strong> trên Vercel (hoặc dán vào ô bên dưới) để kích hoạt giọng Studio mượt nhất.</span>
         </div>
 
         <!-- Tầng 0: Giọng nói AI (TTS Studio) -->
         <div class="qs-section-card">
           <div class="qs-section-title">1. Giọng nói HR Mentor (Text-to-Speech)</div>
           <select id="ttsEngineSelect" class="clean-input" style="margin-bottom:0.45rem;">
-            <option value="gemini_studio" selected>✨ Giọng AI Chuẩn Tự Nhiên (Khuyên dùng — Việt · Anh · Trung)</option>
-            <option value="vieneu_v4" id="optVieNeuTts">🦜 VieNeu v4 Studio — Giọng Việt 48kHz (3 Miền Bản Địa)</option>
-            <option value="elevenlabs_pro">🎙️ Giọng AI Truyền Cảm (Dự phòng giờ cao điểm)</option>
-            <option value="fpt_ai_vn" id="optFptAiTts">🇻🇳 Giọng Việt 3 Miền FPT.AI (Tùy chọn nâng cao)</option>
-            <option value="browser_standard">🔊 Giọng Trình Duyệt Cơ Bản (Tiết kiệm 0đ)</option>
+            <option value="gemini_studio" selected>Giọng AI Chuẩn Tự Nhiên (Khuyên dùng — VI · EN · ZH)</option>
+            <option value="vieneu_v4" id="optVieNeuTts">VieNeu v4 Studio — Giọng Việt 48kHz (3 Miền Bản Địa)</option>
+            <option value="elevenlabs_pro">ElevenLabs Pro — Giọng AI Truyền Cảm (Dự phòng cao điểm)</option>
+            <option value="fpt_ai_vn" id="optFptAiTts">FPT.AI — Giọng Việt 3 Miền (Tùy chọn nâng cao)</option>
+            <option value="browser_standard">Giọng Trình Duyệt Cơ Bản (Tiết kiệm 0đ)</option>
           </select>
 
           <div style="display:flex; gap:0.45rem; align-items:center;" id="studioVoicePickerRow">
@@ -1767,7 +1837,10 @@
               <option value="Orus">Quốc Bảo — Giọng Nam chững chạc, cấp Giám đốc</option>
               <option value="Puck">Minh Khôi — Giọng Nam trẻ trung, linh hoạt</option>
             </select>
-            <button type="button" class="btn-test-voice" id="btnTestStudioVoice">🔊 Nghe thử</button>
+            <button type="button" class="btn-test-voice" id="btnTestStudioVoice">
+              <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/></svg>
+              <span>Nghe thử</span>
+            </button>
           </div>
         </div>
 
@@ -1775,9 +1848,9 @@
         <div class="qs-section-card">
           <div class="qs-section-title">2. Nhận diện lời nói ứng viên (Speech-to-Text)</div>
           <select id="sttEngineSelect" class="clean-input">
-            <option value="gemini_audio" selected>✨ Nghe &amp; Hiểu Thuật Ngữ Logistics (Khuyên dùng)</option>
-            <option value="deepgram_nova3">🎙️ Nhận Diện Đa Ngôn Ngữ Vietlish (Tối ưu iPhone/iOS)</option>
-            <option value="webspeech_hybrid">🎤 Nhận Diện Giọng Trình Duyệt (0đ)</option>
+            <option value="gemini_audio" selected>Nghe &amp; Hiểu Thuật Ngữ Logistics (Khuyên dùng)</option>
+            <option value="deepgram_nova3">Deepgram Nova-3 — Đa Ngôn Ngữ Vietlish (Tối ưu iPhone/iOS)</option>
+            <option value="webspeech_hybrid">Nhận Diện Giọng Trình Duyệt (0đ)</option>
           </select>
         </div>
 
@@ -1785,15 +1858,16 @@
         <div class="qs-section-card">
           <div class="qs-section-title">3. Bộ não Phản hồi trực tiếp &amp; Chấm điểm</div>
           <select id="aiProviderSelect" class="clean-input">
-            <option value="gemini" selected>✨ AI Mentor Thông Minh (Đối thoại tự nhiên &amp; Chấm điểm STAR)</option>
-            <option value="builtin">⚡ Chấm Điểm Tự Động Nội Bộ (Offline / 0đ)</option>
-            <option value="coze">🤖 Coze Bot Tùy Chỉnh (Dành cho Giảng viên)</option>
+            <option value="gemini" selected>AI Mentor Thông Minh (Đối thoại tự nhiên &amp; Chấm điểm STAR)</option>
+            <option value="builtin">Chấm Điểm Tự Động Nội Bộ (Offline / 0đ)</option>
+            <option value="coze">Coze Bot Tùy Chỉnh (Dành cho Giảng viên)</option>
           </select>
         </div>
 
         <details class="advanced-config-drawer" style="margin-top:0.35rem; border:1px dashed #CBD5E1; border-radius:10px; padding:0.55rem 0.75rem; background:#F8FAFC;">
-          <summary style="cursor:pointer; font-size:0.78rem; font-weight:700; color:#475569; user-select:none;">
-            ⚙️ Cấu hình kỹ thuật nâng cao (Dành cho Giảng viên / Quản trị viên)
+          <summary class="inline-icon-label" style="cursor:pointer; font-size:0.78rem; font-weight:700; color:#475569; user-select:none;">
+            <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+            <span>Cấu hình kỹ thuật nâng cao (Dành cho Giảng viên / Quản trị viên)</span>
           </summary>
           <div style="display:flex; flex-direction:column; gap:0.65rem; margin-top:0.7rem;">
             <!-- Cấu hình khóa Gemini -->
@@ -1894,7 +1968,10 @@
 
           <div class="ts-override-card" id="tsOverrideCard">
             <div class="ts-override-head">
-              <h4>✏️ Giảng viên Hiệu chỉnh Điểm &amp; Nhận xét Học phần</h4>
+              <h4 class="inline-icon-label">
+                <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20h9"/><path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg>
+                <span>Giảng viên Hiệu chỉnh Điểm &amp; Nhận xét Học phần</span>
+              </h4>
               <span class="ts-override-badge" id="tsOverrideSavedBadge" style="display:none;">Đã hiệu chỉnh</span>
             </div>
             <div class="ts-override-form">
@@ -2045,7 +2122,10 @@
         <div class="device-check-card">
           <div class="device-check-row">
             <strong>1. Kiểm tra Micro của bạn</strong>
-            <button type="button" class="btn-test-voice" id="btnRunMicTest">🎙️ Thử Micro</button>
+            <button type="button" class="btn-test-voice" id="btnRunMicTest">
+              <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" x2="12" y1="19" y2="22"/></svg>
+              <span>Thử Micro</span>
+            </button>
           </div>
           <div class="device-check-meter-wrap" aria-label="Mức tín hiệu Micro">
             <div class="device-check-meter-fill" id="deviceCheckMicFill" style="width:0%;"></div>
@@ -2058,15 +2138,19 @@
         <div class="device-check-card">
           <div class="device-check-row">
             <strong>2. Nghe thử giọng AI Mentor</strong>
-            <button type="button" class="btn-test-voice" id="btnRunSpeakerTest">🔊 Nghe thử</button>
+            <button type="button" class="btn-test-voice" id="btnRunSpeakerTest">
+              <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/></svg>
+              <span>Nghe thử</span>
+            </button>
           </div>
           <div class="device-check-status" id="deviceCheckSpeakerStatus">
             Kiểm tra loa/tai nghe để nghe rõ câu hỏi và phản biện từ AI Mentor.
           </div>
         </div>
 
-        <div class="device-check-tip">
-          💡 <strong>Mẹo chống vọng EchoGate:</strong> Khuyên dùng tai nghe khi bật chế độ <strong>⚡ Gemini 4 Live (&lt; 1 giây)</strong> để đối đáp và ngắt lời tự nhiên nhất.
+        <div class="device-check-tip inline-icon-tip">
+          <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4"/><path d="M12 8h.01"/></svg>
+          <span><strong>Mẹo chống vọng EchoGate:</strong> Khuyên dùng tai nghe khi bật chế độ <strong>Gemini 4 Live (&lt; 1 giây)</strong> để đối đáp và ngắt lời tự nhiên nhất.</span>
         </div>
       </div>
 
@@ -2135,9 +2219,9 @@
   <script src="https://cdn.jsdelivr.net/npm/onnxruntime-web@1.22.0/dist/ort.wasm.min.js" defer></script>
   <script src="https://cdn.jsdelivr.net/npm/@ricky0123/vad-web@latest/dist/bundle.min.js" defer></script>
 
-  <script src="data.js?v=20261227c"></script>
+  <script src="data.js?v=20261229b"></script>
   <script src="live-voice.js?v=20261215i"></script>
-  <script src="app.js?v=20261228b"></script>
+  <script src="app.js?v=20261229b"></script>
   <script src="hero-particles.js?v=20261229a" defer></script>
 </body>
 </html>

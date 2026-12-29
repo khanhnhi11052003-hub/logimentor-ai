@@ -136,7 +136,7 @@ window.LOGISTICS_DATA = {
       accentColor: "#4F46E5",
       badgeText: "Fleet & Routing",
       description: "Lập kế hoạch ghép tuyến, kiểm soát khung giờ cấm tải nội đô, tối ưu hệ số lấp đầy (Fill Rate) và chi phí nhiên liệu.",
-      casePreviewLabel: "📊 Case: Ghép xe cấm tải nội đô & tính Fill Rate",
+      casePreviewLabel: "Case: Ghép xe cấm tải nội đô & tính Fill Rate",
       vietlishTerms: ["Time Window", "Load Factor", "Backhaul", "Empty Miles", "Split Delivery", "Route Optimization", "OTIF"],
       questions: [
         {
@@ -314,7 +314,7 @@ window.LOGISTICS_DATA = {
       accentColor: "#059669",
       badgeText: "Storage & Accuracy",
       description: "Quản trị nhập xuất lưu kho trên WMS, kiểm kê Cycle Count, nguyên tắc FIFO/FEFO, quy hoạch Slotting ABC và xử lý lệch tồn.",
-      casePreviewLabel: "📊 Case: Lệch tồn kho lạnh 5% & hàng cận date 5 ngày",
+      casePreviewLabel: "Case: Lệch tồn kho lạnh 5% & hàng cận date 5 ngày",
       vietlishTerms: ["FEFO", "FIFO", "Quarantine", "Audit Trail", "Cycle Count", "Root Cause Analysis", "Inventory Adjustment", "Slotting"],
       questions: [
         {
@@ -477,7 +477,7 @@ window.LOGISTICS_DATA = {
       accentColor: "#D97706",
       badgeText: "E-Com & Hub Ops",
       description: "Vận hành bưu cục giao nhận chặng cuối, tối ưu Cost per Drop, nâng tỷ lệ giao thành công lần đầu (FADR) và đối soát tiền thu hộ COD.",
-      casePreviewLabel: "📊 Case: Tính Cost per Drop & cắt tỷ lệ hoàn NDR 24%",
+      casePreviewLabel: "Case: Tính Cost per Drop & cắt tỷ lệ hoàn NDR 24%",
       vietlishTerms: ["Cost per Drop", "FADR", "NDR", "COD Reconciliation", "Dynamic Routing", "Smart Locker", "Return Scan"],
       questions: [
         {
@@ -643,7 +643,7 @@ window.LOGISTICS_DATA = {
       accentColor: "#0284C7",
       badgeText: "Incoterms & VNACCS",
       description: "Kiểm tra bộ chứng từ xuất nhập khẩu (Invoice, P/L, B/L, C/O), áp mã HS Code, truyền tờ khai VNACCS/VCIS và tối ưu phí DEM/DET tại cảng.",
-      casePreviewLabel: "📊 Case: Soi lệch C/O Form E Cát Lái & tính DEM vs Thuế",
+      casePreviewLabel: "Case: Soi lệch C/O Form E Cát Lái & tính DEM vs Thuế",
       vietlishTerms: ["C/O Form E", "HS Code", "VNACCS/VCIS", "DEM/DET", "Bill of Lading", "Manifest", "Incoterms 2020", "FOB", "CIF"],
       questions: [
         {
@@ -697,7 +697,7 @@ window.LOGISTICS_DATA = {
             documents: [
               {
                 doc_code: "INV-PL",
-                tab_label: "📄 Invoice & P/L",
+                tab_label: "Invoice & P/L",
                 doc_title: "COMMERCIAL INVOICE & PACKING LIST",
                 doc_no: "No: SH-INV-202609 · Date: 12/11/2026",
                 issuer: "SHANGHAI PRECISION VALVE CO., LTD.",
@@ -713,7 +713,7 @@ window.LOGISTICS_DATA = {
               },
               {
                 doc_code: "BL",
-                tab_label: "🚢 Bill of Lading",
+                tab_label: "Bill of Lading",
                 doc_title: "OCEAN BILL OF LADING (SURRENDERED)",
                 doc_no: "B/L No: COSU6892041550",
                 issuer: "COSCO SHIPPING LINES CO., LTD.",
@@ -723,20 +723,20 @@ window.LOGISTICS_DATA = {
                   { label: "Cảng xếp / dỡ (POL → POD)", value: "Shanghai, China → Cat Lai Port, Vietnam" },
                   { label: "Số Container / Seal", value: "CSNU7841209 / CSNU7841552 (02x40'HC)" },
                   { label: "HS Code trên B/L (6 số)", value: "8481.80" },
-                  { label: "Gross Weight trên B/L & Manifest", value: "38,200.00 KGS", alert: "⚠️ Lệch +1,800 KGS so với Invoice/P.List!" },
+                  { label: "Gross Weight trên B/L & Manifest", value: "38,200.00 KGS", alert: "Lệch +1,800 KGS so với Invoice/P.List!" },
                   { label: "Tình trạng lưu bãi Cát Lái", value: "Ngày thứ 7 (Free DEM: 05 ngày — đã lố 2 ngày)" }
                 ]
               },
               {
                 doc_code: "CO-FORME",
-                tab_label: "📜 C/O Form E",
+                tab_label: "C/O Form E",
                 doc_title: "CERTIFICATE OF ORIGIN — FORM E (ACFTA)",
                 doc_no: "Ref No: E263100489210",
                 issuer: "SHANGHAI CUSTOMS, P.R. CHINA",
                 stamp: "ORIGINAL STAMPED",
                 fields: [
                   { label: "Ô số 1 (Exporter)", value: "SHANGHAI PRECISION VALVE CO., LTD." },
-                  { label: "Ô số 7 (Description & HS Code)", value: "Industrial Valves · HS Code: 8481.90.00", alert: "⚠️ Sai phân nhóm HS (8481.90 vs 8481.80)!" },
+                  { label: "Ô số 7 (Description & HS Code)", value: "Industrial Valves · HS Code: 8481.90.00", alert: "Sai phân nhóm HS (8481.90 vs 8481.80)!" },
                   { label: "Ô số 8 (Origin Criterion)", value: "WO (Wholly Obtained / PE)" },
                   { label: "Ô số 9 (Gross Weight & FOB)", value: "36,400.00 KGS · FOB USD 82,400.00" },
                   { label: "Thời gian xin cấp lại C/O mới", value: "Mất thêm 05 ngày làm việc từ đầu Thượng Hải" }
@@ -858,7 +858,7 @@ window.LOGISTICS_DATA = {
       accentColor: "#7C3AED",
       badgeText: "S&OP & Inventory",
       description: "Hoạch định nhu cầu S&OP, tính toán Tồn kho an toàn (Safety Stock), Điểm đặt hàng lại (ROP), vòng quay tồn kho và đa dạng hóa nguồn cung.",
-      casePreviewLabel: "📊 Case: Tính Safety Stock, ROP & cứu đứt chuyền bao bì",
+      casePreviewLabel: "Case: Tính Safety Stock, ROP & cứu đứt chuyền bao bì",
       vietlishTerms: ["Safety Stock", "ROP", "Days of Supply", "Bullwhip Effect", "S&OP", "MAPE", "Dual Sourcing", "SLOB"],
       questions: [
         {
@@ -1027,7 +1027,7 @@ window.LOGISTICS_DATA = {
       accentColor: "#E11D48",
       badgeText: "WMS/OMS/TMS Tech",
       description: "Phân tích nghiệp vụ tích hợp WMS – OMS – TMS – Sàn TMĐT, thiết kế luồng API/Webhook đồng bộ tồn kho ATP, viết BRD/User Story và UAT.",
-      casePreviewLabel: "📊 Case: Cứu 420 đơn Overselling Flash Sale & thiết kế ATP",
+      casePreviewLabel: "Case: Cứu 420 đơn Overselling Flash Sale & thiết kế ATP",
       vietlishTerms: ["ATP", "Overselling", "OMS", "WMS", "Webhook", "Buffer Stock", "BRD", "User Story", "UAT"],
       questions: [
         {
@@ -1194,7 +1194,7 @@ window.LOGISTICS_DATA = {
       accentColor: "#059669",
       badgeText: "✓ Chuẩn DN Thầy gửi",
       description: "Bộ câu hỏi tuyển dụng Thực tập sinh Sales Logistics đường biển (Sea) & đường hàng không (Air Cargo) từ doanh nghiệp thực tế: Incoterms, dịch báo giá song ngữ, tính CBM/GW/VW/CW, MAWB/HAWB, SCSC & TCS.",
-      casePreviewLabel: "📊 Case DN: Tính CBM/VW/CW Air Cargo (SCSC/TCS) & Báo giá Sea",
+      casePreviewLabel: "Case DN: Tính CBM/VW/CW Air Cargo (SCSC/TCS) & Báo giá Sea",
       vietlishTerms: ["Incoterms", "FOB", "Air Cargo", "Forwarder", "Shipper", "Consignee", "MAWB", "HAWB", "ETD", "ETA", "ATD", "ATA", "Cut-off", "GW", "NW", "VW", "CW", "CBM", "General Cargo", "Dangerous Goods", "SCSC", "TCS", "Quotation", "Local Charges"],
       questions: [
         {
@@ -1248,7 +1248,7 @@ window.LOGISTICS_DATA = {
             documents: [
               {
                 doc_code: "SEA-QUOT",
-                tab_label: "📄 Sea Quotation",
+                tab_label: "Sea Quotation",
                 doc_title: "SEA FREIGHT QUOTATION SHEET (FCL EXPORT)",
                 doc_no: "Quote Ref: VFL-SEA-202612-08 · Valid till: 31/12/2026",
                 issuer: "VIETFLOW GLOBAL FORWARDING CO., LTD.",
@@ -1257,13 +1257,13 @@ window.LOGISTICS_DATA = {
                   { label: "Tuyến vận chuyển (POL → POD)", value: "Cat Lai Port (VNSGN) → Busan New Port (KRPUS)" },
                   { label: "Loại cont & Sản lượng", value: "01 x 40'HC (FCL — Dry General Cargo)" },
                   { label: "Điều kiện thương mại", value: "FOB Cat Lai Port, Vietnam (Incoterms 2020)" },
-                  { label: "Ocean Freight (O/F)", value: "USD 1,150.00 / 40'HC", alert: "💡 Do Consignee (Buyer Hàn Quốc) thanh toán theo FOB" },
-                  { label: "Origin Local Charges", value: "THC $195 + B/L $45 + Seal $10 + CIC $60", alert: "⚠️ Shipper Việt Nam chịu trách nhiệm thanh toán đầu xuất" }
+                  { label: "Ocean Freight (O/F)", value: "USD 1,150.00 / 40'HC", alert: "Do Consignee (Buyer Hàn Quốc) thanh toán theo FOB" },
+                  { label: "Origin Local Charges", value: "THC $195 + B/L $45 + Seal $10 + CIC $60", alert: "Shipper Việt Nam chịu trách nhiệm thanh toán đầu xuất" }
                 ]
               },
               {
                 doc_code: "BOOKING-BL",
-                tab_label: "🚢 Booking & Cut-off",
+                tab_label: "Booking & Cut-off",
                 doc_title: "BOOKING CONFIRMATION & DRAFT B/L NOTE",
                 doc_no: "BKG No: HDMU88492011 · Carrier: HMM",
                 issuer: "HMM (HYUNDAI MERCHANT MARINE) VIETNAM",
@@ -1414,7 +1414,7 @@ window.LOGISTICS_DATA = {
               },
               {
                 doc_code: "SCSC-SLIP",
-                tab_label: "📦 Phiếu cân đo SCSC",
+                tab_label: "Phiếu cân đo SCSC",
                 doc_title: "SCSC CARGO TERMINAL — DIMENSION & WEIGHT SLIP",
                 doc_no: "Slip No: SCSC-2612-7741 · Terminal: SCSC (Kho Tư Nhân TSN)",
                 issuer: "SAIGON CARGO SERVICE CORPORATION (SCSC)",
@@ -1561,7 +1561,7 @@ window.LOGISTICS_DATA = {
             documents: [
               {
                 doc_code: "NEG-COST-SEA",
-                tab_label: "🔒 Bảng Giá Vốn & Sàn Margin",
+                tab_label: "Bảng Giá Vốn & Sàn Margin",
                 doc_title: "INTERNAL SALES COSTING & MARGIN FLOOR SHEET (CONFIDENTIAL)",
                 doc_no: "Ref: VFL-NEG-LAX-04HC · Carrier: ONE (Direct Service PS3)",
                 issuer: "VIETFLOW PRICING DESK — INTERNAL ONLY",

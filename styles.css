@@ -9101,3 +9101,148 @@ html[data-theme="dark"] [role="button"]:focus-visible {
     scroll-behavior: auto !important;
   }
 }
+
+/* ==================== VECTOR LANGUAGE FLAG EMBLEMS & UNIFIED 2PX SVG ICON SYSTEM ==================== */
+.inline-icon-label,
+.inline-icon-heading {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.38rem;
+}
+
+.inline-icon-tip {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.52rem;
+}
+.inline-icon-tip svg {
+  flex-shrink: 0;
+  margin-top: 2px;
+}
+
+.ui-svg-inline {
+  display: inline-flex;
+  align-items: center;
+  vertical-align: -0.16em;
+  flex-shrink: 0;
+}
+
+.mentor-step-chip,
+.cs-ws-tab,
+.btn-case-zoom,
+.btn-test-voice,
+.btn-stage-ctrl,
+.btn-retry-room-live {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+}
+
+.card-heading-svg-box {
+  width: 32px;
+  height: 32px;
+  border-radius: 9px;
+  background: #EFF6FF;
+  color: #2877C7;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.lang-flag-svg {
+  border-radius: 4px;
+  overflow: hidden;
+  display: inline-block;
+  flex-shrink: 0;
+  box-shadow: 0 1px 3px rgba(15, 23, 42, 0.24), 0 0 0 1px rgba(15, 23, 42, 0.1);
+}
+
+.quick-lang-icon-group {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  padding: 3px;
+  border-radius: 999px;
+  background: #F1F5F9;
+  border: 1px solid #CBD5E1;
+}
+
+.lang-icon-btn {
+  width: 34px;
+  height: 28px;
+  border: none;
+  border-radius: 999px;
+  background: transparent;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  opacity: 0.68;
+  transition: all 0.16s ease;
+  padding: 0;
+}
+.lang-icon-btn:hover {
+  opacity: 0.95;
+  background: rgba(40, 119, 199, 0.1);
+}
+.lang-icon-btn.active {
+  opacity: 1;
+  background: #FFFFFF;
+  box-shadow: 0 2px 6px rgba(20, 43, 74, 0.16), 0 0 0 1.5px rgba(40, 119, 199, 0.45);
+}
+
+.qs-lang-icon-pills {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0.5rem;
+}
+
+.seg-pill.seg-pill-lang-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.48rem;
+  padding: 0.52rem 0.65rem;
+  min-height: 44px;
+}
+
+.seg-pill-lang-icon .lang-code-tag {
+  font-size: 0.76rem;
+  font-weight: 800;
+  letter-spacing: 0.04em;
+}
+
+.room-dialect-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.38rem;
+}
+
+.room-toast-lead {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+}
+.room-toast-lead svg {
+  flex-shrink: 0;
+}
+
+html[data-theme="dark"] .card-heading-svg-box {
+  background: rgba(56, 189, 248, 0.16) !important;
+  color: #7DD3FC !important;
+}
+html[data-theme="dark"] .quick-lang-icon-group {
+  background: #0F2340 !important;
+  border-color: rgba(73, 185, 213, 0.32) !important;
+}
+html[data-theme="dark"] .lang-icon-btn:hover {
+  background: rgba(73, 185, 213, 0.16) !important;
+}
+html[data-theme="dark"] .lang-icon-btn.active {
+  background: #1B3860 !important;
+  box-shadow: 0 2px 8px rgba(2, 8, 23, 0.45), 0 0 0 1.5px #49B9D5 !important;
+}
+html[data-theme="dark"] .lang-flag-svg {
+  box-shadow: 0 1px 4px rgba(2, 8, 23, 0.5), 0 0 0 1px rgba(255, 255, 255, 0.22);
+}

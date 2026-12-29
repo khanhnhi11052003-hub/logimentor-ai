@@ -94,8 +94,12 @@
 
     // Chỉ chạy màn hình khởi động khi mở trang chủ (#/ hoặc không có hash)
     const hash = window.location.hash || "";
-    const isLandingOnHome = !hash || hash === "#" || hash === "#/";
+    const prefersReducedMotion =
+      typeof window.matchMedia === "function" &&
+      window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const isLandingOnHome = (!hash || hash === "#" || hash === "#/") && !prefersReducedMotion;
     let isSplashActive = isLandingOnHome;
+    let cleanupWebGLResources = null;
 
     let lenis = null;
     function syncLenisState() {
@@ -113,6 +117,10 @@
       syncLenisState();
       setTimeout(() => {
         stage.style.display = "none";
+        if (typeof cleanupWebGLResources === "function") {
+          cleanupWebGLResources();
+          cleanupWebGLResources = null;
+        }
       }, 800);
     }
 
@@ -273,9 +281,10 @@
         geometry.setAttribute("position", posAttr);
         geometry.setAttribute("color", new THREE.BufferAttribute(colors, 3));
 
+        const spriteTex = createGlowSpriteTexture(THREE);
         const material = new THREE.PointsMaterial({
           size: isMobile ? 2.15 : 3.25,
-          map: createGlowSpriteTexture(THREE),
+          map: spriteTex,
           vertexColors: true,
           transparent: true,
           opacity: isMobile ? 0.78 : 0.95,
@@ -283,6 +292,27 @@
           blending: THREE.AdditiveBlending
         });
         rootGroup.add(new THREE.Points(geometry, material));
+
+        const onSplashResize = () => {
+          if (!isSplashActive || !renderer) return;
+          const nw = Math.max(1, window.innerWidth);
+          const nh = Math.max(1, window.innerHeight);
+          camera.aspect = nw / nh;
+          camera.updateProjectionMatrix();
+          renderer.setSize(nw, nh, false);
+        };
+        window.addEventListener("resize", onSplashResize, { passive: true });
+
+        cleanupWebGLResources = () => {
+          window.removeEventListener("resize", onSplashResize);
+          try {
+            geometry.dispose();
+            spriteTex.dispose();
+            material.dispose();
+            renderer.dispose();
+          } catch (_) {}
+          renderer = null;
+        };
 
         const startTime = performance.now();
         function tickThree(now) {
@@ -388,14 +418,14 @@
       "ontouchstart" in window ||
       (navigator.maxTouchPoints || 0) > 0;
 
-    if (Lenis && !isTouchDevice) {
+    if (Lenis && !isTouchDevice && !prefersReducedMotion) {
       try {
         lenis = new Lenis({
           duration: 1.0,
           smoothWheel: true,
           wheelMultiplier: 1.0
         });
-        if (gsap && ScrollTrigger) {
+        if (gsap && ScrollTrigger && !prefersReducedMotion) {
           gsap.registerPlugin(ScrollTrigger);
           lenis.on("scroll", ScrollTrigger.update);
         }
@@ -406,7 +436,7 @@
       gsap.registerPlugin(ScrollTrigger);
     }
 
-    if (gsap && ScrollTrigger) {
+    if (gsap && ScrollTrigger && !prefersReducedMotion) {
       const revealGroups = [
         ".benefit-card-modern",
         ".feature-card-modern",
@@ -440,11 +470,13 @@
     });
     syncLenisState();
 
-    function rafLenis(time) {
-      if (lenis && !isSplashActive) lenis.raf(time);
+    if (lenis) {
+      function rafLenis(time) {
+        if (lenis && !isSplashActive) lenis.raf(time);
+        requestAnimationFrame(rafLenis);
+      }
       requestAnimationFrame(rafLenis);
     }
-    requestAnimationFrame(rafLenis);
   }
 
   if (document.readyState === "complete") {

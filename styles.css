@@ -9040,3 +9040,64 @@ html[data-theme="dark"] .room-live-toast.is-warn {
   border-color: rgba(251, 191, 36, 0.5) !important;
   color: #FEF3C7 !important;
 }
+
+/* ==================== UI/UX PRO MAX POLISH: WCAG 2.2 FOCUS, SAFE-AREA, TOUCH & REDUCED MOTION ==================== */
+button,
+a,
+select,
+input[type="checkbox"],
+.seg-pill,
+.q-step-pill,
+.calc-key,
+.vietlish-chip,
+.term-chip-btn,
+.cs-ws-tab,
+.utility-tab-btn,
+.mode-switch-btn {
+  touch-action: manipulation;
+}
+
+button:focus-visible,
+a:focus-visible,
+select:focus-visible,
+input:focus-visible,
+textarea:focus-visible,
+[role="button"]:focus-visible {
+  outline: 2.5px solid #2877C7 !important;
+  outline-offset: 2px !important;
+}
+
+html[data-theme="dark"] button:focus-visible,
+html[data-theme="dark"] a:focus-visible,
+html[data-theme="dark"] select:focus-visible,
+html[data-theme="dark"] input:focus-visible,
+html[data-theme="dark"] textarea:focus-visible,
+html[data-theme="dark"] [role="button"]:focus-visible {
+  outline: 2.5px solid #49B9D5 !important;
+  outline-offset: 2px !important;
+}
+
+@supports (padding-bottom: env(safe-area-inset-bottom)) {
+  @media (max-width: 900px) {
+    .case-study-aside {
+      padding-bottom: calc(0.45rem + env(safe-area-inset-bottom));
+    }
+    .modal-dialog {
+      max-height: calc(92dvh - env(safe-area-inset-top) - env(safe-area-inset-bottom));
+    }
+    .modal-footer {
+      padding-bottom: calc(0.85rem + env(safe-area-inset-bottom));
+    }
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}

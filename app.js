@@ -3016,6 +3016,38 @@
       ? negMeta.buyerGender
       : mentor.gender || (state.selectedLevel === "Intern/Fresher" ? "female" : "male");
 
+    const activeVoiceBoard = isEn
+      ? qObj.case_study_board_en || qObj.case_study_board
+      : isZh
+      ? qObj.case_study_board_zh || qObj.case_study_board_en || qObj.case_study_board
+      : qObj.case_study_board;
+    let caseDocumentsSummary = "";
+    if (activeVoiceBoard) {
+      const sumParts = [];
+      if (activeVoiceBoard.context) sumParts.push(`Context: ${activeVoiceBoard.context}`);
+      if (Array.isArray(activeVoiceBoard.documents) && activeVoiceBoard.documents.length > 0) {
+        activeVoiceBoard.documents.slice(0, 5).forEach(doc => {
+          const title = doc.tab_label || doc.doc_title || doc.doc_code || "Document";
+          const headerMeta = [doc.doc_no, doc.stamp].filter(Boolean).join(" | ");
+          const fieldLines = (Array.isArray(doc.fields) ? doc.fields : [])
+            .slice(0, 8)
+            .map(f => {
+              const alertNote = f.alert ? ` [LƯU Ý LỆCH: ${f.alert}]` : "";
+              return `  - ${f.label}: ${f.value}${alertNote}`;
+            })
+            .join("\n");
+          sumParts.push(`[${title}${headerMeta ? ` (${headerMeta})` : ""}]\n${fieldLines}`);
+        });
+      }
+      if (Array.isArray(activeVoiceBoard.table_headers) && Array.isArray(activeVoiceBoard.table_rows)) {
+        sumParts.push(`Table headers: ${activeVoiceBoard.table_headers.join(" | ")}`);
+        activeVoiceBoard.table_rows.slice(0, 8).forEach(r => {
+          if (Array.isArray(r)) sumParts.push(`  - ${r.join(" | ")}`);
+        });
+      }
+      caseDocumentsSummary = sumParts.join("\n").slice(0, 2000);
+    }
+
     const payload = {
       audioDataUrl: shouldAttachAudio ? audioDataUrl : "",
       draftText: effectiveDraftText,
@@ -3030,12 +3062,8 @@
         ? qObj.question_text_zh || qObj.question_text_en
         : qObj.question_text,
       expectedKeywords: qObj.expected_keywords || [],
-      caseHint:
-        (isEn
-          ? qObj.case_study_board_en?.unit_hint
-          : isZh
-          ? qObj.case_study_board_zh?.unit_hint
-          : qObj.case_study_board?.unit_hint) || "",
+      caseHint: activeVoiceBoard?.unit_hint || "",
+      caseDocumentsSummary,
       fallbackProbe: isEn
         ? qObj.followup_probe_en
         : isZh

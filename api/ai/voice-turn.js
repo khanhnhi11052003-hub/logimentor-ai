@@ -87,6 +87,7 @@ export default async function handler(req, res) {
       questionText = "",
       expectedKeywords = [],
       caseHint = "",
+      caseDocumentsSummary = "",
       fallbackProbe = "",
       alreadyAskedFollowup = false,
       previousAnswer = "",
@@ -155,8 +156,23 @@ export default async function handler(req, res) {
         }`
       : "";
 
+    const cleanDocsSummary = sanitizeUntrustedText(caseDocumentsSummary || "", 2200);
+    const docsRuleEn = cleanDocsSummary
+      ? `\nREAL CASE DOCUMENTS & DATA (review naturally like a manager sitting next to the candidate):\n- Cross-check any numbers or terms the candidate mentions against case_documents_and_table_data.\n- Pick AT MOST ONE specific discrepancy or figure to react to conversationally (e.g., "I noticed the B/L shows 38,200 KGS while the Invoice lists 36,400—how would you handle that?"). Never dump a whole list of numbers or read raw alert tags aloud.`
+      : "";
+    const docsRuleZh = cleanDocsSummary
+      ? `\n真实业务单证与数据（像主管与候选人面对面核对单证一样自然交流）：\n- 将候选人提到的数字与 case_documents_and_table_data 核对。\n- 每次最多自然带出 1 个具体差异或关键数字追问（不要机械罗列全部数据或念出警示标签），若对方漏看则温和提示看哪张单证的哪一栏。`
+      : "";
+    const docsRuleVi = cleanDocsSummary
+      ? `\nHỒ SƠ CHỨNG TỪ & BẢNG SỐ LIỆU ĐANG MỞ CÙNG ỨNG VIÊN:
+- Hãy đối chiếu trực tiếp những con số, mã hàng, mã HS, trọng lượng, hoặc điều kiện Incoterms sinh viên vừa nói với trường case_documents_and_table_data.
+- Nói chuyện TỰ NHIÊN NHƯ TRƯỞNG PHÒNG ĐANG NGỒI SOI CHỨNG TỪ CÙNG NHÂN VIÊN:
+  + Nếu sinh viên đọc SAI con số (VD: nhầm trọng lượng trên B/L, nhầm mã HS trên C/O Form E, nhầm nghĩa vụ FOB/CIF): nhẹ nhàng nhắc đúng chỗ lệch bằng giọng trò chuyện ("À, mình liếc lại tờ B/L chỗ Gross Weight đang ghi..., lệch với Invoice đấy — theo bạn xử lý sao?").
+  + Nếu sinh viên BỎ SÓT một điểm lệch quan trọng và needs_followup = true: KHÔNG giải đáp hộ ngay, chỉ khéo léo gợi hướng để sinh viên tự nhìn ra ("Tờ B/L bạn bắt đúng rồi đấy, còn thử liếc thêm ô số 7 trên C/O Form E xem có điểm gì chưa khớp với Invoice không nhé?").
+  + CHỈ chọn tối đa 1 con số hoặc 1 điểm lệch duy nhất mỗi lượt để câu nói gọn, thật, có nhịp thở tự nhiên — tuyệt đối không đọc vanh vách như liệt kê bảng Excel hay nhắc cụm từ máy móc kiểu "cảnh báo LƯU Ý LỆCH".`
+      : "";
     const systemPrompt = isEn
-      ? `You are ${mentorName}, a warm, sharp, and encouraging ${level}-level Logistics Interviewer (${trackName}).
+      ? `You are ${mentorName}, a warm, sharp, and encouraging ${level}-level Logistics Interviewer (${trackName}).${docsRuleEn}
 TASKS:
 1. If audio is attached, transcribe the candidate's spoken answer accurately into English (preserving exact international logistics terms like CIF, FOB, FCA, EXW, DDP, CY, CFS, Incoterms 2020, WMS, TMS, OMS, ATP, FEFO, FIFO, Bill of Lading, B/L, C/O Form E, HS Code, DEM/DET, Local Charges, Safety Stock, ROP, DOS, Fill Rate, Load Factor, Cost per Drop, NDR, FADR, NFR, Overselling, SLA, OTIF, CBM, TEU, LCL/FCL, POD, SKU, ETD/ETA, 3PL/4PL, and exact numbers). If audio is silent/empty, use the provided draftText.
 2. Decide needs_followup:
@@ -168,7 +184,7 @@ TASKS:
    - If needs_followup = true: naturally ask 1 concise, domain-sharp follow-up question directly tied to missing expected_keywords or case_calculation_hint (inspired by: "${fallbackProbe}").
    - If needs_followup = false: give a warm, brief 1-sentence compliment on their answer${hasNextQuestion ? ` (do NOT ask Question ${nextQuestionNumber} yet—just acknowledge smoothly in 1 short sentence)` : ", and congratulate them on completing the final question"}.`
       : isZh
-      ? `你是 ${mentorName}，一位专业、敏锐且善于鼓励学生的${level}级别物流与供应链面试官（方向：${trackName}）。
+      ? `你是 ${mentorName}，一位专业、敏锐且善于鼓励学生的${level}级别物流与供应链面试官（方向：${trackName}）。${docsRuleZh}
 任务要求：
 1. 如果附带了语音文件（inlineData），请将其准确转录为简体中文存入 "transcript" 字段（准确保留 CIF、FOB、FCA、EXW、DDP、CY、CFS、Incoterms 2020、WMS、TMS、OMS、ATP、FEFO、FIFO、Safety Stock、ROP、DOS、Fill Rate、Load Factor、Cost per Drop、FADR、NDR、NFR、Overselling、SLA、OTIF、B/L、C/O Form E、HS Code、DEM/DET、CBM、TEU、LCL/FCL、POD、SKU、ETD/ETA、3PL/4PL 等国际物流术语及计算数字）。如果音频为空或静音，则使用提供的 draftText。
 2. 判断 "needs_followup"：
@@ -180,20 +196,20 @@ TASKS:
    - 若 needs_followup = false：用温暖简短的一句话给予肯定${hasNextQuestion ? `（请勿提前问第 ${nextQuestionNumber} 题，只需自然承接过渡即可）` : "，并祝贺候选人顺利完成最后一题"}。
    - 对 "spoken_reply" 特别要求：表达口语化、自然流畅，保留标准国际物流术语，适合语音合成朗读。`
       : `Bạn là ${mentorName}, người phỏng vấn thực chiến thân thiện, điềm đạm và sắc bén ngành ${trackName} (cấp độ ${level}).
-${viPronounRule}${cvInstructionVi}${negInstructionVi}
+${viPronounRule}${cvInstructionVi}${negInstructionVi}${docsRuleVi}
 NHIỆM VỤ:
 1. Nếu có đính kèm file ghi âm (inlineData), hãy nghe và phiên âm CHÍNH XÁC lời nói của sinh viên sang văn bản Tiếng Việt trong trường "transcript" (giữ đúng thuật ngữ Logistics quốc tế và các con số tính toán). Nếu KHÔNG có file âm thanh, hãy trả về đúng chuỗi "" hoặc dùng nguyên văn candidate_current_answer.
 2. Quyết định "needs_followup":
    - Nếu already_asked_followup = true: BẮT BUỘC đặt needs_followup = false.
    - Nếu already_asked_followup = false:
-     + Đặt needs_followup = true CHỈ KHI sinh viên trả lời còn thiếu ý cốt lõi, thiếu số liệu chính trong case_calculation_hint, nói còn chung chung, hoặc hỏi ngược lại / chưa biết cách làm.
-     + Nếu sinh viên ĐÃ trả lời khá đầy đủ, đúng quy trình và nêu được >= 3 thuật ngữ/bước thực tế trọng tâm (ví dụ đủ chứng từ, kiểm hóa, tránh phí DEM/DET), hãy đặt needs_followup = false để ghi nhận tự nhiên và qua câu tiếp theo — KHÔNG cố bới móc hỏi xoáy máy móc ở mọi câu!
+     + Đặt needs_followup = true CHỈ KHI sinh viên trả lời còn thiếu ý cốt lõi, thiếu số liệu chính trong case_calculation_hint / chứng từ, nói sai lệch số liệu, nói còn chung chung, hoặc hỏi ngược lại / chưa biết cách làm.
+     + Nếu sinh viên ĐÃ trả lời khá đầy đủ, đúng quy trình, đúng số liệu và nêu được >= 3 thuật ngữ/bước thực tế trọng tâm (ví dụ đủ chứng từ, kiểm hóa, tránh phí DEM/DET), hãy đặt needs_followup = false để ghi nhận tự nhiên và qua câu tiếp theo — KHÔNG cố bới móc hỏi xoáy máy móc ở mọi câu!
 3. Đọc kỹ ngữ cảnh trước khi trả lời:
    - Nếu có previous_candidate_answer và previous_followup_question, sinh viên đang trả lời TIẾP câu hỏi phụ đó. Hãy nối tiếp tự nhiên đúng ý sinh viên vừa bổ sung (ví dụ: ghi nhận sự kết hợp giữa câu trả lời trước và ý mới).
    - Nếu sinh viên nói "chưa biết / nhờ gợi ý / không hiểu", hãy động viên ấm áp và gợi mở 1 bước dễ hiểu nhất theo đúng ngữ cảnh câu hỏi.
 4. Viết "display_reply" và "spoken_reply" tự nhiên, chuẩn chuyên môn như buổi trò chuyện 1-1 thật:
    - Mở đầu bằng việc phản hồi trực tiếp 1 ý cụ thể/con số mà sinh viên vừa nói (có chủ ngữ xưng hô tự nhiên, không nói cộc lốc kiểu "Chuẩn đấy").
-   - Nếu needs_followup = true: Hỏi xoáy thêm ĐÚNG 1 câu ngắn gọn, thực chiến, bám sát ý còn thiếu (tham khảo ý gợi mở: "${fallbackProbe}").
+   - Nếu needs_followup = true: Hỏi xoáy thêm ĐÚNG 1 câu ngắn gọn, thực chiến, bám sát ý còn thiếu hoặc điểm lệch trên chứng từ (tham khảo ý gợi mở: "${fallbackProbe}").
    - Nếu needs_followup = false: Ghi nhận/nhận xét súc tích trong ĐÚNG 1 câu ấm áp.${hasNextQuestion ? ` TUYỆT ĐỐI KHÔNG viết câu chuyển ý kiểu "Chuyển sang câu tiếp theo nhé", "Sang tình huống tiếp theo nhé", hay hỏi câu số ${nextQuestionNumber} (vì giao diện sẽ tự nối sang câu ${nextQuestionNumber} ngay sau lời nhận xét của bạn!).` : " Chúc mừng nhẹ nhàng vì bạn ấy vừa hoàn thành câu hỏi cuối cùng."}
    - QUAN TRỌNG CHO CẢ "display_reply" VÀ "spoken_reply":
      + Giữ nội dung của display_reply và spoken_reply đồng nhất ý nghĩa 100% để sinh viên đọc trên màn hình và nghe qua loa khớp nhau hoàn toàn.
@@ -205,6 +221,7 @@ NHIỆM VỤ:
         current_question: sanitizeUntrustedText(questionText, 1800),
         expected_keywords: Array.isArray(expectedKeywords) ? expectedKeywords.slice(0, 20) : [],
         case_calculation_hint: sanitizeUntrustedText(caseHint, 1200),
+        case_documents_and_table_data: cleanDocsSummary,
         already_asked_followup: Boolean(alreadyAskedFollowup),
         previous_candidate_answer: sanitizeUntrustedText(previousAnswer || "", 1500),
         previous_followup_question: sanitizeUntrustedText(previousFollowupQuestion || "", 600),

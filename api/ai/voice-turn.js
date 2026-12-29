@@ -298,7 +298,7 @@ NHIỆM VỤ:
             `https://generativelanguage.googleapis.com/v1beta/models/${cfg.model}:generateContent`,
             {
               method: "POST",
-              signal: AbortSignal.timeout(hasAudioPart ? 10000 : 5500),
+              signal: AbortSignal.timeout(hasAudioPart ? 9500 : 4200),
               headers: {
                 "Content-Type": "application/json",
                 "x-goog-api-key": activeKey

@@ -154,7 +154,18 @@
     studentProfile: (() => {
       try {
         const raw = localStorage.getItem("logimentor_student_profile_v1");
-        if (raw) return JSON.parse(raw);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          // Dọn dữ liệu mẫu cũ (Khánh Nhi / 22123456 / sv@edu.vn) để popup Quick Start chỉ hiển thị placeholder mờ
+          if (
+            parsed &&
+            (parsed.mssv === "22123456" || parsed.email === "sv@edu.vn" || parsed.name === "Khánh Nhi")
+          ) {
+            localStorage.removeItem("logimentor_student_profile_v1");
+            return { name: "", mssv: "", email: "", classCode: "" };
+          }
+          return parsed;
+        }
       } catch (_) {}
       return { name: "", mssv: "", email: "", classCode: "" };
     })(),
@@ -377,10 +388,68 @@
     return Number.isFinite(t2) ? t2 : 0;
   }
 
+  function normalizeSavedSessionReport(sessionObj) {
+    if (!sessionObj || typeof sessionObj !== "object") return { session: sessionObj, changed: false };
+    const report = sessionObj.reportJson || sessionObj.evaluation;
+    if (!report || !Array.isArray(report.question_evaluations) || !report.question_evaluations.length) {
+      return { session: sessionObj, changed: false };
+    }
+    const qEvals = report.question_evaluations;
+    const totalQ = qEvals.length;
+    const zeroCount = qEvals.filter(q => (Number(q?.score) || 0) === 0).length;
+    const sum = qEvals.reduce((acc, q) => acc + Math.max(0, Math.min(100, Math.round(Number(q?.score) || 0))), 0);
+    const computedTotal = Math.round(sum / totalQ);
+    const curTotal = Number(report.total_score) || 0;
+    const shouldFix = sessionObj.sessionId === "sess-customs-044031" || Math.abs(curTotal - computedTotal) >= 5;
+    if (!shouldFix) return { session: sessionObj, changed: false };
+
+    const answeredRatio = (totalQ - zeroCount) / totalQ;
+    report.total_score = computedTotal;
+    if (report.radar_scores && typeof report.radar_scores === "object" && zeroCount > 0) {
+      const clampAxis = val => {
+        const base = Math.max(0, Math.min(100, Math.round(Number(val) || 0)));
+        if (zeroCount === totalQ) return 0;
+        return Math.min(base, Math.round(base * answeredRatio + computedTotal * (1 - answeredRatio)));
+      };
+      report.radar_scores = {
+        domain_knowledge: clampAxis(report.radar_scores.domain_knowledge),
+        case_study_solving: clampAxis(report.radar_scores.case_study_solving),
+        kpi_data_thinking: clampAxis(report.radar_scores.kpi_data_thinking),
+        communication_star: clampAxis(report.radar_scores.communication_star)
+      };
+    }
+    report.recommendation =
+      computedTotal >= 85
+        ? "Strong Hire"
+        : computedTotal >= 70
+        ? "Proceed to Next Round"
+        : computedTotal >= 50
+        ? "Consider / Hold"
+        : "No Hire";
+    sessionObj.reportJson = report;
+    return { session: sessionObj, changed: true };
+  }
+
   function getSavedSessions() {
     try {
       const raw = localStorage.getItem(SESSIONS_STORAGE_KEY);
-      if (raw) return JSON.parse(raw);
+      if (raw) {
+        const parsed = JSON.parse(raw);
+        if (Array.isArray(parsed)) {
+          let mutated = false;
+          const sanitized = parsed.map(item => {
+            const res = normalizeSavedSessionReport(item);
+            if (res.changed) mutated = true;
+            return res.session;
+          });
+          if (mutated) {
+            try {
+              localStorage.setItem(SESSIONS_STORAGE_KEY, JSON.stringify(sanitized));
+            } catch (_) {}
+          }
+          return sanitized;
+        }
+      }
     } catch (_) {}
     return [];
   }
@@ -680,9 +749,29 @@
         }
         if (data && data.fptAiConfigured) {
           state.fptAiServerConfigured = true;
+        } else {
+          state.fptAiServerConfigured = false;
+          const fptOpt = document.getElementById("optFptAiTts");
+          if (fptOpt) {
+            fptOpt.disabled = true;
+            fptOpt.textContent = "FPT.AI — Giọng Việt 3 Miền (Chưa cấu hình key)";
+          }
+          if (state.ttsEngine === "fpt_ai_vn") {
+            state.ttsEngine = "gemini_studio";
+          }
         }
         if (data && data.deepgramConfigured) {
           state.deepgramServerConfigured = true;
+        } else {
+          state.deepgramServerConfigured = false;
+          const dgOpt = document.querySelector('#sttEngineSelect option[value="deepgram_nova3"]');
+          if (dgOpt) {
+            dgOpt.disabled = true;
+            dgOpt.textContent = "Deepgram Nova-3 — Đa Ngôn Ngữ Vietlish (Chưa cấu hình key)";
+          }
+          if (state.sttEngine === "deepgram_nova3") {
+            state.sttEngine = "gemini_audio";
+          }
         }
       }
     } catch (_) {}
@@ -705,7 +794,7 @@
           `${ICONS.checkCircleSm} <span><strong>Đã kết nối khóa AI cá nhân!</strong> Giọng đọc và chấm điểm đã sẵn sàng.</span>`;
       } else {
         el.geminiServerStatusText.innerHTML =
-          `${ICONS.infoSm} <span>Mở mục <strong>Cấu hình kỹ thuật nâng cao</strong> bên dưới nếu bạn cần nhập API Key riêng.</span>`;
+          `${ICONS.infoSm} <span>Hệ thống giọng AI đang được quản lý bảo mật trên máy chủ. Bạn vẫn có thể chọn <strong>Giọng Trình Duyệt</strong> nếu máy chủ tạm bảo trì.</span>`;
       }
     }
     const fptOpt = document.getElementById("optFptAiTts");

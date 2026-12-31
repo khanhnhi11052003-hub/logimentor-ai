@@ -7,7 +7,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;600;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="styles.css?v=20261231c" />
+  <link rel="stylesheet" href="styles.css?v=20261231d" />
 </head>
 <body>
 
@@ -1821,8 +1821,11 @@
     <div class="modal-dialog modal-lg">
       <div class="modal-head">
         <div>
-          <h3 class="modal-title">Lịch Sử Các Buổi Đã Luyện Tập</h3>
-          <p class="section-sub">Chọn một phiên bất kỳ để mở lại báo cáo và luyện trả lời lại từng câu</p>
+          <div style="display:flex; align-items:center; gap:0.55rem; flex-wrap:wrap;">
+            <h3 class="modal-title" style="margin:0;">Lịch Sử Các Buổi Đã Luyện Tập</h3>
+            <span class="demo-data-pill" id="historyDemoLabel">Dữ liệu Demo Mẫu</span>
+          </div>
+          <p class="section-sub">Chọn một phiên bất kỳ để mở lại báo cáo và luyện trả lời lại từng câu (lưu cục bộ trên trình duyệt)</p>
         </div>
         <div style="display:flex; gap:0.5rem; align-items:center;">
           <button type="button" class="btn-ghost-sm" id="btnClearAllHistory" style="color:#E11D48;">Xóa tất cả</button>
@@ -2202,7 +2205,7 @@
 
   <script src="data.js?v=20261229b"></script>
   <script src="live-voice.js?v=20261215i"></script>
-  <script src="app.js?v=20261231c"></script>
+  <script src="app.js?v=20261231d"></script>
   <script src="hero-particles.js?v=20261231b" defer></script>
 </body>
 </html>

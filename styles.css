@@ -8763,6 +8763,30 @@ html[data-theme="dark"] .mentor-cert-qr-box {
   border-color: rgba(125, 211, 252, 0.32);
   color: #E2E8F0;
 }
+
+/* ==================== FINAL POLISH: DEMO PILL & DARK REPORT URL BADGE ==================== */
+.demo-data-pill {
+  display: inline-flex;
+  align-items: center;
+  font-size: 0.69rem;
+  font-weight: 700;
+  color: #92400E;
+  background: #FEF3C7;
+  border: 1px solid #FCD34D;
+  padding: 0.14rem 0.52rem;
+  border-radius: 999px;
+  letter-spacing: 0.01em;
+}
+html[data-theme="dark"] .demo-data-pill {
+  color: #FDE68A;
+  background: rgba(245, 158, 11, 0.18);
+  border-color: rgba(251, 191, 36, 0.42);
+}
+html[data-theme="dark"] .session-id-pill {
+  background: #0D203B !important;
+  color: #BAE6FD !important;
+  border-color: rgba(125, 211, 252, 0.32) !important;
+}
 html[data-theme="dark"] .ai-advice-tip {
   background: rgba(16, 185, 129, 0.14) !important;
   border-color: rgba(52, 211, 153, 0.36) !important;

@@ -7,7 +7,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;600;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="styles.css?v=20261231b" />
+  <link rel="stylesheet" href="styles.css?v=20261231c" />
 </head>
 <body>
 
@@ -142,6 +142,7 @@
         </div>
 
         <div class="student-utility-right">
+          <span class="quick-lang-caption" style="font-size:0.74rem; font-weight:600; color:var(--text-secondary); margin-right:0.2rem; white-space:nowrap;">Ngôn ngữ phỏng vấn:</span>
           <div class="quick-lang-icon-group" id="homeQuickLangGroup" role="group" aria-label="Chọn ngôn ngữ phỏng vấn">
             <button type="button" class="lang-icon-btn active" data-lang="vi" aria-label="Tiếng Việt" title="Tiếng Việt">
               <svg class="lang-flag-svg" viewBox="0 0 28 20" width="22" height="16" aria-hidden="true"><rect width="28" height="20" fill="#DA251D"/><polygon points="14,3.8 15.45,8.25 20.1,8.25 16.35,11 17.8,15.45 14,12.7 10.2,15.45 11.65,11 7.9,8.25 12.55,8.25" fill="#FFCD00"/></svg>
@@ -666,13 +667,13 @@
         <div>
           <h4 class="footer-col-heading">Chuyên Ngành Đào Tạo</h4>
           <ul class="footer-links-list">
-            <li><a href="#domainsSection">Quản trị Kho bãi (WMS)</a></li>
-            <li><a href="#domainsSection">Vận tải &amp; Điều phối đội xe</a></li>
-            <li><a href="#domainsSection">Giao nhận Quốc tế (Forwarding)</a></li>
-            <li><a href="#domainsSection">Mua hàng &amp; Quản trị Cung ứng</a></li>
-            <li><a href="#domainsSection">Cảng biển Seaport &amp; CFS</a></li>
-            <li><a href="#domainsSection">Phân tích Chuỗi cung ứng</a></li>
-            <li><a href="#domainsSection">Kinh doanh Vận tải Quốc tế (Sales Sea &amp; Air)</a></li>
+            <li><a href="#domainsSection">Vận tải &amp; Điều phối (TMS)</a></li>
+            <li><a href="#domainsSection">Kho bãi &amp; Tồn kho (WMS)</a></li>
+            <li><a href="#domainsSection">Giao hàng chặng cuối (Last-mile)</a></li>
+            <li><a href="#domainsSection">Xuất nhập khẩu &amp; Hải quan (Customs)</a></li>
+            <li><a href="#domainsSection">Chuỗi cung ứng (Supply Chain)</a></li>
+            <li><a href="#domainsSection">Business Analyst mảng Logistics (Logistics BA)</a></li>
+            <li><a href="#domainsSection">Sales Logistics (Sea Freight &amp; Air Cargo — Chuẩn DN)</a></li>
           </ul>
         </div>
 
@@ -1247,6 +1248,39 @@
 
         <div class="question-evals-list" id="reportQuestionsMount"></div>
       </section>
+
+      <!-- P2.11: Khung preview Chứng nhận từ thầy cố vấn (Giai đoạn 2) -->
+      <section class="report-card mentor-cert-preview-card no-print" id="reportCertPreviewCard" aria-label="Xem trước Chứng nhận từ thầy cố vấn">
+        <div class="mentor-cert-preview-body">
+          <div class="mentor-cert-left">
+            <span class="mentor-cert-phase-badge">Đang hoàn thiện ở Giai đoạn 2</span>
+            <h3 class="mentor-cert-title">Chứng Nhận Hoàn Thành Phỏng Vấn Thực Chiến</h3>
+            <p class="mentor-cert-desc">
+              Bản xác nhận có chữ ký số của Giảng viên / Cố vấn Logistics kèm mã QR đối chiếu năng lực cho sinh viên gắn vào CV hoặc hồ sơ thực tập.
+            </p>
+            <div class="mentor-cert-meta-row tabular-nums">
+              <span><strong>Mã xác minh mẫu:</strong> <code>LM-CERT-2026-PHASE2</code></span>
+              <span><strong>Trạng thái:</strong> Chờ phát hành Giai đoạn 2</span>
+            </div>
+          </div>
+          <div class="mentor-cert-qr-box" aria-hidden="true" title="Mã QR xác minh (Giai đoạn 2)">
+            <svg viewBox="0 0 64 64" width="64" height="64" fill="none">
+              <rect x="4" y="4" width="20" height="20" rx="3" stroke="currentColor" stroke-width="3.2"/>
+              <rect x="10" y="10" width="8" height="8" rx="1" fill="currentColor"/>
+              <rect x="40" y="4" width="20" height="20" rx="3" stroke="currentColor" stroke-width="3.2"/>
+              <rect x="46" y="10" width="8" height="8" rx="1" fill="currentColor"/>
+              <rect x="4" y="40" width="20" height="20" rx="3" stroke="currentColor" stroke-width="3.2"/>
+              <rect x="10" y="46" width="8" height="8" rx="1" fill="currentColor"/>
+              <rect x="30" y="30" width="6" height="6" rx="1" fill="currentColor"/>
+              <rect x="40" y="34" width="6" height="6" rx="1" fill="currentColor"/>
+              <rect x="50" y="40" width="8" height="6" rx="1" fill="currentColor"/>
+              <rect x="34" y="48" width="8" height="8" rx="1" fill="currentColor"/>
+              <rect x="48" y="52" width="6" height="6" rx="1" fill="currentColor"/>
+            </svg>
+            <span>QR Preview</span>
+          </div>
+        </div>
+      </section>
     </div>
   </main>
 
@@ -1601,7 +1635,7 @@
   <!-- ============================================================================
        MODAL 1: CẤU HÌNH NHANH (QUICK-START MODAL)
        ============================================================================ -->
-  <div class="modal-overlay" id="quickStartModal">
+  <div class="modal-overlay" id="quickStartModal" role="dialog" aria-modal="true" aria-labelledby="qsDomainTitle">
     <div class="modal-dialog">
       <div class="modal-head">
         <div class="qs-domain-header">
@@ -1727,10 +1761,10 @@
           <div class="qs-cv-header-row">
             <div class="qs-section-title" style="margin-bottom:0;">6. Tải CV để AI hỏi xoáy theo đúng Hồ sơ (Tùy chọn)</div>
             <div class="qs-cv-toolbar">
-              <label class="btn-cv-upload" for="qsCvFileInput" title="Hỗ trợ file PDF, DOCX, TXT">
+              <label class="btn-cv-upload" for="qsCvFileInput" title="Hỗ trợ file PDF, TXT hoặc MD (file Word/DOCX vui lòng dán văn bản vào ô bên dưới)">
                 <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m21.44 11.05-9.19 9.19a6 6 0 0 1-8.49-8.49l8.57-8.57A4 4 0 1 1 18 8.84l-8.59 8.57a2 2 0 0 1-2.83-2.83l8.49-8.48"/></svg>
-                <span>Tải file CV (PDF/DOCX)</span>
-                <input type="file" id="qsCvFileInput" accept=".pdf,.docx,.txt,.md,application/pdf" style="display:none;" />
+                <span>Tải file CV (PDF / TXT)</span>
+                <input type="file" id="qsCvFileInput" accept=".pdf,.txt,.md,application/pdf,text/plain" style="display:none;" />
               </label>
               <button type="button" class="btn-cv-sample" id="btnFillSampleCv">
                 <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m12 3-1.9 5.8a2 2 0 0 1-1.3 1.3L3 12l5.8 1.9a2 2 0 0 1 1.3 1.3L12 21l1.9-5.8a2 2 0 0 1 1.3-1.3L21 12l-5.8-1.9a2 2 0 0 1-1.3-1.3Z"/></svg>
@@ -1783,7 +1817,7 @@
   <!-- ============================================================================
        MODAL 2: LỊCH SỬ LUYỆN TẬP
        ============================================================================ -->
-  <div class="modal-overlay" id="historyModal">
+  <div class="modal-overlay" id="historyModal" role="dialog" aria-modal="true" aria-label="Lịch sử luyện tập">
     <div class="modal-dialog modal-lg">
       <div class="modal-head">
         <div>
@@ -1802,7 +1836,7 @@
   <!-- ============================================================================
        MODAL 3: CÀI ĐẶT GIỌNG NÓI & ÂM THANH (QUẢN LÝ KHÓA BẢO MẬT TRÊN MÁY CHỦ)
        ============================================================================ -->
-  <div class="modal-overlay" id="apiConfigModal">
+  <div class="modal-overlay" id="apiConfigModal" role="dialog" aria-modal="true" aria-label="Cài đặt giọng nói và âm thanh">
     <div class="modal-dialog">
       <div class="modal-head">
         <div>
@@ -1879,7 +1913,7 @@
   <!-- ============================================================================
        MODAL 4: CHI TIẾT RADAR TỪNG SINH VIÊN (TEACHER PORTAL)
        ============================================================================ -->
-  <div class="modal-overlay" id="teacherStudentModal">
+  <div class="modal-overlay" id="teacherStudentModal" role="dialog" aria-modal="true" aria-label="Chi tiết năng lực sinh viên">
     <div class="modal-dialog modal-lg">
       <div class="modal-head">
         <div>
@@ -1949,7 +1983,7 @@
   <!-- ============================================================================
        MODAL: CHỌN ĐĂNG NHẬP (SINH VIÊN HOẶC GIẢNG VIÊN)
        ============================================================================ -->
-  <div class="modal-overlay" id="authChoiceModal">
+  <div class="modal-overlay" id="authChoiceModal" role="dialog" aria-modal="true" aria-label="Đăng nhập tài khoản">
     <div class="modal-dialog" style="max-width:440px;">
       <div class="modal-head">
         <div>
@@ -2010,7 +2044,7 @@
   <!-- ============================================================================
        MODAL 5: XÁC THỰC QUYỀN GIẢNG VIÊN (TEACHER GATE)
        ============================================================================ -->
-  <div class="modal-overlay" id="teacherAuthModal">
+  <div class="modal-overlay" id="teacherAuthModal" role="dialog" aria-modal="true" aria-label="Xác thực Cổng Giảng viên">
     <div class="modal-dialog" style="max-width:430px;">
       <div class="modal-head">
         <div class="qs-domain-header">
@@ -2055,7 +2089,7 @@
   <!-- ============================================================================
        MODAL: KIỂM TRA THIẾT BỊ 5 GIÂY (PRE-INTERVIEW DEVICE CHECK)
        ============================================================================ -->
-  <div class="modal-overlay" id="deviceCheckModal">
+  <div class="modal-overlay" id="deviceCheckModal" role="dialog" aria-modal="true" aria-label="Kiểm tra thiết bị âm thanh">
     <div class="modal-dialog" style="max-width:480px;">
       <div class="modal-head">
         <div>
@@ -2113,7 +2147,7 @@
   <!-- ============================================================================
        MODAL 6: CHÍNH SÁCH BẢO MẬT & MIỄN TRỪ TRÁCH NHIỆM AI
        ============================================================================ -->
-  <div class="modal-overlay" id="privacyPolicyModal">
+  <div class="modal-overlay" id="privacyPolicyModal" role="dialog" aria-modal="true" aria-label="Chính sách bảo mật và miễn trừ trách nhiệm AI">
     <div class="modal-dialog" style="max-width:620px;">
       <div class="modal-head">
         <div>
@@ -2168,7 +2202,7 @@
 
   <script src="data.js?v=20261229b"></script>
   <script src="live-voice.js?v=20261215i"></script>
-  <script src="app.js?v=20261231b"></script>
+  <script src="app.js?v=20261231c"></script>
   <script src="hero-particles.js?v=20261231b" defer></script>
 </body>
 </html>

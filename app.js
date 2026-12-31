@@ -1048,7 +1048,8 @@
       el.qsDomainIconBox.style.color = track.accentColor;
     }
     if (el.qsDomainCodeBadge) {
-      el.qsDomainCodeBadge.textContent = `CHUYÊN NGÀNH ${track.code}`;
+      const cleanTrackCode = String(track.code || "").replace(/_/g, " ").trim();
+      el.qsDomainCodeBadge.textContent = `CHUYÊN NGÀNH ${cleanTrackCode}`;
       el.qsDomainCodeBadge.style.color = track.accentColor;
     }
     if (el.qsDomainTitle) el.qsDomainTitle.textContent = track.name;
@@ -7903,6 +7904,18 @@ QUY TẮC:
         });
       }
     });
+    // Đóng nhanh mọi modal đang mở bằng phím Escape (chuẩn Accessibility WCAG)
+    document.addEventListener("keydown", e => {
+      if (e.key !== "Escape") return;
+      const openModals = document.querySelectorAll(".modal-overlay.open");
+      if (!openModals.length) return;
+      const topModal = openModals[openModals.length - 1];
+      topModal.classList.remove("open");
+      if (typeof stopPreviewSpeechIfOutsideRoom === "function") {
+        stopPreviewSpeechIfOutsideRoom();
+      }
+    });
+
     if (el.btnSaveApiModal) {
       el.btnSaveApiModal.addEventListener("click", () => {
         state.ttsEngine = el.ttsEngineSelect ? el.ttsEngineSelect.value : "gemini_studio";

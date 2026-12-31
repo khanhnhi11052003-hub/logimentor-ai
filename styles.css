@@ -8669,6 +8669,100 @@ html[data-theme="dark"] .ai-advice-q-badge {
 html[data-theme="dark"] .ai-advice-text {
   color: #E2E8F0 !important;
 }
+
+/* ==================== P2.11: MENTOR CERTIFICATE PREVIEW (PHASE 2) ==================== */
+.mentor-cert-preview-card {
+  margin-top: 1.5rem;
+  border: 1.5px dashed rgba(40, 119, 199, 0.36);
+  background: linear-gradient(135deg, rgba(240, 249, 255, 0.9), rgba(248, 250, 252, 0.95));
+  border-radius: 16px;
+  padding: 1.25rem 1.4rem;
+}
+.mentor-cert-preview-body {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1.25rem;
+  flex-wrap: wrap;
+}
+.mentor-cert-left {
+  flex: 1 1 320px;
+}
+.mentor-cert-phase-badge {
+  display: inline-block;
+  font-size: 0.72rem;
+  font-weight: 700;
+  color: #0369A1;
+  background: rgba(56, 189, 248, 0.16);
+  border: 1px solid rgba(56, 189, 248, 0.38);
+  padding: 0.2rem 0.65rem;
+  border-radius: 999px;
+  margin-bottom: 0.55rem;
+}
+.mentor-cert-title {
+  margin: 0 0 0.35rem;
+  font-size: 1.05rem;
+  font-weight: 800;
+  color: var(--navy-800);
+}
+.mentor-cert-desc {
+  margin: 0 0 0.65rem;
+  font-size: 0.84rem;
+  color: var(--text-secondary);
+  line-height: 1.5;
+}
+.mentor-cert-meta-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1rem;
+  font-size: 0.78rem;
+  color: var(--text-muted);
+}
+.mentor-cert-meta-row code {
+  background: rgba(40, 119, 199, 0.1);
+  color: #1D4ED8;
+  padding: 0.1rem 0.35rem;
+  border-radius: 5px;
+}
+.mentor-cert-qr-box {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 0.3rem;
+  padding: 0.75rem 0.9rem;
+  border-radius: 12px;
+  border: 1px solid rgba(40, 119, 199, 0.26);
+  background: #FFFFFF;
+  color: #142B4A;
+  font-size: 0.68rem;
+  font-weight: 700;
+}
+html[data-theme="dark"] .mentor-cert-preview-card {
+  background: linear-gradient(135deg, rgba(13, 32, 59, 0.95), rgba(17, 41, 75, 0.9));
+  border-color: rgba(125, 211, 252, 0.34);
+}
+html[data-theme="dark"] .mentor-cert-phase-badge {
+  color: #BAE6FD;
+  background: rgba(56, 189, 248, 0.18);
+  border-color: rgba(125, 211, 252, 0.42);
+}
+html[data-theme="dark"] .mentor-cert-title {
+  color: #F2F6FC;
+}
+html[data-theme="dark"] .mentor-cert-desc,
+html[data-theme="dark"] .mentor-cert-meta-row {
+  color: #CBD5E1;
+}
+html[data-theme="dark"] .mentor-cert-meta-row code {
+  background: rgba(56, 189, 248, 0.16);
+  color: #BAE6FD;
+}
+html[data-theme="dark"] .mentor-cert-qr-box {
+  background: #0F172A;
+  border-color: rgba(125, 211, 252, 0.32);
+  color: #E2E8F0;
+}
 html[data-theme="dark"] .ai-advice-tip {
   background: rgba(16, 185, 129, 0.14) !important;
   border-color: rgba(52, 211, 153, 0.36) !important;

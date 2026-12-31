@@ -6,17 +6,23 @@
 
 import { resolveGeminiKeyPool, resolveVieNeuKeyPool, sanitizeHeaderApiKey } from "../_rate-limit.js";
 
+const BRAIN_FALLBACK_CHAIN = [
+  "gemini-3.5-flash-lite",
+  "gemini-3.6-flash",
+  "gemini-3.8-flash",
+  "gemini-4-hydrogen"
+];
+
 export default async function handler(req, res) {
-  res.setHeader("Access-Control-Allow-Origin", "*");
   res.setHeader("Access-Control-Allow-Methods", "GET, OPTIONS");
-  res.setHeader("Access-Control-Allow-Headers", "Content-Type, x-gemini-api-key, x-vieneu-api-key");
+  res.setHeader("Access-Control-Allow-Headers", "Content-Type");
 
   if (req.method === "OPTIONS") {
     return res.status(200).end();
   }
 
-  const geminiPool = resolveGeminiKeyPool(req);
-  const vieneuPool = resolveVieNeuKeyPool(req);
+  const geminiPool = resolveGeminiKeyPool();
+  const vieneuPool = resolveVieNeuKeyPool();
   const hasServerKey = geminiPool.length > 0;
   const hasVieNeuKey = vieneuPool.length > 0;
   const hasElevenLabsKey = Boolean(sanitizeHeaderApiKey(process.env.ELEVENLABS_API_KEY || ""));
@@ -37,7 +43,6 @@ export default async function handler(req, res) {
   return res.status(200).json({
     ok: true,
     geminiServerConfigured: hasServerKey,
-    geminiKeyCount: geminiPool.length,
     vieneuConfigured: hasVieNeuKey,
     elevenLabsConfigured: hasElevenLabsKey,
     fptAiConfigured: hasFptAiKey,
@@ -50,7 +55,8 @@ export default async function handler(req, res) {
     liveModel: "gemini-4-live",
     liveVoiceSupported: hasServerKey,
     ttsFallbackChain: chain,
-    brainModel: "gemini-3.8-flash",
+    brainModel: BRAIN_FALLBACK_CHAIN[0],
+    brainFallbackChain: BRAIN_FALLBACK_CHAIN,
     voices: ["Aoede", "Charon", "Orus", "Kore", "Puck", "Leda"]
   });
 }

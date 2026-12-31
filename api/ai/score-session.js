@@ -251,9 +251,8 @@ function buildDeterministicMathAudit(questionsAndAnswers = []) {
 }
 
 export default async function handler(req, res) {
-  res.setHeader("Access-Control-Allow-Origin", "*");
   res.setHeader("Access-Control-Allow-Methods", "POST, OPTIONS");
-  res.setHeader("Access-Control-Allow-Headers", "Content-Type, x-gemini-api-key");
+  res.setHeader("Access-Control-Allow-Headers", "Content-Type");
 
   if (req.method === "OPTIONS") {
     return res.status(200).end();
@@ -445,6 +444,91 @@ export default async function handler(req, res) {
     }
 
     const parsedScoreReport = JSON.parse(rawScoreJson);
+
+    // Kiểm toán & tính điểm tổng tất định từ question_evaluations (bao gồm mọi câu chưa trả lời 0/100)
+    const isUnansweredText = (raw) => {
+      const t = String(raw || "").trim();
+      if (!t) return true;
+      return /^\(?(?:chưa trả lời|không có dữ liệu|bỏ qua|no answer|skipped)\)?\.?$/i.test(t);
+    };
+
+    const incomingEvals = Array.isArray(parsedScoreReport.question_evaluations)
+      ? parsedScoreReport.question_evaluations
+      : [];
+    const evalById = new Map();
+    for (const ev of incomingEvals) {
+      if (ev && ev.question_id) evalById.set(String(ev.question_id), ev);
+    }
+
+    const normalizedEvals = [];
+    let unansweredCount = 0;
+
+    if (safeQaList.length > 0) {
+      safeQaList.forEach((qa, idx) => {
+        const qId = String(qa?.question_id || `q_${idx + 1}`);
+        const matched = evalById.get(qId) || incomingEvals[idx] || {};
+        const unanswered = isUnansweredText(qa?.candidate_answer);
+        if (unanswered) {
+          unansweredCount += 1;
+          normalizedEvals.push({
+            question_id: qId,
+            score: 0,
+            matched_keywords: [],
+            missing_keywords: Array.isArray(qa?.expected_keywords)
+              ? qa.expected_keywords.slice(0, 8)
+              : Array.isArray(matched.missing_keywords)
+              ? matched.missing_keywords
+              : [],
+            feedback: "Ứng viên chưa trả lời câu hỏi này nên hệ thống ghi nhận 0/100 điểm.",
+            ideal_answer: matched.ideal_answer || qa?.ideal_answer_reference || ""
+          });
+        } else {
+          const clampedScore = Math.max(0, Math.min(100, Math.round(Number(matched.score) || 0)));
+          normalizedEvals.push({
+            question_id: qId,
+            score: clampedScore,
+            matched_keywords: Array.isArray(matched.matched_keywords) ? matched.matched_keywords : [],
+            missing_keywords: Array.isArray(matched.missing_keywords) ? matched.missing_keywords : [],
+            feedback: matched.feedback || "",
+            ideal_answer: matched.ideal_answer || qa?.ideal_answer_reference || ""
+          });
+        }
+      });
+
+      const totalQuestions = normalizedEvals.length;
+      const sumScore = normalizedEvals.reduce((acc, ev) => acc + (Number(ev.score) || 0), 0);
+      const deterministicTotal = Math.round(sumScore / totalQuestions);
+      const answeredRatio = (totalQuestions - unansweredCount) / totalQuestions;
+
+      parsedScoreReport.question_evaluations = normalizedEvals;
+      parsedScoreReport.total_score = deterministicTotal;
+
+      // Giữ biểu đồ Radar 4 trục trung thực với tỷ lệ câu đã trả lời
+      const radar = parsedScoreReport.radar_scores || {};
+      const clampRadar = (v) => {
+        const base = Math.max(0, Math.min(100, Math.round(Number(v) || 0)));
+        if (unansweredCount === totalQuestions) return 0;
+        if (unansweredCount > 0) {
+          return Math.min(base, Math.round(base * answeredRatio + deterministicTotal * (1 - answeredRatio)));
+        }
+        return base;
+      };
+      parsedScoreReport.radar_scores = {
+        domain_knowledge: clampRadar(radar.domain_knowledge),
+        case_study_solving: clampRadar(radar.case_study_solving),
+        kpi_data_thinking: clampRadar(radar.kpi_data_thinking),
+        communication_star: clampRadar(radar.communication_star)
+      };
+
+      parsedScoreReport.recommendation =
+        deterministicTotal >= 85
+          ? "Strong Hire"
+          : deterministicTotal >= 70
+          ? "Proceed to Next Round"
+          : deterministicTotal >= 50
+          ? "Consider / Hold"
+          : "No Hire";
+    }
 
     // Đảm bảo quy tắc số 3 (cheating_risk_level) luôn chính xác tuyệt đối theo proctoring_logs
     parsedScoreReport.cheating_risk_level = enforcedCheatingRisk;

@@ -99,13 +99,8 @@ export async function enforceRateLimit(
     customMessage = ""
   } = {}
 ) {
-  // Nếu người dùng tự truyền khóa cá nhân hợp lệ (BYOK) thì nới gấp đôi hạn mức
-  const hasUserKey = Boolean(
-    (req?.headers?.["x-gemini-api-key"] && String(req.headers["x-gemini-api-key"]).trim().length > 20) ||
-      (req?.headers?.["x-vieneu-api-key"] && String(req.headers["x-vieneu-api-key"]).trim().length > 16) ||
-      (req?.headers?.["x-elevenlabs-api-key"] && String(req.headers["x-elevenlabs-api-key"]).trim().length > 20)
-  );
-  const effectiveMax = hasUserKey ? maxRequests * 2 : maxRequests;
+  // Không nới hạn mức theo header API key từ client công khai; chỉ tin dùng biến môi trường server
+  const effectiveMax = maxRequests;
   const bucketKey = buildClientKey(req, namespace, scope);
 
   let result = await checkUpstashLimit(bucketKey, effectiveMax, windowMs);
@@ -222,10 +217,8 @@ export function extractVieNeuKeysFromRaw(raw) {
     .filter(token => /^[\x21-\x7E]{16,180}$/.test(token) && !/^(?:curl|https?:\/\/)/i.test(token));
 }
 
-export function resolveVieNeuKeyPool(req = null, body = null) {
+export function resolveVieNeuKeyPool() {
   const rawSources = [
-    req?.headers?.["x-vieneu-api-key"],
-    body?.vieneuApiKey,
     process.env.VIENEU_API_KEY,
     process.env.VIENEU_API_KEY_2,
     process.env.VIENEU_API_KEY_3,
@@ -252,10 +245,8 @@ export function resolveVieNeuKeyPool(req = null, body = null) {
   return healthy;
 }
 
-export function resolveGeminiKeyPool(req = null, body = null) {
+export function resolveGeminiKeyPool() {
   const rawSources = [
-    req?.headers?.["x-gemini-api-key"],
-    body?.apiKey,
     process.env.GEMINI_API_KEY,
     process.env.GOOGLE_API_KEY,
     process.env.GEMINI_API_KEY_2,

@@ -40,9 +40,8 @@ const DEFAULT_LOGISTICS_KEYTERMS = [
 ];
 
 export default async function handler(req, res) {
-  res.setHeader("Access-Control-Allow-Origin", "*");
   res.setHeader("Access-Control-Allow-Methods", "POST, OPTIONS");
-  res.setHeader("Access-Control-Allow-Headers", "Content-Type, x-deepgram-api-key");
+  res.setHeader("Access-Control-Allow-Headers", "Content-Type");
 
   if (req.method === "OPTIONS") {
     return res.status(200).end();
@@ -56,18 +55,13 @@ export default async function handler(req, res) {
     namespace: "stt-deepgram",
     maxRequests: 140,
     windowMs: 10 * 60 * 1000,
-    scope: "ip"
+    scope: "ip-ua"
   });
   if (!allowed) return;
 
   try {
     const body = typeof req.body === "string" ? JSON.parse(req.body) : req.body || {};
-    const deepgramKey = sanitizeHeaderApiKey(
-      req.headers["x-deepgram-api-key"] ||
-        body.deepgramApiKey ||
-        process.env.DEEPGRAM_API_KEY ||
-        ""
-    );
+    const deepgramKey = sanitizeHeaderApiKey(process.env.DEEPGRAM_API_KEY || "");
 
     if (!deepgramKey) {
       return res.status(400).json({

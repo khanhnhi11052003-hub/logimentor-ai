@@ -548,12 +548,8 @@ async function synthesizeFptAi({ fptKey, rawText, level, dialect, voiceName }) {
 }
 
 export default async function handler(req, res) {
-  res.setHeader("Access-Control-Allow-Origin", "*");
   res.setHeader("Access-Control-Allow-Methods", "POST, OPTIONS");
-  res.setHeader(
-    "Access-Control-Allow-Headers",
-    "Content-Type, x-gemini-api-key, x-vieneu-api-key, x-elevenlabs-api-key, x-fpt-api-key"
-  );
+  res.setHeader("Access-Control-Allow-Headers", "Content-Type");
 
   if (req.method === "OPTIONS") {
     return res.status(200).end();
@@ -569,19 +565,9 @@ export default async function handler(req, res) {
     const vieneuKeys = resolveVieNeuKeyPool(req, body);
     const apiKey = geminiKeys[0] || "";
 
-    const elevenKey = sanitizeHeaderApiKey(
-      req.headers["x-elevenlabs-api-key"] ||
-        body.elevenLabsApiKey ||
-        process.env.ELEVENLABS_API_KEY ||
-        ""
-    );
+    const elevenKey = sanitizeHeaderApiKey(process.env.ELEVENLABS_API_KEY || "");
 
-    const fptKey = sanitizeHeaderApiKey(
-      req.headers["x-fpt-api-key"] ||
-        body.fptApiKey ||
-        process.env.FPT_AI_API_KEY ||
-        ""
-    );
+    const fptKey = sanitizeHeaderApiKey(process.env.FPT_AI_API_KEY || "");
 
     const rawText = String(body.text || "").trim().slice(0, 2800);
     if (!rawText) {

@@ -24,23 +24,34 @@
     return /^[\x21-\x7E]{16,180}$/.test(cleaned) ? cleaned : "";
   }
 
-  const savedGeminiKey = sanitizeClientGeminiKey(
-    sessionStorage.getItem("logimentor_gemini_key") ||
-      localStorage.getItem("logimentor_gemini_key") ||
-      sessionStorage.getItem("logivoice_gemini_key") ||
-      localStorage.getItem("logivoice_gemini_key") ||
-      ""
-  );
+  // Dọn sạch mọi khóa API / Supabase bên thứ 3 cũ từng lưu trên trình duyệt (chỉ dùng biến môi trường máy chủ)
+  const LEGACY_SECRET_KEYS = [
+    "logimentor_gemini_key",
+    "logivoice_gemini_key",
+    "logimentor_vieneu_key",
+    "logimentor_elevenlabs_key",
+    "logimentor_fpt_key",
+    "logimentor_deepgram_key",
+    "logimentor_coze_bot_id",
+    "logimentor_coze_token",
+    "logimentor_supabase_url",
+    "logimentor_supabase_anon_key"
+  ];
+  try {
+    LEGACY_SECRET_KEYS.forEach(k => {
+      localStorage.removeItem(k);
+      sessionStorage.removeItem(k);
+    });
+  } catch (_) {}
+
+  const savedGeminiKey = "";
 
   const savedSttEngine =
     sessionStorage.getItem("logimentor_stt_engine") ||
     localStorage.getItem("logimentor_stt_engine") ||
     "gemini_audio";
 
-  const savedElevenLabsKey =
-    sessionStorage.getItem("logimentor_elevenlabs_key") ||
-    localStorage.getItem("logimentor_elevenlabs_key") ||
-    "";
+  const savedElevenLabsKey = "";
 
   const savedTtsEngine =
     sessionStorage.getItem("logimentor_tts_engine") ||
@@ -52,15 +63,9 @@
     localStorage.getItem("logimentor_studio_voice") ||
     "auto";
 
-  const savedCozeBotId =
-    sessionStorage.getItem("logimentor_coze_bot_id") ||
-    localStorage.getItem("logimentor_coze_bot_id") ||
-    "";
+  const savedCozeBotId = "";
 
-  const savedCozeToken =
-    sessionStorage.getItem("logimentor_coze_token") ||
-    localStorage.getItem("logimentor_coze_token") ||
-    "";
+  const savedCozeToken = "";
 
   const state = {
     currentView: "home",
@@ -130,21 +135,19 @@
     aiProvider: savedProvider, // 'gemini' | 'builtin' | 'coze'
     geminiApiKey: savedGeminiKey,
     geminiServerConfigured: false,
-    vieneuApiKey:
-      sessionStorage.getItem("logimentor_vieneu_key") ||
-      localStorage.getItem("logimentor_vieneu_key") ||
-      "",
+    // AI Voice Studio (Khóa được quản lý bảo mật 100% trên máy chủ Vercel)
+    vieneuApiKey: "",
     vieneuServerConfigured: false,
-    elevenLabsApiKey: savedElevenLabsKey,
+    elevenLabsApiKey: "",
     elevenLabsServerConfigured: false,
-    fptApiKey: sessionStorage.getItem("logimentor_fpt_key") || localStorage.getItem("logimentor_fpt_key") || "",
+    fptApiKey: "",
     fptAiServerConfigured: false,
-    deepgramApiKey: sessionStorage.getItem("logimentor_deepgram_key") || localStorage.getItem("logimentor_deepgram_key") || "",
+    deepgramApiKey: "",
     deepgramServerConfigured: false,
-    cozeBotId: savedCozeBotId,
-    cozeApiToken: savedCozeToken,
-    supabaseUrl: localStorage.getItem("logimentor_supabase_url") || "https://gcamnevqiwbdoqkfwexi.supabase.co",
-    supabaseAnonKey: localStorage.getItem("logimentor_supabase_anon_key") || "sb_publishable_LhfjnyQxP1WSSYOlx2-LPg_Lt32C04n",
+    cozeBotId: "",
+    cozeApiToken: "",
+    supabaseUrl: "",
+    supabaseAnonKey: "",
     cloudTeacherSessions: [],
     isCloudConnected: false,
     teacherAuthToken: sessionStorage.getItem("logimentor_teacher_token") || "",
@@ -153,7 +156,7 @@
         const raw = localStorage.getItem("logimentor_student_profile_v1");
         if (raw) return JSON.parse(raw);
       } catch (_) {}
-      return { name: "", mssv: "", email: "", classCode: "LOGI-K22A" };
+      return { name: "", mssv: "", email: "", classCode: "" };
     })(),
     currentReportSession: null
   };
@@ -475,26 +478,7 @@
       } catch (_) {}
     }
 
-    // 2. Fallback: Gọi trực tiếp Supabase REST API nếu đã nhập URL & Anon Key trong cấu hình
-    const sbUrl = (state.supabaseUrl || "").replace(/\/+$/, "");
-    const sbKey = state.supabaseAnonKey || "";
-    if (sbUrl && sbKey) {
-      try {
-        const resp = await fetch(`${sbUrl}/rest/v1/interview_sessions`, {
-          method: "POST",
-          headers: {
-            apikey: sbKey,
-            Authorization: `Bearer ${sbKey}`,
-            "Content-Type": "application/json"
-          },
-          body: JSON.stringify(payload)
-        });
-        if (resp.ok) {
-          state.isCloudConnected = true;
-          return true;
-        }
-      } catch (_) {}
-    }
+    // Chỉ đồng bộ qua endpoint máy chủ /api/sessions (không gọi thẳng Supabase từ trình duyệt)
     return false;
   }
 
@@ -516,7 +500,7 @@
     const isHttp = window.location.protocol === "http:" || window.location.protocol === "https:";
     updateTeacherCloudStatusUI(false, "Đang đồng bộ Cloud...");
 
-    // 1. Thử lấy từ Vercel Serverless /api/sessions (có bảo vệ x-teacher-token)
+    // Lấy dữ liệu qua Vercel Serverless /api/sessions (có bảo vệ x-teacher-token)
     if (isHttp) {
       try {
         const resp = await fetch(`/api/sessions?class_code=${encodeURIComponent(classCode)}`, {
@@ -539,31 +523,8 @@
       } catch (_) {}
     }
 
-    // 2. Fallback: Lấy trực tiếp từ Supabase REST API nếu đã cấu hình URL + Anon Key
-    const sbUrl = (state.supabaseUrl || "").replace(/\/+$/, "");
-    const sbKey = state.supabaseAnonKey || "";
-    if (sbUrl && sbKey) {
-      try {
-        const params = new URLSearchParams({ select: "*", order: "created_at.desc", limit: "500" });
-        if (classCode !== "ALL") params.append("class_code", `eq.${classCode}`);
-        const resp = await fetch(`${sbUrl}/rest/v1/interview_sessions?${params.toString()}`, {
-          headers: { apikey: sbKey, Authorization: `Bearer ${sbKey}` }
-        });
-        if (resp.ok) {
-          const rows = await resp.json();
-          if (Array.isArray(rows)) {
-            state.cloudTeacherSessions = rows;
-            state.isCloudConnected = true;
-            updateTeacherCloudStatusUI(true, `Supabase Live (${rows.length} bài)`);
-            renderTeacherPortal();
-            return true;
-          }
-        }
-      } catch (_) {}
-    }
-
     state.isCloudConnected = false;
-    updateTeacherCloudStatusUI(false, "Chế độ Demo / Local");
+    updateTeacherCloudStatusUI(false, "Dữ liệu Demo Mẫu (Local)");
     renderTeacherPortal();
     return false;
   }
@@ -764,7 +725,7 @@
       } else if (state.ttsEngine === "elevenlabs_pro" && (elReady || ready)) {
         el.roomVoiceEngineBadge.innerHTML = `${ICONS.micSm} <span>ElevenLabs Pro</span>`;
       } else if (ready && state.ttsEngine === "gemini_studio") {
-        el.roomVoiceEngineBadge.innerHTML = `${ICONS.sparklesSm} <span>Gemini 3.8 Studio</span>`;
+        el.roomVoiceEngineBadge.innerHTML = `${ICONS.sparklesSm} <span>Gemini 3.8 TTS</span>`;
       } else {
         el.roomVoiceEngineBadge.innerHTML = `${ICONS.settingsSm} <span>Cài giọng Studio</span>`;
       }
@@ -1029,7 +990,7 @@
         const trackSessions = sessions.filter(s => s.trackId === track.id);
         const bestScore =
           trackSessions.length > 0
-            ? Math.max(...trackSessions.map(s => Number(s.evaluation?.total_score) || 0))
+            ? Math.max(...trackSessions.map(s => Number((s.reportJson || s.evaluation)?.total_score) || 0))
             : null;
         const masteryHtml =
           bestScore !== null
@@ -1129,7 +1090,7 @@
     if (el.qsStudentName && !el.qsStudentName.value) el.qsStudentName.value = prof.name || "";
     if (el.qsStudentMssv && !el.qsStudentMssv.value) el.qsStudentMssv.value = prof.mssv || "";
     if (el.qsStudentEmail && !el.qsStudentEmail.value) el.qsStudentEmail.value = prof.email || "";
-    if (el.qsClassCode && !el.qsClassCode.value) el.qsClassCode.value = prof.classCode || "LOGI-K22A";
+    if (el.qsClassCode && !el.qsClassCode.value) el.qsClassCode.value = prof.classCode || "";
     const qsTrackSel = document.getElementById("qsTrackSelect");
     if (qsTrackSel) qsTrackSel.value = state.selectedTrackId;
     const qsVoiceSel = document.getElementById("qsStudioVoiceSelect");
@@ -1137,9 +1098,8 @@
     syncLanguageSelectionUI(state.selectedLang || "vi");
     const qsConsentChk = document.getElementById("qsPrivacyConsentChk");
     if (qsConsentChk) {
-      try {
-        qsConsentChk.checked = localStorage.getItem("logimentor_privacy_consent_v1") === "1";
-      } catch (_) {}
+      // Luôn bỏ tích sẵn để người dùng chủ động xác nhận điều khoản trước mỗi lần bắt đầu
+      qsConsentChk.checked = false;
     }
     const qsConsentCard = document.getElementById("qsConsentCard");
     const qsConsentErr = document.getElementById("qsConsentErrorMsg");
@@ -7879,7 +7839,7 @@ QUY TẮC:
           state.geminiApiKey = prevGeminiKey;
           state.elevenLabsApiKey = prevElevenKey;
           state.fptApiKey = prevFptKey;
-          alert("Hệ thống chưa có khóa giọng đọc. Vui lòng kiểm tra cấu hình nâng cao hoặc liên hệ Giảng viên.");
+          alert("Hệ thống giọng đọc máy chủ hiện đang tạm bảo trì hoặc chưa được kích hoạt. Vui lòng thử lại sau hoặc chọn Giọng Trình Duyệt.");
           return;
         }
 
@@ -7932,47 +7892,18 @@ QUY TẮC:
         if (qsVoiceSel) qsVoiceSel.value = state.studioVoice;
         state.sttEngine = el.sttEngineSelect ? el.sttEngineSelect.value : "gemini_audio";
         state.aiProvider = el.aiProviderSelect ? el.aiProviderSelect.value : "gemini";
-        state.geminiApiKey = el.geminiApiKeyInput ? sanitizeClientGeminiKey(el.geminiApiKeyInput.value) : "";
-        const vnInputSaveEl = document.getElementById("vieneuApiKeyInput");
-        state.vieneuApiKey = vnInputSaveEl ? vnInputSaveEl.value.trim() : "";
-        state.elevenLabsApiKey = el.elevenLabsApiKeyInput ? el.elevenLabsApiKeyInput.value.trim() : "";
-        const fptInputEl = document.getElementById("fptApiKeyInput");
-        state.fptApiKey = fptInputEl ? fptInputEl.value.trim() : "";
-        const dgInputEl = document.getElementById("deepgramApiKeyInput");
-        state.deepgramApiKey = dgInputEl ? dgInputEl.value.trim() : "";
-        state.cozeBotId = el.cozeBotIdInput ? el.cozeBotIdInput.value.trim() : "";
-        state.cozeApiToken = el.cozeApiTokenInput ? el.cozeApiTokenInput.value.trim() : "";
-        state.supabaseUrl = el.supabaseUrlInput ? el.supabaseUrlInput.value.trim() : "";
-        state.supabaseAnonKey = el.supabaseAnonKeyInput ? el.supabaseAnonKeyInput.value.trim() : "";
         const remember = el.chkRememberGeminiKey ? el.chkRememberGeminiKey.checked : true;
-
-        localStorage.setItem("logimentor_supabase_url", state.supabaseUrl);
-        localStorage.setItem("logimentor_supabase_anon_key", state.supabaseAnonKey);
 
         sessionStorage.setItem("logimentor_tts_engine", state.ttsEngine);
         sessionStorage.setItem("logimentor_studio_voice", state.studioVoice);
         sessionStorage.setItem("logimentor_stt_engine", state.sttEngine);
         sessionStorage.setItem("logimentor_provider", state.aiProvider);
-        sessionStorage.setItem("logimentor_gemini_key", state.geminiApiKey);
-        sessionStorage.setItem("logimentor_vieneu_key", state.vieneuApiKey);
-        sessionStorage.setItem("logimentor_elevenlabs_key", state.elevenLabsApiKey);
-        sessionStorage.setItem("logimentor_fpt_key", state.fptApiKey);
-        sessionStorage.setItem("logimentor_deepgram_key", state.deepgramApiKey);
-        sessionStorage.setItem("logimentor_coze_bot_id", state.cozeBotId);
-        sessionStorage.setItem("logimentor_coze_token", state.cozeApiToken);
 
         if (remember) {
           localStorage.setItem("logimentor_tts_engine", state.ttsEngine);
           localStorage.setItem("logimentor_studio_voice", state.studioVoice);
           localStorage.setItem("logimentor_stt_engine", state.sttEngine);
           localStorage.setItem("logimentor_provider", state.aiProvider);
-          localStorage.setItem("logimentor_gemini_key", state.geminiApiKey);
-          localStorage.setItem("logimentor_vieneu_key", state.vieneuApiKey);
-          localStorage.setItem("logimentor_elevenlabs_key", state.elevenLabsApiKey);
-          localStorage.setItem("logimentor_fpt_key", state.fptApiKey);
-          localStorage.setItem("logimentor_deepgram_key", state.deepgramApiKey);
-          localStorage.setItem("logimentor_coze_bot_id", state.cozeBotId);
-          localStorage.setItem("logimentor_coze_token", state.cozeApiToken);
         }
         refreshNavbarGamificationPills();
         el.apiConfigModal?.classList.remove("open");

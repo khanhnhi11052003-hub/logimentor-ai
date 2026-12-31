@@ -384,7 +384,7 @@
                 Trải nghiệm đối thoại tương tác hai chiều với giọng nói AI tự nhiên như người thật (Gemini Studio Neural TTS) cùng tính năng nhận diện giọng nói đa phương thức.
               </p>
               <div class="feature-tag-list">
-                <span class="feature-tag-pill">Gemini 4 Live &amp; 3.8</span>
+                <span class="feature-tag-pill">Gemini 3.5 / 3.8 &amp; 4 Live</span>
                 <span class="feature-tag-pill">Voice-to-Voice</span>
                 <span class="feature-tag-pill">Hands-free</span>
               </div>
@@ -646,7 +646,7 @@
             Nền tảng trí tuệ nhân tạo chuyên sâu luyện phỏng vấn và giải Case Study định lượng dành cho sinh viên ngành Logistics &amp; Quản lý Chuỗi cung ứng.
           </p>
           <div style="font-size:0.8rem; color:#94A3B8;">
-            Hỗ trợ bởi Google Gemini 4 Live &amp; 3.8 Neural Multimodal.
+            Hỗ trợ bởi Google Gemini 3.5 Flash-Lite / 3.8 &amp; 4 Live, cùng VieNeu v4 48kHz.
           </div>
         </div>
 
@@ -1637,7 +1637,7 @@
             <input type="text" id="qsStudentName" class="clean-input" placeholder="Họ và tên" aria-label="Họ và tên sinh viên" autocomplete="name" />
             <input type="text" id="qsStudentMssv" class="clean-input" placeholder="MSSV" aria-label="Mã số sinh viên" autocapitalize="characters" autocomplete="off" />
             <input type="email" id="qsStudentEmail" class="clean-input" placeholder="Email @edu.vn" aria-label="Email sinh viên" inputmode="email" autocomplete="email" />
-            <input type="text" id="qsClassCode" class="clean-input" placeholder="Mã lớp (LOGI-K22A)" aria-label="Mã lớp học phần" autocapitalize="characters" value="LOGI-K22A" />
+            <input type="text" id="qsClassCode" class="clean-input" placeholder="VD: LOGI-K22A" aria-label="Mã lớp học phần" autocapitalize="characters" />
           </div>
         </div>
 
@@ -1800,7 +1800,7 @@
   </div>
 
   <!-- ============================================================================
-       MODAL 3: CẤU HÌNH AI VOICE STUDIO (GEMINI 4 LIVE & 3.8 • ELEVENLABS • CLOUD)
+       MODAL 3: CÀI ĐẶT GIỌNG NÓI & ÂM THANH (QUẢN LÝ KHÓA BẢO MẬT TRÊN MÁY CHỦ)
        ============================================================================ -->
   <div class="modal-overlay" id="apiConfigModal">
     <div class="modal-dialog">
@@ -1814,17 +1814,17 @@
 
       <div class="modal-body-scroll">
         <div class="studio-status-banner" id="geminiServerStatusBanner">
-          <span id="geminiServerStatusText">Nhập <strong>GEMINI_API_KEY</strong> trên Vercel (hoặc dán vào ô bên dưới) để kích hoạt giọng Studio mượt nhất.</span>
+          <span id="geminiServerStatusText">Mọi khóa AI, giọng đọc và cơ sở dữ liệu đều được bảo mật trực tiếp trên máy chủ hệ thống.</span>
         </div>
 
         <!-- Tầng 0: Giọng nói AI (TTS Studio) -->
         <div class="qs-section-card">
           <div class="qs-section-title">1. Giọng nói HR Mentor (Text-to-Speech)</div>
           <select id="ttsEngineSelect" class="clean-input" style="margin-bottom:0.45rem;">
-            <option value="gemini_studio" selected>Giọng AI Chuẩn Tự Nhiên (Khuyên dùng — VI · EN · ZH)</option>
+            <option value="gemini_studio" selected>Giọng AI Chuẩn Tự Nhiên (VieNeu v4 / Gemini 3.8 TTS — VI · EN · ZH)</option>
             <option value="vieneu_v4" id="optVieNeuTts">VieNeu v4 Studio — Giọng Việt 48kHz (3 Miền Bản Địa)</option>
             <option value="elevenlabs_pro">ElevenLabs Pro — Giọng AI Truyền Cảm (Dự phòng cao điểm)</option>
-            <option value="fpt_ai_vn" id="optFptAiTts">FPT.AI — Giọng Việt 3 Miền (Tùy chọn nâng cao)</option>
+            <option value="fpt_ai_vn" id="optFptAiTts">FPT.AI — Giọng Việt 3 Miền (Cấu hình máy chủ)</option>
             <option value="browser_standard">Giọng Trình Duyệt Cơ Bản (Tiết kiệm 0đ)</option>
           </select>
 
@@ -1858,63 +1858,10 @@
         <div class="qs-section-card">
           <div class="qs-section-title">3. Bộ não Phản hồi trực tiếp &amp; Chấm điểm</div>
           <select id="aiProviderSelect" class="clean-input">
-            <option value="gemini" selected>AI Mentor Thông Minh (Đối thoại tự nhiên &amp; Chấm điểm STAR)</option>
+            <option value="gemini" selected>AI Mentor Thông Minh (Gemini 3.5 Flash-Lite / 3.8 — Đối thoại &amp; Chấm STAR)</option>
             <option value="builtin">Chấm Điểm Tự Động Nội Bộ (Offline / 0đ)</option>
-            <option value="coze">Coze Bot Tùy Chỉnh (Dành cho Giảng viên)</option>
           </select>
         </div>
-
-        <details class="advanced-config-drawer" style="margin-top:0.35rem; border:1px dashed #CBD5E1; border-radius:10px; padding:0.55rem 0.75rem; background:#F8FAFC;">
-          <summary class="inline-icon-label" style="cursor:pointer; font-size:0.78rem; font-weight:700; color:#475569; user-select:none;">
-            <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
-            <span>Cấu hình kỹ thuật nâng cao (Dành cho Giảng viên / Quản trị viên)</span>
-          </summary>
-          <div style="display:flex; flex-direction:column; gap:0.65rem; margin-top:0.7rem;">
-            <!-- Cấu hình khóa Gemini -->
-            <div class="qs-section-card" id="geminiKeyFieldWrap">
-              <div class="qs-section-title">Khóa Google Gemini API Key</div>
-              <input type="password" id="geminiApiKeyInput" class="clean-input" placeholder="AIzaSy... (Mặc định dùng khóa hệ thống)" autocomplete="off" />
-            </div>
-
-            <!-- Cấu hình khóa VieNeu v4 Studio 48kHz (tùy chọn) -->
-            <div class="qs-section-card" id="vieneuKeyFieldWrap">
-              <div class="qs-section-title">Khóa VieNeu v4 API Key — Giọng Việt 48kHz 3 miền (Tùy chọn)</div>
-              <input type="password" id="vieneuApiKeyInput" class="clean-input" placeholder="vn_sk_... (Trial 7 ngày miễn phí tại vieneu.io/#/developer)" autocomplete="off" />
-            </div>
-
-            <!-- Cấu hình khóa ElevenLabs (tùy chọn) -->
-            <div class="qs-section-card" id="elevenLabsKeyFieldWrap">
-              <div class="qs-section-title">Khóa ElevenLabs API Key (Tùy chọn)</div>
-              <input type="password" id="elevenLabsApiKeyInput" class="clean-input" placeholder="sk_... (Mặc định dùng khóa hệ thống)" autocomplete="off" />
-            </div>
-
-            <!-- Cấu hình khóa FPT.AI TTS 3 miền (tùy chọn) -->
-            <div class="qs-section-card" id="fptKeyFieldWrap">
-              <div class="qs-section-title">Khóa FPT.AI API Key — Giọng Việt 3 miền (Tùy chọn)</div>
-              <input type="password" id="fptApiKeyInput" class="clean-input" placeholder="Nhập FPT.AI API Key (gói Free 100k ký tự/tháng)" autocomplete="off" />
-            </div>
-
-            <!-- Cấu hình khóa Deepgram Nova-3 STT (tùy chọn) -->
-            <div class="qs-section-card" id="deepgramKeyFieldWrap">
-              <div class="qs-section-title">Khóa Deepgram API Key — Nhận diện Vietlish Nova-3 (Tùy chọn)</div>
-              <input type="password" id="deepgramApiKeyInput" class="clean-input" placeholder="Nhập Deepgram API Key (tặng $200 Credit miễn phí)" autocomplete="off" />
-            </div>
-
-            <!-- Cấu hình Coze Bot API -->
-            <div class="qs-section-card" id="cozeConfigFieldWrap" style="display:none;">
-              <div class="qs-section-title">Cấu hình Coze Bot</div>
-              <input type="text" id="cozeBotIdInput" class="clean-input" placeholder="Coze Bot ID" style="margin-bottom:0.45rem;" autocomplete="off" />
-              <input type="password" id="cozeApiTokenInput" class="clean-input" placeholder="Coze Personal Access Token" autocomplete="off" />
-            </div>
-
-            <!-- Tầng 3: Cloud Database (Supabase) -->
-            <div class="qs-section-card">
-              <div class="qs-section-title">Cloud Database (Supabase)</div>
-              <input type="text" id="supabaseUrlInput" class="clean-input" placeholder="https://xxxx.supabase.co" style="margin-bottom:0.4rem;" autocomplete="off" />
-              <input type="password" id="supabaseAnonKeyInput" class="clean-input" placeholder="Supabase Anon Key" autocomplete="off" />
-            </div>
-          </div>
-        </details>
 
         <label class="remember-key-row" style="display:flex; align-items:center; gap:0.45rem; font-size:0.78rem; color:#475569; padding:0.15rem 0.2rem;">
           <input type="checkbox" id="chkRememberGeminiKey" checked />
@@ -2221,7 +2168,7 @@
 
   <script src="data.js?v=20261229b"></script>
   <script src="live-voice.js?v=20261215i"></script>
-  <script src="app.js?v=20261229d"></script>
+  <script src="app.js?v=20261231a"></script>
   <script src="hero-particles.js?v=20261229a" defer></script>
 </body>
 </html>

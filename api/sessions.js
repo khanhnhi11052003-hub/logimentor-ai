@@ -14,16 +14,16 @@ import { verifyTeacherToken } from "./teacher-auth.js";
 import { enforceRateLimit, sanitizeUntrustedText } from "./_rate-limit.js";
 
 function getSupabaseConfig() {
-  const url = (process.env.SUPABASE_URL || "https://gcamnevqiwbdoqkfwexi.supabase.co").replace(/\/+$/, "");
-  const key =
+  const url = (process.env.SUPABASE_URL || "").trim().replace(/\/+$/, "");
+  const key = (
     process.env.SUPABASE_SERVICE_ROLE_KEY ||
     process.env.SUPABASE_ANON_KEY ||
-    "sb_publishable_LhfjnyQxP1WSSYOlx2-LPg_Lt32C04n";
+    ""
+  ).trim();
   return { url, key };
 }
 
 export default async function handler(req, res) {
-  res.setHeader("Access-Control-Allow-Origin", "*");
   res.setHeader("Access-Control-Allow-Methods", "GET, POST, OPTIONS");
   res.setHeader("Access-Control-Allow-Headers", "Content-Type, Authorization, x-teacher-token");
 

@@ -5956,8 +5956,26 @@ QUY TẮC:
 
     const labels = axes
       .map((ax, i) => {
-        const [lx, ly] = pt(i, 140);
-        return `<text class="radar-axis-label" x="${lx}" y="${ly}" fill="#142B4A" font-size="12" font-weight="700" text-anchor="middle" dominant-baseline="middle">${ax.label} (${ax.val})</text>`;
+        const padX = maxR + 20;
+        const padTop = maxR + 24;
+        const padBottom = maxR + 26;
+        let lx = cx;
+        let ly = cy;
+        let anchor = "middle";
+        if (i === 0) {
+          ly = cy - padTop;
+          anchor = "middle";
+        } else if (i === 1) {
+          lx = cx + padX;
+          anchor = "start";
+        } else if (i === 2) {
+          ly = cy + padBottom;
+          anchor = "middle";
+        } else {
+          lx = cx - padX;
+          anchor = "end";
+        }
+        return `<text class="radar-axis-label" x="${lx}" y="${ly}" fill="#142B4A" font-size="12" font-weight="700" text-anchor="${anchor}" dominant-baseline="middle">${ax.label} (${ax.val})</text>`;
       })
       .join("");
 
@@ -5970,9 +5988,9 @@ QUY TẮC:
       .join("");
 
     return `
-      <svg width="${size + 176}" height="${size + 52}" viewBox="-88 -26 ${size + 176} ${
-      size + 52
-    }" style="max-width:100%; overflow:visible;">
+      <svg width="${size + 316}" height="${size + 76}" viewBox="-158 -38 ${size + 316} ${
+      size + 76
+    }" style="max-width:100%; height:auto; overflow:visible;">
         ${rings}
         ${lines}
         <polygon points="${dataPoly}" fill="rgba(40, 119, 199, 0.16)" stroke="#2877C7" stroke-width="2.4" />
@@ -6522,8 +6540,9 @@ QUY TẮC:
 
     el.historySessionsList.innerHTML = list
       .map(s => {
-        const sc = Number(s.reportJson?.total_score) || 0;
-        const color = sc >= 80 ? "#059669" : sc >= 65 ? "#4F46E5" : "#E11D48";
+        const sc = Number((s.reportJson || s.evaluation)?.total_score) || 0;
+        const color = sc >= 80 ? "#059669" : sc >= 65 ? "#2877C7" : "#E11D48";
+        const scoreCls = sc >= 80 ? "history-score-high" : sc >= 65 ? "history-score-mid" : "history-score-low";
         return `
           <div class="history-item-card" data-open-sess="${escapeHtml(s.sessionId)}">
             <div>
@@ -6537,8 +6556,8 @@ QUY TẮC:
               </div>
             </div>
             <div style="text-align:right;">
-              <div class="tabular-nums" style="font-size:1.35rem; font-weight:800; color:${color};">${sc}/100</div>
-              <span style="font-size:0.73rem; font-weight:700; color:var(--indigo-600);">Mở báo cáo →</span>
+              <div class="tabular-nums ${scoreCls}" style="font-size:1.35rem; font-weight:800; color:${color};">${sc}/100</div>
+              <span class="history-open-link" style="font-size:0.73rem; font-weight:700; color:var(--indigo-600);">Mở báo cáo →</span>
             </div>
           </div>
         `;

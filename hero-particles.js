@@ -443,22 +443,61 @@
         "#domainsGrid .domain-card",
         ".step-card-modern"
       ];
+      const revealGroupItems = items => {
+        gsap.killTweensOf(items);
+        gsap.to(items, {
+          y: 0,
+          opacity: 1,
+          duration: 0.35,
+          stagger: 0.04,
+          ease: "power2.out",
+          clearProps: "transform,opacity"
+        });
+      };
       revealGroups.forEach(selector => {
         const items = document.querySelectorAll(selector);
         if (!items.length) return;
-        gsap.from(items, {
-          y: 26,
-          opacity: 0,
-          duration: 0.65,
-          stagger: 0.08,
-          ease: "power2.out",
-          clearProps: "transform,opacity",
-          scrollTrigger: {
-            trigger: items[0],
-            start: "top 88%",
-            once: true
+        gsap.fromTo(
+          items,
+          { y: 22, opacity: 0 },
+          {
+            y: 0,
+            opacity: 1,
+            duration: 0.55,
+            stagger: 0.06,
+            ease: "power2.out",
+            immediateRender: false,
+            clearProps: "transform,opacity",
+            scrollTrigger: {
+              trigger: items[0],
+              start: "top 95%",
+              once: true,
+              onEnter: () => revealGroupItems(items),
+              onEnterBack: () => revealGroupItems(items)
+            }
+          }
+        );
+      });
+
+      // An toàn tuyệt đối khi nhảy anchor link (#aboutSection, #featuresSection, #howItWorksSection):
+      // Không bao giờ để section kẹt opacity: 0
+      const forceRevealVisibleSections = () => {
+        try { ScrollTrigger.refresh(); } catch (_) {}
+        revealGroups.forEach(selector => {
+          const items = document.querySelectorAll(selector);
+          if (!items.length) return;
+          const rect = items[0].getBoundingClientRect();
+          if (rect.top < window.innerHeight * 1.15) {
+            revealGroupItems(items);
           }
         });
+      };
+      window.addEventListener("hashchange", () => setTimeout(forceRevealVisibleSections, 180), { passive: true });
+      document.querySelectorAll('a[href^="#"]').forEach(link => {
+        link.addEventListener("click", () => {
+          setTimeout(forceRevealVisibleSections, 350);
+          setTimeout(forceRevealVisibleSections, 850);
+        }, { passive: true });
       });
     }
 
